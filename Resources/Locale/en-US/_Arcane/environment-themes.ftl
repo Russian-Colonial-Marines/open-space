@@ -5,3 +5,25 @@ airlock-theme-old-arcane = Old Arcane Airlocks
 
 cmd-envtheme-preview-desc = Previews an environment theme locally.
 cmd-envtheme-preview-help = Usage: envtheme_preview <envId> [airlockId]
+
+ui-options-environment-theme = Environment theme
+ui-options-airlock-theme = Airlock style
+ui-options-environment-theme-server-vote = Follow server (Vote)
+ui-options-airlock-theme-default = Environment default
+ui-options-environment-theme-forced = Shift theme is set by lobby vote ({$theme}).
+env-theme-vote-title = Environment theme
+env-theme-airlock-vote-title = Airlock style
+env-theme-vote-initiator-server = Server
+env-theme-vote-selected = Shift environment theme selected: {$theme}.
+env-theme-vote-cancelled = Environment theme vote ended with no votes; keeping {$theme}.
+cmd-envtheme-set-desc = Sets the active server environment theme (and optional airlock style).
+cmd-envtheme-set-help = Usage: envtheme_set <envThemeId> [airlockThemeId]
+cmd-envtheme-policy-desc = Sets the environment theme policy (force or personal).
+cmd-envtheme-policy-help = Usage: envtheme_policy <force|personal>
+cmd-envtheme-vote-desc = Starts an environment theme vote.
+cmd-envtheme-vote-help = Usage: envtheme_vote
+cmd-envtheme-vote-post-round = Cannot start an environment theme vote after the round has ended.
+cmd-envtheme-unknown-theme = Unknown theme ID: {$id}.
+cmd-envtheme-applied = Active environment theme set to {$env} (airlocks: {$airlock}).
+cmd-envtheme-policy-applied = Environment theme policy set to {$policy}.
+cmd-envtheme-vote-already-running = An environment theme vote is already running.

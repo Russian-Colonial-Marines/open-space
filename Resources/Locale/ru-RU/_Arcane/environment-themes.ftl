@@ -5,3 +5,25 @@ airlock-theme-old-arcane = Шлюзы Старого Аркейна
 
 cmd-envtheme-preview-desc = Включает локальный предпросмотр темы окружения.
 cmd-envtheme-preview-help = Использование: envtheme_preview <envId> [airlockId]
+
+ui-options-environment-theme = Тема окружения
+ui-options-airlock-theme = Стиль шлюзов
+ui-options-environment-theme-server-vote = Как на сервере (Голосование)
+ui-options-airlock-theme-default = По умолчанию для темы
+ui-options-environment-theme-forced = Тема окружения задаётся голосованием смены ({$theme}).
+env-theme-vote-title = Тема окружения
+env-theme-airlock-vote-title = Стиль шлюзов
+env-theme-vote-initiator-server = Сервер
+env-theme-vote-selected = Выбрана тема окружения на смену: {$theme}.
+env-theme-vote-cancelled = Голосование за тему окружения не набрало голосов, оставлена тема: {$theme}.
+cmd-envtheme-set-desc = Устанавливает активную серверную тему окружения (и опциональный стиль шлюзов).
+cmd-envtheme-set-help = Использование: envtheme_set <envThemeId> [airlockThemeId]
+cmd-envtheme-policy-desc = Устанавливает политику темы окружения (force или personal).
+cmd-envtheme-policy-help = Использование: envtheme_policy <force|personal>
+cmd-envtheme-vote-desc = Запускает голосование за тему окружения.
+cmd-envtheme-vote-help = Использование: envtheme_vote
+cmd-envtheme-vote-post-round = Нельзя запустить голосование за тему окружения после окончания раунда.
+cmd-envtheme-unknown-theme = Неизвестная тема: {$id}.
+cmd-envtheme-applied = Установлена тема окружения: {$env} (шлюзы: {$airlock}).
+cmd-envtheme-policy-applied = Политика темы окружения установлена: {$policy}.
+cmd-envtheme-vote-already-running = Голосование за тему окружения уже идёт.
