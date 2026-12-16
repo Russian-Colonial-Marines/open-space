@@ -101,10 +101,12 @@ public sealed partial class EnvironmentThemeSystem : EntitySystem
 
         RebuildRules();
         (EnvironmentTheme, AirlockTheme) = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, null, null);
+        InitializeServerState();
     }
 
     public override void Shutdown()
     {
+        ShutdownServerState();
         EntityManager.EntityInitialized -= OnEntityInitialized;
         EntityManager.EntityDeleted -= OnEntityDeleted;
         EntityManager.ComponentRemoved -= OnComponentRemoved;

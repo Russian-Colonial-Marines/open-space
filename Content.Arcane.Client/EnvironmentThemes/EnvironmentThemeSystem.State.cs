@@ -1,0 +1,78 @@
+using Content.Arcane.Common.CCVar;
+using Content.Arcane.Shared.EnvironmentThemes;
+using Robust.Shared.Configuration;
+
+namespace Content.Arcane.Client.EnvironmentThemes;
+
+public sealed partial class EnvironmentThemeSystem
+{
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IClientNetManager _net = default!;
+
+    private string _clientEnvironment = "ServerVote";
+    private string _clientAirlock = "Default";
+
+    public ProtoId<EnvironmentThemePrototype> ServerEnvironmentTheme { get; private set; }
+    public ProtoId<AirlockThemePrototype> ServerAirlockTheme { get; private set; }
+    public EnvironmentThemePolicy ActivePolicy { get; private set; } = EnvironmentThemePolicy.Force;
+    public int ServerRoundGeneration { get; private set; }
+
+    private void InitializeServerState()
+    {
+        (ServerEnvironmentTheme, ServerAirlockTheme) = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, null, null);
+        SubscribeNetworkEvent<EnvironmentThemeStateEvent>(OnServerThemeState);
+        _net.Disconnect += OnDisconnected;
+        Subs.CVar(_cfg, ArcaneCVars.EnvThemeClientEnvironment, value =>
+        {
+            _clientEnvironment = value;
+            RecomputeEffectiveTheme();
+        }, true);
+        Subs.CVar(_cfg, ArcaneCVars.EnvThemeClientAirlock, value =>
+        {
+            _clientAirlock = value;
+            RecomputeEffectiveTheme();
+        }, true);
+    }
+
+    private void ShutdownServerState()
+    {
+        _net.Disconnect -= OnDisconnected;
+    }
+
+    private void OnServerThemeState(EnvironmentThemeStateEvent args)
+    {
+        var pair = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, args.EnvironmentTheme.Id, args.AirlockTheme.Id);
+        var changed = ActivePolicy != args.Policy || ServerEnvironmentTheme != pair.Environment || ServerAirlockTheme != pair.Airlock;
+        var previous = (EnvironmentTheme, AirlockTheme);
+        (ServerEnvironmentTheme, ServerAirlockTheme) = pair;
+        ActivePolicy = args.Policy;
+        ServerRoundGeneration = args.RoundGeneration;
+        RecomputeEffectiveTheme();
+        // ApplyTheme already notifies when visuals change. Policy and server labels also need a refresh
+        // when a personal preference keeps the effective local pair unchanged.
+        if (changed && previous == (EnvironmentTheme, AirlockTheme))
+            OnStateChanged?.Invoke();
+    }
+
+    private void OnDisconnected(object? sender, NetDisconnectedArgs args)
+    {
+        var pair = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, null, null);
+        OnServerThemeState(new(pair.Environment, pair.Airlock, EnvironmentThemePolicy.Force, 0));
+    }
+
+    /// <summary>Applies the server policy to archived local preferences without changing those preferences.</summary>
+    public void RecomputeEffectiveTheme()
+    {
+        if (ActivePolicy == EnvironmentThemePolicy.Force)
+        {
+            ApplyTheme(ServerEnvironmentTheme.Id, ServerAirlockTheme.Id);
+            return;
+        }
+
+        var environment = _clientEnvironment == "ServerVote" ? ServerEnvironmentTheme.Id : _clientEnvironment;
+        var airlock = _clientAirlock == "Default"
+            ? environment == ServerEnvironmentTheme.Id ? ServerAirlockTheme.Id : null
+            : _clientAirlock;
+        ApplyTheme(environment, airlock);
+    }
+}

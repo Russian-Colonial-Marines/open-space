@@ -23,6 +23,8 @@ public sealed partial class ServerGameTicker
     [ViewVariables]
     private TimeSpan _roundStartTime;
 
+    public TimeSpan? LobbyRoundStartTime => _roundStartTime == TimeSpan.Zero || _roundStartCountdownHasNotStartedYetDueToNoPlayers ? null : _roundStartTime; // Arcane
+
     /// <summary>
     /// How long before RoundStartTime do we load maps.
     /// </summary>
