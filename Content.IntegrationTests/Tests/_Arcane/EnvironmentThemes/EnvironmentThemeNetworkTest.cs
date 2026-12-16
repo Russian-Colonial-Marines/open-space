@@ -251,6 +251,92 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
     }
 
     [Test]
+    public async Task PrototypeReloadReconcilesServerStateAndArchivedPreferencesWithAnOpenTab()
+    {
+        const string themeId = "EnvironmentThemeNetworkReloadTest";
+        const string theme = """
+            - type: environmentTheme
+              id: EnvironmentThemeNetworkReloadTest
+              name: environment-theme-old-arcane
+              defaultAirlockTheme: NewArcaneAirlocks
+              rules: []
+            """;
+        await Connect();
+        await Server.WaitPost(() =>
+        {
+            var changed = new Dictionary<Type, HashSet<string>>();
+            SProtoMan.LoadString(theme, changed: changed);
+            SProtoMan.ReloadPrototypes(changed);
+        });
+        await Client.WaitPost(() =>
+        {
+            var changed = new Dictionary<Type, HashSet<string>>();
+            CProtoMan.LoadString(theme, changed: changed);
+            CProtoMan.ReloadPrototypes(changed);
+        });
+        await Server.WaitPost(() => SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme(themeId));
+        await WaitForClient(() => Themes.ServerEnvironmentTheme.Id == themeId && Themes.EnvironmentTheme.Id == themeId);
+        CustomizationTab tab = null!;
+        await Client.WaitPost(() =>
+        {
+            tab = new();
+            Client.ResolveDependency<IUserInterfaceManager>().StateRoot.AddChild(tab);
+        });
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                RemoveClientTheme();
+                Assert.That(Themes.ServerEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+                Assert.That(Themes.ServerAirlockTheme.Id, Is.EqualTo("NewArcaneAirlocks"));
+                Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+                var loc = Client.ResolveDependency<ILocalizationManager>();
+                Assert.That(tab.FindControl<RichTextLabel>("EnvironmentThemePolicyNote").Text,
+                    Is.EqualTo(loc.GetString("ui-options-environment-theme-forced", ("theme", loc.GetString("environment-theme-new-arcane")))));
+            });
+            await Server.WaitPost(() => SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("NewArcane"));
+            await SetPolicy("personal");
+            await WaitForClient(() => Themes.ActivePolicy == EnvironmentThemePolicy.Personal);
+            await Client.WaitAssertion(() =>
+            {
+                var cfg = Client.ResolveDependency<IConfigurationManager>();
+                cfg.SetCVar(ArcaneCVars.EnvThemeClientEnvironment, themeId);
+                cfg.SetCVar(ArcaneCVars.EnvThemeClientAirlock, "missing-airlock");
+                Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+                Assert.That(Themes.AirlockTheme.Id, Is.EqualTo("NewArcaneAirlocks"));
+                var changed = new Dictionary<Type, HashSet<string>>();
+                CProtoMan.LoadString(theme, changed: changed);
+                CProtoMan.ReloadPrototypes(changed);
+                Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo(themeId), "Reload must reevaluate archived personal preferences.");
+                RemoveClientTheme();
+                Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+                Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientEnvironment), Is.EqualTo(themeId));
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                tab.Orphan();
+                tab.Dispose();
+                if (CProtoMan.HasIndex<EnvironmentThemePrototype>(themeId))
+                    RemoveClientTheme();
+            });
+            await Server.WaitPost(() =>
+            {
+                SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("NewArcane");
+                SProtoMan.RemoveString(theme);
+            });
+        }
+
+        void RemoveClientTheme()
+        {
+            CProtoMan.RemoveString(theme);
+            CProtoMan.ReloadPrototypes(new(), new() { [typeof(EnvironmentThemePrototype)] = [themeId] });
+        }
+    }
+
+    [Test]
     public async Task CustomizationControlsWorkInTheMainMenuAndRefreshPolicyAndCultureWithoutLosingAChoice()
     {
         await Client.WaitAssertion(() =>
@@ -295,6 +381,29 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
                 var note = tab.FindControl<RichTextLabel>("EnvironmentThemePolicyNote");
                 Assert.That(note.Visible, Is.True);
                 Assert.That(note.Text, Is.EqualTo(loc.GetString("ui-options-environment-theme-forced", ("theme", loc.GetString("environment-theme-new-arcane")))));
+                loc.SetCulture(CultureInfo.GetCultureInfo("en-US"));
+                tab.ReloadLocalization();
+                Assert.That(note.Text, Is.EqualTo(loc.GetString("ui-options-environment-theme-forced", ("theme", loc.GetString("environment-theme-new-arcane")))));
+                Assert.That(tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.SelectedMetadata, Is.EqualTo("OldArcane"));
+            });
+            await Server.WaitPost(() => SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("OldArcane"));
+            await WaitForClient(() => Themes.ServerEnvironmentTheme.Id == "OldArcane");
+            await Client.WaitAssertion(() =>
+            {
+                var loc = Client.ResolveDependency<ILocalizationManager>();
+                Assert.That(tab.FindControl<RichTextLabel>("EnvironmentThemePolicyNote").Text,
+                    Is.EqualTo(loc.GetString("ui-options-environment-theme-forced", ("theme", loc.GetString("environment-theme-old-arcane")))));
+                tab.Orphan();
+            });
+            await SetPolicy("personal");
+            await WaitForClient(() => Themes.ActivePolicy == EnvironmentThemePolicy.Personal);
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.Disabled, Is.True,
+                    "Detached controls must unsubscribe from theme state changes.");
+                Client.ResolveDependency<IUserInterfaceManager>().StateRoot.AddChild(tab);
+                Assert.That(tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.Disabled, Is.False);
+                Assert.That(tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.SelectedMetadata, Is.EqualTo("OldArcane"));
             });
         }
         finally

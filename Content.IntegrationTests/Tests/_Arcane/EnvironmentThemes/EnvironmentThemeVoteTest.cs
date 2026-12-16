@@ -235,8 +235,8 @@ public sealed class EnvironmentThemeVoteTest : GameTest
                 VoteFor(second, "EnvironmentThemeVoteTestAirlocks");
             FinishVote();
             _votes.Update(0f);
-            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo(castAirlockVote ? "OldArcane" : "NewArcane"));
-            Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo(castAirlockVote ? "EnvironmentThemeVoteTestAirlocks" : "NewArcaneAirlocks"));
+            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+            Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo(castAirlockVote ? "EnvironmentThemeVoteTestAirlocks" : "OldArcaneAirlocks"));
             _coordinator.SetActiveTheme("NewArcane");
             SProtoMan.RemoveString(alternate);
         });
@@ -261,6 +261,29 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             Assert.That(_votes.VoteRunning, Is.False);
             _votes.Update(0f);
             Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AdminSelectionAndPolicyApplyDuringAVoteAndSurviveAnEmptyResult(bool castVote)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_votes.TryStartManualVote(null), Is.True);
+            var vote = _manager.ActiveVotes.Single();
+            var host = Server.ResolveDependency<IConsoleHost>();
+            host.ExecuteCommand("envtheme_set OldArcane");
+            host.ExecuteCommand("envtheme_policy personal");
+            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+            Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
+            Assert.That(_manager.ActiveVotes.Single(), Is.SameAs(vote));
+            if (castVote)
+                VoteFor(vote, "NewArcane");
+            FinishVote();
+            _votes.Update(0f);
+            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo(castVote ? "NewArcane" : "OldArcane"));
+            Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
         });
     }
 

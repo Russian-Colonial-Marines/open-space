@@ -214,8 +214,16 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
             return;
         if (result.Votes.All(v => v == 0))
         {
-            _chat.DispatchServerAnnouncement(Loc.GetString("env-theme-vote-cancelled",
-                ("theme", Loc.GetString(_prototypes.Index(_coordinator.ActiveEnvironmentTheme).Name))));
+            if (result.Stage == VoteStage.Airlock)
+            {
+                _coordinator.SetActiveTheme(result.Environment);
+                AnnounceSelectedTheme();
+            }
+            else
+            {
+                _chat.DispatchServerAnnouncement(Loc.GetString("env-theme-vote-cancelled",
+                    ("theme", Loc.GetString(_prototypes.Index(_coordinator.ActiveEnvironmentTheme).Name))));
+            }
             return;
         }
 
@@ -241,6 +249,11 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
             _coordinator.SetActiveTheme(result.Environment, winner);
         }
 
+        AnnounceSelectedTheme();
+    }
+
+    private void AnnounceSelectedTheme()
+    {
         _chat.DispatchServerAnnouncement(Loc.GetString("env-theme-vote-selected",
             ("theme", Loc.GetString(_prototypes.Index(_coordinator.ActiveEnvironmentTheme).Name))));
     }

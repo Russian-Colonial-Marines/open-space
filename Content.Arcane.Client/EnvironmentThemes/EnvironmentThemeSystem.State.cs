@@ -63,16 +63,19 @@ public sealed partial class EnvironmentThemeSystem
     /// <summary>Applies the server policy to archived local preferences without changing those preferences.</summary>
     public void RecomputeEffectiveTheme()
     {
+        var pair = ResolveEffectiveTheme();
+        ApplyTheme(pair.Environment.Id, pair.Airlock.Id);
+    }
+
+    private (ProtoId<EnvironmentThemePrototype> Environment, ProtoId<AirlockThemePrototype> Airlock) ResolveEffectiveTheme()
+    {
         if (ActivePolicy == EnvironmentThemePolicy.Force)
-        {
-            ApplyTheme(ServerEnvironmentTheme.Id, ServerAirlockTheme.Id);
-            return;
-        }
+            return (ServerEnvironmentTheme, ServerAirlockTheme);
 
         var environment = _clientEnvironment == "ServerVote" ? ServerEnvironmentTheme.Id : _clientEnvironment;
         var airlock = _clientAirlock == "Default"
             ? environment == ServerEnvironmentTheme.Id ? ServerAirlockTheme.Id : null
             : _clientAirlock;
-        ApplyTheme(environment, airlock);
+        return EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, environment, airlock);
     }
 }
