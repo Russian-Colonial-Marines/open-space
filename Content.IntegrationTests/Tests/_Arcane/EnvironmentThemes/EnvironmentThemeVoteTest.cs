@@ -56,7 +56,6 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             _ticker = SEntMan.System<ServerGameTicker>();
             _votes = SEntMan.System<EnvironmentThemeVoteSystem>();
             _coordinator = SEntMan.System<EnvironmentThemeCoordinatorSystem>();
-            _manager = Server.ResolveDependency<IVoteManager>();
             _ticker.RestartRound();
             _ticker.Paused = false;
 
@@ -69,7 +68,9 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             dependencies.RegisterInstance<IGameTiming>(clock.Object);
             dependencies.BuildGraph();
             Assert.That(dependencies.Resolve<IGameTiming>(), Is.SameAs(clock.Object));
-            dependencies.InjectDependencies(_manager, oneOff: true);
+            var manager = Server.ResolveDependency<IVoteManager>();
+            dependencies.InjectDependencies(manager, oneOff: true);
+            _manager = manager;
         });
     }
 
@@ -79,29 +80,60 @@ public sealed class EnvironmentThemeVoteTest : GameTest
         var failure = TestContext.CurrentContext.Result.Message;
         if (failed)
             TestContext.Out.WriteLine(failure + Environment.NewLine + TestContext.CurrentContext.Result.StackTrace);
-        if (Pair != null)
+        if (Pair == null)
+            return;
+
+        try
         {
-            await Server.WaitPost(() =>
+            if (_manager != null)
             {
-                foreach (var vote in _manager.ActiveVotes.ToArray())
-                    vote.Cancel();
-                SEntMan.EntitySysManager.DependencyCollection.InjectDependencies(_manager, oneOff: true);
-            });
+                await Server.WaitPost(() =>
+                {
+                    try
+                    {
+                        foreach (var vote in _manager.ActiveVotes.ToArray())
+                            vote.Cancel();
+                    }
+                    finally
+                    {
+                        SEntMan.EntitySysManager.DependencyCollection.InjectDependencies(_manager, oneOff: true);
+                    }
+                });
+            }
         }
-        await base.DoTeardown();
+        finally
+        {
+            await base.DoTeardown();
+        }
         if (failed)
             Assert.Fail(failure);
     }
 
     [Test]
-    public async Task EmptyRestartWithAStaleCountdownWaitsBeyond25SecondsThenStartsOnceAfterAdmission()
+    public async Task LateVoteKeepsPreloadedMapLockedAndEmptyRestartWaitsForAdmission()
     {
-        TimeSpan? previousStart = null;
         await Server.WaitAssertion(() =>
         {
-            previousStart = _ticker.LobbyRoundStartTime;
-            Assert.That(previousStart, Is.Not.Null);
+            var cfg = Server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(ArcaneCVars.EnvThemeVoteDelay, 1f);
+            cfg.SetCVar(ArcaneCVars.EnvThemeVoteEnabled, true);
+            _ticker.RestartRound();
             _ticker.SetGamePreset("sandbox");
+            Assert.That(_ticker.CanUpdateMap(), Is.True);
+            var start = _ticker.LobbyRoundStartTime!.Value;
+            Assert.That(_ticker.DelayStart(SGameTiming.CurTime + TimeSpan.FromSeconds(15) - start), Is.True);
+        });
+        await Server.WaitRunTicks(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<SharedMapSystem>().MapExists(_ticker.DefaultMap), Is.True);
+            Assert.That(_votes.VoteRunning, Is.False);
+        });
+        await PumpUntil(() => _votes.VoteRunning);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_ticker.LobbyRoundStartTime!.Value - SGameTiming.CurTime, Is.GreaterThan(_ticker.RoundPreloadTime));
+            Assert.That(_ticker.CanUpdateMap(), Is.False, "A later deadline cannot reopen map selection after preload.");
             _ticker.StartRound(force: true);
             Assert.That(_ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
         });
@@ -147,6 +179,7 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             {
                 Assert.That(sawAdmission, Is.True);
                 Assert.That(_ticker.LobbyRoundStartTime, Is.Not.Null);
+                Assert.That(_ticker.CanUpdateMap(), Is.True, "Restart cleared the preloaded map.");
                 voteId = _manager.ActiveVotes.Single().Id;
             });
             await Pair.ReallyBeIdle(10);
@@ -159,7 +192,7 @@ public sealed class EnvironmentThemeVoteTest : GameTest
     }
 
     [Test]
-    public async Task ZeroVotesKeepEitherCurrentThemeDespiteAllOptionsBeingWinners()
+    public async Task EmptyResultsAndRemovedWinnersKeepTheCurrentTheme()
     {
         await Server.WaitAssertion(() =>
         {
@@ -176,6 +209,28 @@ public sealed class EnvironmentThemeVoteTest : GameTest
                 Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo(current));
                 Assert.That(_votes.VoteRunning, Is.False);
             }
+
+            const string theme = """
+                - type: environmentTheme
+                  id: RemovedVoteWinner
+                  name: environment-theme-old-arcane
+                  defaultAirlockTheme: NewArcaneAirlocks
+                  rules: []
+                """;
+            var changed = new Dictionary<Type, HashSet<string>>();
+            SProtoMan.LoadString(theme, changed: changed);
+            SProtoMan.ReloadPrototypes(changed);
+            _coordinator.SetActiveTheme("RemovedVoteWinner");
+            Assert.That(_votes.TryStartManualVote(null), Is.True);
+            VoteFor(_manager.ActiveVotes.Single(), "RemovedVoteWinner");
+            SProtoMan.RemoveString(theme);
+            SProtoMan.ReloadPrototypes(new(), new() { [typeof(EnvironmentThemePrototype)] = ["RemovedVoteWinner"] });
+            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+            _coordinator.SetActiveTheme("OldArcane");
+            FinishVote();
+            _votes.Update(0f);
+            Assert.That(_votes.VoteRunning, Is.False);
+            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
         });
     }
 
@@ -201,9 +256,8 @@ public sealed class EnvironmentThemeVoteTest : GameTest
         });
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task StageTwoIsCreatedOnlyAfterVoteManagerFinishesItsEnumeration(bool castAirlockVote)
+    [Test]
+    public async Task StageTwoIsCreatedOnlyAfterVoteManagerFinishesItsEnumeration()
     {
         const string alternate = """
             - type: airlockTheme
@@ -218,26 +272,43 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             var changes = new Dictionary<Type, HashSet<string>>();
             SProtoMan.LoadString(alternate, changed: changes);
             SProtoMan.ReloadPrototypes(changes);
-            Assert.That(_votes.TryStartManualVote(ServerSession), Is.True);
-            var first = _manager.ActiveVotes.Single();
-            Assert.That(first.InitiatorText, Is.EqualTo(ServerSession!.Name));
-            VoteFor(first, "OldArcane");
+            foreach (var castAirlockVote in new[] { false, true })
+            {
+                Assert.That(_votes.TryStartManualVote(ServerSession), Is.True);
+                var first = _manager.ActiveVotes.Single();
+                Assert.That(first.InitiatorText, Is.EqualTo(ServerSession!.Name));
+                VoteFor(first, "OldArcane");
+                FinishVote();
+                Assert.That(_manager.ActiveVotes, Is.Empty, "OnFinished cannot add stage two to VoteManager's active dictionary.");
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+                _votes.Update(0f);
+                var second = _manager.ActiveVotes.Single();
+                Assert.That(second.Id, Is.Not.EqualTo(first.Id));
+                Assert.That(second.Title, Is.EqualTo(Server.ResolveDependency<ILocalizationManager>().GetString("env-theme-airlock-vote-title")));
+                Assert.That(second.InitiatorText, Is.EqualTo(ServerSession.Name));
+                Assert.That(second.VotesPerOption.Keys.First(), Is.EqualTo("EnvironmentThemeVoteTestAirlocks"));
+                if (castAirlockVote)
+                    VoteFor(second, "EnvironmentThemeVoteTestAirlocks");
+                FinishVote();
+                _votes.Update(0f);
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+                Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo(castAirlockVote ? "EnvironmentThemeVoteTestAirlocks" : "OldArcaneAirlocks"));
+                _coordinator.SetActiveTheme("NewArcane");
+            }
+
+            Server.ResolveDependency<IConfigurationManager>().SetCVar(ArcaneCVars.EnvThemeMaxLobbyDelay, 5);
+            var start = _ticker.LobbyRoundStartTime!.Value;
+            _ticker.DelayStart(SGameTiming.CurTime + TimeSpan.FromSeconds(40) - start);
+            Assert.That(_votes.TryStartManualVote(null), Is.True);
+            VoteFor(_manager.ActiveVotes.Single(), "OldArcane");
+            _ticker.DelayStart(TimeSpan.FromSeconds(-30));
+            var deadline = _ticker.LobbyRoundStartTime;
             FinishVote();
-            Assert.That(_manager.ActiveVotes, Is.Empty, "OnFinished cannot add stage two to VoteManager's active dictionary.");
-            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
             _votes.Update(0f);
-            var second = _manager.ActiveVotes.Single();
-            Assert.That(second.Id, Is.Not.EqualTo(first.Id));
-            Assert.That(second.Title, Is.EqualTo(Server.ResolveDependency<ILocalizationManager>().GetString("env-theme-airlock-vote-title")));
-            Assert.That(second.InitiatorText, Is.EqualTo(ServerSession.Name));
-            Assert.That(second.VotesPerOption.Keys.First(), Is.EqualTo("EnvironmentThemeVoteTestAirlocks"));
-            if (castAirlockVote)
-                VoteFor(second, "EnvironmentThemeVoteTestAirlocks");
-            FinishVote();
-            _votes.Update(0f);
+            Assert.That(_votes.VoteRunning, Is.False, "The remaining delay budget cannot fit another stage.");
+            Assert.That(_ticker.LobbyRoundStartTime, Is.EqualTo(deadline));
             Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
-            Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo(castAirlockVote ? "EnvironmentThemeVoteTestAirlocks" : "OldArcaneAirlocks"));
-            _coordinator.SetActiveTheme("NewArcane");
+            Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo("OldArcaneAirlocks"));
             SProtoMan.RemoveString(alternate);
         });
     }
@@ -264,26 +335,30 @@ public sealed class EnvironmentThemeVoteTest : GameTest
         });
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task AdminSelectionAndPolicyApplyDuringAVoteAndSurviveAnEmptyResult(bool castVote)
+    [Test]
+    public async Task AdminSelectionAndPolicyApplyDuringAVoteAndSurviveAnEmptyResult()
     {
         await Server.WaitAssertion(() =>
         {
-            Assert.That(_votes.TryStartManualVote(null), Is.True);
-            var vote = _manager.ActiveVotes.Single();
-            var host = Server.ResolveDependency<IConsoleHost>();
-            host.ExecuteCommand("envtheme_set OldArcane");
-            host.ExecuteCommand("envtheme_policy personal");
-            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
-            Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
-            Assert.That(_manager.ActiveVotes.Single(), Is.SameAs(vote));
-            if (castVote)
-                VoteFor(vote, "NewArcane");
-            FinishVote();
-            _votes.Update(0f);
-            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo(castVote ? "NewArcane" : "OldArcane"));
-            Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
+            foreach (var castVote in new[] { false, true })
+            {
+                _coordinator.SetActiveTheme("NewArcane");
+                Server.ResolveDependency<IConfigurationManager>().SetCVar(ArcaneCVars.EnvThemePolicy, "force");
+                Assert.That(_votes.TryStartManualVote(null), Is.True);
+                var vote = _manager.ActiveVotes.Single();
+                var host = Server.ResolveDependency<IConsoleHost>();
+                host.ExecuteCommand("envtheme_set OldArcane");
+                host.ExecuteCommand("envtheme_policy personal");
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+                Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
+                Assert.That(_manager.ActiveVotes.Single(), Is.SameAs(vote));
+                if (castVote)
+                    VoteFor(vote, "NewArcane");
+                FinishVote();
+                _votes.Update(0f);
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo(castVote ? "NewArcane" : "OldArcane"));
+                Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
+            }
         });
     }
 
@@ -326,25 +401,6 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             shell.Verify(value => value.WriteError(loc.GetString("cmd-envtheme-vote-post-round")), Times.Once);
             Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
         });
-    }
-
-    [Test]
-    public void RejectedDelayRequestsConsumeNoBudgetAndPositiveRequestsCannotExceedIt()
-    {
-        var used = TimeSpan.Zero;
-        var limit = TimeSpan.FromSeconds(60);
-        var requested = TimeSpan.Zero;
-        used += EnvironmentThemeVoteSystem.RequestLobbyDelay(TimeSpan.FromSeconds(100), limit - used, delta =>
-        {
-            requested = delta;
-            return false;
-        });
-        Assert.That(requested, Is.EqualTo(limit));
-        Assert.That(used, Is.EqualTo(TimeSpan.Zero));
-        used += EnvironmentThemeVoteSystem.RequestLobbyDelay(TimeSpan.FromSeconds(100), limit - used, _ => true);
-        Assert.That(used, Is.EqualTo(limit));
-        used += EnvironmentThemeVoteSystem.RequestLobbyDelay(TimeSpan.FromSeconds(100), limit - used, _ => throw new AssertionException("Exhausted budget must not reach DelayStart."));
-        Assert.That(used, Is.EqualTo(limit));
     }
 
     private void VoteFor(IVoteHandle vote, string id)

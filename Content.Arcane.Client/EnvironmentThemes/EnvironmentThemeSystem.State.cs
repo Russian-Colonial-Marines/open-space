@@ -9,8 +9,8 @@ public sealed partial class EnvironmentThemeSystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IClientNetManager _net = default!;
 
-    private string _clientEnvironment = "ServerVote";
-    private string _clientAirlock = "Default";
+    private string _clientEnvironment = ArcaneCVars.EnvThemeClientEnvironment.DefaultValue;
+    private string _clientAirlock = ArcaneCVars.EnvThemeClientAirlock.DefaultValue;
 
     public ProtoId<EnvironmentThemePrototype> ServerEnvironmentTheme { get; private set; }
     public ProtoId<AirlockThemePrototype> ServerAirlockTheme { get; private set; }
@@ -60,7 +60,9 @@ public sealed partial class EnvironmentThemeSystem
         OnServerThemeState(new(pair.Environment, pair.Airlock, EnvironmentThemePolicy.Force, 0));
     }
 
-    /// <summary>Applies the server policy to archived local preferences without changing those preferences.</summary>
+    /// <summary>
+    /// Applies the server policy to archived local preferences without changing those preferences.
+    /// </summary>
     public void RecomputeEffectiveTheme()
     {
         var pair = ResolveEffectiveTheme();
@@ -72,8 +74,10 @@ public sealed partial class EnvironmentThemeSystem
         if (ActivePolicy == EnvironmentThemePolicy.Force)
             return (ServerEnvironmentTheme, ServerAirlockTheme);
 
-        var environment = _clientEnvironment == "ServerVote" ? ServerEnvironmentTheme.Id : _clientEnvironment;
-        var airlock = _clientAirlock == "Default"
+        var environment = _clientEnvironment == ArcaneCVars.EnvThemeClientEnvironment.DefaultValue
+            ? ServerEnvironmentTheme.Id
+            : _clientEnvironment;
+        var airlock = _clientAirlock == ArcaneCVars.EnvThemeClientAirlock.DefaultValue
             ? environment == ServerEnvironmentTheme.Id ? ServerAirlockTheme.Id : null
             : _clientAirlock;
         return EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, environment, airlock);

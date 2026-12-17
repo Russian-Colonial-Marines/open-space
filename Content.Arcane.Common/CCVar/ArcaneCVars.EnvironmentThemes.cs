@@ -13,15 +13,21 @@ public sealed partial class ArcaneCVars
     public static readonly CVarDef<bool> EnvThemeVoteEnabled =
         CVarDef.Create("arcane.env_theme.vote_enabled", true, CVar.SERVERONLY | CVar.ARCHIVE);
 
-    /// <summary>Seconds after round cleanup before the automatic lobby vote.</summary>
+    /// <summary>
+    /// Seconds after round cleanup before the automatic lobby vote.
+    /// </summary>
     public static readonly CVarDef<float> EnvThemeVoteDelay =
         CVarDef.Create("arcane.env_theme.vote_delay", 25f, CVar.SERVERONLY | CVar.ARCHIVE);
 
-    /// <summary>Duration in seconds of each environment or airlock vote stage.</summary>
+    /// <summary>
+    /// Duration in seconds of each environment or airlock vote stage.
+    /// </summary>
     public static readonly CVarDef<int> EnvThemeVoteDuration =
         CVarDef.Create("arcane.env_theme.vote_duration", 30, CVar.SERVERONLY | CVar.ARCHIVE);
 
-    /// <summary>Maximum successful countdown extension in seconds per lobby.</summary>
+    /// <summary>
+    /// Maximum successful countdown extension in seconds per lobby.
+    /// </summary>
     public static readonly CVarDef<int> EnvThemeMaxLobbyDelay =
         CVarDef.Create("arcane.env_theme.max_lobby_delay", 60, CVar.SERVERONLY | CVar.ARCHIVE);
 

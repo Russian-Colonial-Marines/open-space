@@ -25,6 +25,8 @@ public sealed partial class CustomizationTab : Control
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IEntityManager _entities = default!;
 
+    private readonly ThemeOption _environmentOption;
+    private readonly ThemeOption _airlockOption;
     private EnvironmentThemeSystem? _environmentThemes;
 
     /// <summary>
@@ -69,8 +71,10 @@ public sealed partial class CustomizationTab : Control
         IoCManager.InjectDependencies(this);
 
         Control.AddOptionDropDown(ArcaneCVars.UiTheme, ThemeDropDown, GetThemeOptions());
-        Control.AddOptionDropDown(ArcaneCVars.EnvThemeClientEnvironment, EnvironmentThemeDropDown, GetEnvironmentThemeOptions());
-        Control.AddOptionDropDown(ArcaneCVars.EnvThemeClientAirlock, AirlockThemeDropDown, GetAirlockThemeOptions());
+        _environmentOption = Control.AddOption(new ThemeOption(Control, _configuration,
+            ArcaneCVars.EnvThemeClientEnvironment, EnvironmentThemeDropDown.Button, GetEnvironmentThemeOptions));
+        _airlockOption = Control.AddOption(new ThemeOption(Control, _configuration,
+            ArcaneCVars.EnvThemeClientAirlock, AirlockThemeDropDown.Button, GetAirlockThemeOptions));
         Control.AddOptionCheckBox(ArcaneCVars.ChatRunechat, UseRunechat);
         var fontOptions = GetRunechatFontOptions();
         var normalFont = Control.AddOptionDropDown(ArcaneCVars.ChatRunechatFont, RunechatFontDropDown, fontOptions);
@@ -123,33 +127,27 @@ public sealed partial class CustomizationTab : Control
         base.ExitedTree();
     }
 
-    private IReadOnlyCollection<OptionDropDownCVar<string>.ValueOption> GetEnvironmentThemeOptions()
+    private IEnumerable<(string Id, LocId Label)> GetEnvironmentThemeOptions()
     {
-        var options = new List<OptionDropDownCVar<string>.ValueOption>
-        {
-            new("ServerVote", () => Loc.GetString("ui-options-environment-theme-server-vote")),
-        };
+        yield return (ArcaneCVars.EnvThemeClientEnvironment.DefaultValue, "ui-options-environment-theme-server-vote");
         foreach (var theme in _prototypes.EnumeratePrototypes<EnvironmentThemePrototype>()
                      .OrderBy(theme => theme.SortOrder).ThenBy(theme => theme.ID, StringComparer.Ordinal))
-            options.Add(new(theme.ID, () => Loc.GetString(theme.Name)));
-        return options;
+            yield return (theme.ID, theme.Name);
     }
 
-    private IReadOnlyCollection<OptionDropDownCVar<string>.ValueOption> GetAirlockThemeOptions()
+    private IEnumerable<(string Id, LocId Label)> GetAirlockThemeOptions()
     {
-        var options = new List<OptionDropDownCVar<string>.ValueOption>
-        {
-            new("Default", () => Loc.GetString("ui-options-airlock-theme-default")),
-        };
+        yield return (ArcaneCVars.EnvThemeClientAirlock.DefaultValue, "ui-options-airlock-theme-default");
         foreach (var theme in _prototypes.EnumeratePrototypes<AirlockThemePrototype>()
                      .Where(theme => theme.SelectableAsAlternate)
                      .OrderBy(theme => theme.SortOrder).ThenBy(theme => theme.ID, StringComparer.Ordinal))
-            options.Add(new(theme.ID, () => Loc.GetString(theme.Name)));
-        return options;
+            yield return (theme.ID, theme.Name);
     }
 
     private void RefreshEnvironmentThemeControls()
     {
+        _environmentOption.Refresh();
+        _airlockOption.Refresh();
         AirlockThemeDropDown.Visible = _prototypes.EnumeratePrototypes<AirlockThemePrototype>()
             .Count(theme => theme.SelectableAsAlternate) > 1;
         var forced = !_entities.TrySystem<EnvironmentThemeSystem>(out var envThemes)
@@ -196,6 +194,83 @@ public sealed partial class CustomizationTab : Control
         RunechatColorSlider.Slider.Visible = !randomColors;
         RunechatColorSlider.ExampleLabel.Visible = !randomColors;
         RunechatTypingSpeedSlider.Slider.Disabled = !UseRunechatTypingAnimation.Pressed;
+    }
+
+    private sealed class ThemeOption : BaseOptionCVar<string>
+    {
+        private readonly OptionButton _button;
+        private readonly Func<IEnumerable<(string Id, LocId Label)>> _choices;
+        private string? _loaded;
+
+        public ThemeOption(
+            OptionsTabControlRow controller,
+            IConfigurationManager configuration,
+            CVarDef<string> cVar,
+            OptionButton button,
+            Func<IEnumerable<(string Id, LocId Label)>> choices)
+            : base(controller, configuration, cVar)
+        {
+            _button = button;
+            _choices = choices;
+            _button.OnItemSelected += args =>
+            {
+                _button.SelectId(args.Id);
+                ValueChanged();
+            };
+        }
+
+        protected override string Value
+        {
+            get => _button.ItemCount == 0 ? DefaultValue : (string) _button.SelectedMetadata!;
+            set => Populate(value);
+        }
+
+        public override void LoadValue()
+        {
+            base.LoadValue();
+            _loaded = Value;
+        }
+
+        public override void SaveValue()
+        {
+            base.SaveValue();
+            _loaded = Value;
+        }
+
+        public override bool IsModified() => Value != _loaded && base.IsModified();
+
+        public void Refresh()
+        {
+            if (Value == _loaded)
+                LoadValue();
+            else
+                Populate(Value);
+        }
+
+        private void Populate(string value)
+        {
+            _button.Clear();
+            var selected = -1;
+            foreach (var (id, label) in _choices())
+            {
+                var index = _button.ItemCount;
+                _button.AddItem(Loc.GetString(label), index);
+                _button.SetItemMetadata(index, id);
+                if (id == value)
+                    selected = index;
+            }
+
+            // Keep the archived ID until the player chooses a replacement or the prototype returns.
+            if (selected < 0)
+            {
+                selected = _button.ItemCount;
+                _button.AddItem(Loc.GetString("generic-unknown-title"), selected);
+                _button.SetItemMetadata(selected, value);
+                _button.SetItemDisabled(selected, true);
+            }
+
+            _button.Select(selected);
+        }
     }
 
     private sealed class OptionRunechatColor : BaseOptionCVar<string>

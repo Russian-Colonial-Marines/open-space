@@ -73,6 +73,7 @@ public sealed partial class ServerGameTicker
     public bool CanUpdateMap()
     {
         return RunLevel == GameRunLevel.PreRoundLobby &&
+               !Map.MapExists(DefaultMap) && // Arcane
                _roundStartTime - RoundPreloadTime > Timing.CurTime;
     }
 

@@ -27,6 +27,7 @@ using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.Enums;
+using Robust.Shared.Input;
 using Robust.Shared.Localization;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -63,7 +64,10 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
         var failure = TestContext.CurrentContext.Result.Message;
         if (failed)
             TestContext.Out.WriteLine(failure + Environment.NewLine + TestContext.CurrentContext.Result.StackTrace);
-        if (Pair != null)
+        if (Pair == null)
+            return;
+
+        try
         {
             await Client.WaitPost(() =>
             {
@@ -73,7 +77,10 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
             });
             await Pair.ReallyBeIdle(3);
         }
-        await base.DoTeardown();
+        finally
+        {
+            await base.DoTeardown();
+        }
         if (failed)
             Assert.Fail(failure);
     }
@@ -167,6 +174,11 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
         await Client.WaitPost(() =>
         {
             Themes.OnStateChanged += changed;
+            var shell = new Mock<IConsoleShell>();
+            var preview = Client.ResolveDependency<IConsoleHost>().AvailableCommands["envtheme_preview"];
+            preview.Execute(shell.Object, "OldArcane", ["OldArcane"]);
+            shell.Verify(value => value.WriteError(It.IsAny<string>()), Times.Once);
+            Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
             Client.ResolveDependency<IConfigurationManager>().SetCVar(ArcaneCVars.EnvThemeClientEnvironment, "OldArcane");
             Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
         });
@@ -294,21 +306,42 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
                 Assert.That(tab.FindControl<RichTextLabel>("EnvironmentThemePolicyNote").Text,
                     Is.EqualTo(loc.GetString("ui-options-environment-theme-forced", ("theme", loc.GetString("environment-theme-new-arcane")))));
             });
+            await Client.WaitAssertion(() =>
+            {
+                var cfg = Client.ResolveDependency<IConfigurationManager>();
+                cfg.SetCVar(ArcaneCVars.EnvThemeClientEnvironment, themeId);
+                cfg.SetCVar(ArcaneCVars.EnvThemeClientAirlock, "missing-airlock");
+                tab.Control.ReloadValues();
+                var runechat = tab.FindControl<CheckBox>("UseRunechat");
+                runechat.Pressed = !runechat.Pressed;
+            });
+            await Apply(tab);
+            await Client.WaitAssertion(() =>
+            {
+                var cfg = Client.ResolveDependency<IConfigurationManager>();
+                Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientEnvironment), Is.EqualTo(themeId));
+                Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientAirlock), Is.EqualTo("missing-airlock"));
+                Assert.That(cfg.GetCVar(ArcaneCVars.ChatRunechat), Is.EqualTo(tab.FindControl<CheckBox>("UseRunechat").Pressed));
+            });
             await Server.WaitPost(() => SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("NewArcane"));
             await SetPolicy("personal");
             await WaitForClient(() => Themes.ActivePolicy == EnvironmentThemePolicy.Personal);
             await Client.WaitAssertion(() =>
             {
                 var cfg = Client.ResolveDependency<IConfigurationManager>();
-                cfg.SetCVar(ArcaneCVars.EnvThemeClientEnvironment, themeId);
-                cfg.SetCVar(ArcaneCVars.EnvThemeClientAirlock, "missing-airlock");
+                var button = tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button;
+                Assert.That(button.SelectedMetadata, Is.EqualTo(themeId));
+                Assert.That(button.IsItemDisabled(button.GetIdx(button.SelectedId)), Is.True);
                 Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
                 Assert.That(Themes.AirlockTheme.Id, Is.EqualTo("NewArcaneAirlocks"));
                 var changed = new Dictionary<Type, HashSet<string>>();
                 CProtoMan.LoadString(theme, changed: changed);
                 CProtoMan.ReloadPrototypes(changed);
                 Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo(themeId), "Reload must reevaluate archived personal preferences.");
+                Assert.That(button.SelectedMetadata, Is.EqualTo(themeId));
+                Assert.That(button.IsItemDisabled(button.GetIdx(button.SelectedId)), Is.False);
                 RemoveClientTheme();
+                Assert.That(button.IsItemDisabled(button.GetIdx(button.SelectedId)), Is.True);
                 Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("NewArcane"));
                 Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientEnvironment), Is.EqualTo(themeId));
             });
@@ -405,6 +438,17 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
                 Assert.That(tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.Disabled, Is.False);
                 Assert.That(tab.FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.SelectedMetadata, Is.EqualTo("OldArcane"));
             });
+            await Server.WaitPost(() => SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("NewArcane"));
+            await WaitForClient(() => Themes.ServerEnvironmentTheme.Id == "NewArcane" && Themes.EnvironmentTheme.Id == "NewArcane");
+            await Apply(tab);
+            await Client.WaitAssertion(() =>
+            {
+                var cfg = Client.ResolveDependency<IConfigurationManager>();
+                Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientEnvironment), Is.EqualTo("OldArcane"));
+                Assert.That(Themes.EnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+                Assert.That(Themes.AirlockTheme.Id, Is.EqualTo("OldArcaneAirlocks"));
+                Assert.That(Themes.ServerEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+            });
         }
         finally
         {
@@ -448,16 +492,35 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
             Assert.That(coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
             host.ExecuteCommand("envtheme_set OldArcane OldArcaneAirlocks");
             Assert.That(coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+            host.AvailableCommands["envtheme_set"].Execute(rejectionShell.Object, "NewArcane OldArcaneAirlocks", ["NewArcane", "OldArcaneAirlocks"]);
+            Assert.That(coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
             host.AvailableCommands["envtheme_policy"].Execute(rejectionShell.Object, "invalid-policy", ["invalid-policy"]);
             Assert.That(coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Force));
             host.ExecuteCommand("envtheme_policy PeRsOnAl");
             Assert.That(coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
-            rejectionShell.Verify(value => value.WriteError(It.IsAny<string>()), Times.Exactly(3));
+            rejectionShell.Verify(value => value.WriteError(It.IsAny<string>()), Times.Exactly(4));
             var shell = host.LocalShell;
             Assert.That(host.AvailableCommands["envtheme_set"].GetCompletion(shell, [""]).Options.Select(option => option.Value), Does.Contain("OldArcane"));
             Assert.That(host.AvailableCommands["envtheme_set"].GetCompletion(shell, ["OldArcane", ""]).Options.Select(option => option.Value), Does.Contain("OldArcaneAirlocks"));
+            Assert.That(host.AvailableCommands["envtheme_set"].GetCompletion(shell, ["NewArcane", ""]).Options.Select(option => option.Value), Is.EquivalentTo(new[] { "NewArcaneAirlocks" }));
             Assert.That(host.AvailableCommands["envtheme_policy"].GetCompletion(shell, [""]).Options.Select(option => option.Value), Is.EquivalentTo(new[] { "force", "personal" }));
         });
+    }
+
+    private async Task Apply(CustomizationTab tab)
+    {
+        Button apply = null!;
+        await Client.WaitAssertion(() =>
+        {
+            tab.Control.ValueChanged();
+            apply = tab.Control.FindControl<Button>("ApplyButton");
+            Assert.That(apply.Disabled, Is.False);
+            apply.Mode = BaseButton.ActionMode.Press;
+        });
+        await Client.DoGuiEvent(apply, new GUIBoundKeyEventArgs(
+            EngineKeyFunctions.UIClick, BoundKeyState.Down, default, default, default, default));
+        await Client.DoGuiEvent(apply, new GUIBoundKeyEventArgs(
+            EngineKeyFunctions.UIClick, BoundKeyState.Up, default, default, default, default));
     }
 
     private EnvironmentThemeSystem Themes => CEntMan.System<EnvironmentThemeSystem>();

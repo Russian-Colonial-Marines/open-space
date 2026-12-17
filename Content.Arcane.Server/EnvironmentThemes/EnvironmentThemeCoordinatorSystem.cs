@@ -9,7 +9,9 @@ using Robust.Shared.Player;
 
 namespace Content.Arcane.Server.EnvironmentThemes;
 
-/// <summary>Owns the shift's theme selection and synchronizes it across admission and reconnects.</summary>
+/// <summary>
+/// Owns the shift's theme selection and synchronizes it across admission and reconnects.
+/// </summary>
 public sealed partial class EnvironmentThemeCoordinatorSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -32,6 +34,7 @@ public sealed partial class EnvironmentThemeCoordinatorSystem : EntitySystem
         Subs.CVar(_cfg, ArcaneCVars.EnvThemeDefaultEnvironment, value => _defaultEnvironment = value, true);
         Subs.CVar(_cfg, ArcaneCVars.EnvThemePolicy, OnPolicyChanged, true);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         _players.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
@@ -52,13 +55,28 @@ public sealed partial class EnvironmentThemeCoordinatorSystem : EntitySystem
         BroadcastState();
     }
 
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (!args.WasModified<EnvironmentThemePrototype>() && !args.WasModified<AirlockThemePrototype>())
+            return;
+
+        var pair = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, ActiveEnvironmentTheme.Id, ActiveAirlockTheme.Id);
+        if (pair == (ActiveEnvironmentTheme, ActiveAirlockTheme))
+            return;
+
+        (ActiveEnvironmentTheme, ActiveAirlockTheme) = pair;
+        BroadcastState();
+    }
+
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
         RoundGeneration++;
         SetActiveTheme(_defaultEnvironment, null);
     }
 
-    /// <summary>Commits a resolved theme pair without changing gameplay or the next-round default.</summary>
+    /// <summary>
+    /// Commits a resolved theme pair without changing gameplay or the next-round default.
+    /// </summary>
     public void SetActiveTheme(string? envId, string? airlockId = null)
     {
         (ActiveEnvironmentTheme, ActiveAirlockTheme) =

@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Arcane.Common.CCVar;
 using Content.Arcane.Shared.EnvironmentThemes;
 using Content.Server.Administration;
@@ -40,6 +41,12 @@ public sealed partial class EnvironmentThemeSetCommand : LocalizedEntityCommands
             return;
         }
 
+        if (args.Length == 2 && !IsCompatible(args[0], args[1]))
+        {
+            shell.WriteError(Help);
+            return;
+        }
+
         _coordinator.SetActiveTheme(args[0], args.Length == 2 ? args[1] : null);
         _adminLog.Add(LogType.AdminMessage, LogImpact.Medium,
             $"{shell.Player?.Name ?? "Console"} set environment theme to {_coordinator.ActiveEnvironmentTheme.Id} (airlocks: {_coordinator.ActiveAirlockTheme.Id}).");
@@ -47,12 +54,19 @@ public sealed partial class EnvironmentThemeSetCommand : LocalizedEntityCommands
             ("env", _coordinator.ActiveEnvironmentTheme.Id), ("airlock", _coordinator.ActiveAirlockTheme.Id)));
     }
 
+    private bool IsCompatible(string environment, string airlock)
+    {
+        return EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, environment, airlock).Airlock.Id == airlock;
+    }
+
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length switch
         {
             1 => CompletionResult.FromOptions(CompletionHelper.PrototypeIDs<EnvironmentThemePrototype>(true, _prototypes)),
-            2 => CompletionResult.FromOptions(CompletionHelper.PrototypeIDs<AirlockThemePrototype>(true, _prototypes)),
+            2 when _prototypes.HasIndex<EnvironmentThemePrototype>(args[0]) => CompletionResult.FromOptions(
+                CompletionHelper.PrototypeIDs<AirlockThemePrototype>(true, _prototypes)
+                    .Where(option => IsCompatible(args[0], option.Value))),
             _ => CompletionResult.Empty,
         };
     }

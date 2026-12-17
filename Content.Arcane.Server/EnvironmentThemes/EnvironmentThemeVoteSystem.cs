@@ -18,7 +18,9 @@ using Timer = Robust.Shared.Timing.Timer;
 
 namespace Content.Arcane.Server.EnvironmentThemes;
 
-/// <summary>Runs restart-scoped lobby votes and explicit administrator votes through the existing vote manager.</summary>
+/// <summary>
+/// Runs restart-scoped lobby votes and explicit administrator votes through the existing vote manager.
+/// </summary>
 public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -91,20 +93,7 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         _voteStartedForGeneration = false;
         var generation = _voteGeneration;
         _timerCancel = new();
-        Timer.Spawn(_voteDelay, () => OnVoteDelayElapsed(generation), _timerCancel.Token);
-    }
-
-    private void OnVoteDelayElapsed(int generation)
-    {
-        if (generation != _voteGeneration || !_voteEnabled || !_ticker.LobbyEnabled || _ticker.DummyTicker
-            || _ticker.RunLevel != GameRunLevel.PreRoundLobby || _voteStartedForGeneration)
-            return;
-        if (_players.PlayerCount == 0 || _ticker.LobbyRoundStartTime == null)
-        {
-            _waitingForPlayersToStartVote = true;
-            return;
-        }
-        TryStartLobbyVote(generation);
+        Timer.Spawn(_voteDelay, () => TryStartLobbyVote(generation), _timerCancel.Token);
     }
 
     private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
@@ -120,13 +109,22 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     private void TryStartLobbyVote(int generation)
     {
         if (generation != _voteGeneration || !_voteEnabled || !_ticker.LobbyEnabled || _ticker.DummyTicker
-            || _voteStartedForGeneration || VoteRunning || !_ticker.CanUpdateMap())
+            || _ticker.RunLevel != GameRunLevel.PreRoundLobby || _ticker.IsStartingRound
+            || _voteStartedForGeneration || VoteRunning)
             return;
+
+        if (_ticker.LobbyRoundStartTime == null || !_players.Sessions.Any(session => session.Status == SessionStatus.InGame))
+        {
+            _waitingForPlayersToStartVote = true;
+            return;
+        }
 
         StartEnvironmentVote(null, false);
     }
 
-    /// <summary>Starts an explicit vote in the lobby or during a round, independently of automatic voting policy.</summary>
+    /// <summary>
+    /// Starts an explicit vote in the lobby or during a round, independently of automatic voting policy.
+    /// </summary>
     public bool TryStartManualVote(ICommonSession? initiator)
     {
         if (_ticker.RunLevel is not (GameRunLevel.PreRoundLobby or GameRunLevel.InRound) || VoteRunning)
@@ -137,11 +135,15 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
 
     private void StartEnvironmentVote(ICommonSession? initiator, bool isManual)
     {
+        if (!TryPrepareCountdown(requireCompletion: !isManual))
+            return;
+
         var options = CreateOptions("env-theme-vote-title", initiator);
         foreach (var theme in _prototypes.EnumeratePrototypes<EnvironmentThemePrototype>()
                      .OrderBy(theme => theme.SortOrder).ThenBy(theme => theme.ID, StringComparer.Ordinal))
             options.Options.Add((Loc.GetString(theme.Name), theme.ID));
 
+        _waitingForPlayersToStartVote = false;
         _voteStartedForGeneration = true;
         StartVote(options, VoteStage.Environment, isManual, null);
     }
@@ -159,7 +161,6 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
 
     private void StartVote(VoteOptions options, VoteStage stage, bool isManual, string? environment)
     {
-        ExtendLobbyCountdown();
         var generation = _voteGeneration;
         var handle = _voteManager.CreateVote(options);
         _activeVote = handle;
@@ -179,16 +180,27 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         };
     }
 
-    private void ExtendLobbyCountdown()
+    private bool TryPrepareCountdown(bool requireCompletion)
     {
         if (_ticker.RunLevel != GameRunLevel.PreRoundLobby || _ticker.Paused || _ticker.LobbyRoundStartTime is not { } startTime)
-            return;
-        var needed = _voteDuration + TimeSpan.FromSeconds(5) - (startTime - _timing.CurTime);
+            return true;
+
+        var remaining = startTime - _timing.CurTime;
         var budget = _maxLobbyDelay - _delayUsedThisLobby;
-        _delayUsedThisLobby += RequestLobbyDelay(needed, budget, _ticker.DelayStart);
+        // VoteManager finishes the ballot before our next update can apply its result.
+        var minimum = _voteDuration + _timing.TickPeriod;
+        if (requireCompletion && remaining <= minimum && remaining + budget <= minimum)
+            return false;
+
+        var needed = _voteDuration + TimeSpan.FromSeconds(5) - remaining;
+        var extension = RequestLobbyDelay(needed, budget, _ticker.DelayStart);
+        _delayUsedThisLobby += extension;
+        return !requireCompletion || remaining + extension > minimum;
     }
 
-    /// <summary>Returns only the extension actually accepted by the ticker, bounded by the remaining lobby budget.</summary>
+    /// <summary>
+    /// Returns only the extension actually accepted by the ticker, bounded by the remaining lobby budget.
+    /// </summary>
     internal static TimeSpan RequestLobbyDelay(TimeSpan needed, TimeSpan budget, Func<TimeSpan, bool> delayStart)
     {
         var delta = needed < budget ? needed : budget;
@@ -212,43 +224,35 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         if (result.Generation != _voteGeneration || _ticker.RunLevel == GameRunLevel.PostRound
             || !result.IsManualAdminVote && _ticker.RunLevel != GameRunLevel.PreRoundLobby)
             return;
-        if (result.Votes.All(v => v == 0))
+        var empty = result.Votes.All(v => v == 0);
+        if (result.Stage == VoteStage.Environment && empty)
         {
-            if (result.Stage == VoteStage.Airlock)
-            {
-                _coordinator.SetActiveTheme(result.Environment);
-                AnnounceSelectedTheme();
-            }
-            else
-            {
-                _chat.DispatchServerAnnouncement(Loc.GetString("env-theme-vote-cancelled",
-                    ("theme", Loc.GetString(_prototypes.Index(_coordinator.ActiveEnvironmentTheme).Name))));
-            }
+            _chat.DispatchServerAnnouncement(Loc.GetString("env-theme-vote-cancelled",
+                ("theme", Loc.GetString(_prototypes.Index(_coordinator.ActiveEnvironmentTheme).Name))));
             return;
         }
 
-        var winner = (string) _random.Pick(result.Winners);
-        if (result.Stage == VoteStage.Environment)
+        var winner = empty ? null : (string) _random.Pick(result.Winners);
+        var environmentId = result.Stage == VoteStage.Environment ? winner : result.Environment;
+        if (environmentId == null || !_prototypes.TryIndex<EnvironmentThemePrototype>(environmentId, out var environment))
+            return;
+
+        if (result.Stage == VoteStage.Environment && environment.AllowsAlternateAirlockThemes)
         {
-            var environment = _prototypes.Index<EnvironmentThemePrototype>(winner);
             var airlocks = _prototypes.EnumeratePrototypes<AirlockThemePrototype>()
                 .Where(theme => theme.SelectableAsAlternate || theme.ID == environment.DefaultAirlockTheme.Id)
                 .OrderBy(theme => theme.SortOrder).ThenBy(theme => theme.ID, StringComparer.Ordinal).ToArray();
-            if (environment.AllowsAlternateAirlockThemes && airlocks.Length > 1)
+            if (airlocks.Length > 1 && TryPrepareCountdown(requireCompletion: true))
             {
                 var options = CreateOptions("env-theme-airlock-vote-title", result.Initiator);
                 foreach (var theme in airlocks)
                     options.Options.Add((Loc.GetString(theme.Name), theme.ID));
-                StartVote(options, VoteStage.Airlock, result.IsManualAdminVote, winner);
+                StartVote(options, VoteStage.Airlock, result.IsManualAdminVote, environment.ID);
                 return;
             }
-            _coordinator.SetActiveTheme(winner);
-        }
-        else
-        {
-            _coordinator.SetActiveTheme(result.Environment, winner);
         }
 
+        _coordinator.SetActiveTheme(environment.ID, result.Stage == VoteStage.Airlock ? winner : null);
         AnnounceSelectedTheme();
     }
 
