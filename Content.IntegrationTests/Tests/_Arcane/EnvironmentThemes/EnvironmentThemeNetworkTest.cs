@@ -640,9 +640,14 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
         await Server.WaitPost(() =>
         {
             SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("NewArcane");
+            SProtoMan.RemoveString(environment + "\n" + airlock);
             SProtoMan.ReloadPrototypes(new(), removed);
         });
-        await Client.WaitPost(() => CProtoMan.ReloadPrototypes(new(), removed));
+        await Client.WaitPost(() =>
+        {
+            CProtoMan.RemoveString(environment + "\n" + airlock);
+            CProtoMan.ReloadPrototypes(new(), removed);
+        });
     }
 
     [Test]

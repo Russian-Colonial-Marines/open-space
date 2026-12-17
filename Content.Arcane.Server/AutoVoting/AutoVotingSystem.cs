@@ -26,6 +26,7 @@ public sealed partial class AutoVotingSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private bool _enabled;
     private bool _useHistory;
@@ -68,10 +69,13 @@ public sealed partial class AutoVotingSystem : EntitySystem
 
         Timer.Spawn(TimeSpan.FromSeconds(25), () =>
         {
-            if (!_enabled || generation != _restartGeneration || !_ticker.CanUpdateMap())
+            if (!_enabled || generation != _restartGeneration || _ticker.RunLevel != GameRunLevel.PreRoundLobby
+                || _ticker.LobbyRoundStartTime is not { } startTime
+                || startTime - _ticker.RoundPreloadTime <= _timing.CurTime)
                 return;
 
-            _voteManager.CreateStandardVote(null, StandardVoteType.Map);
+            if (_ticker.CanUpdateMap())
+                _voteManager.CreateStandardVote(null, StandardVoteType.Map);
             TrySelectGamePreset();
         });
     }

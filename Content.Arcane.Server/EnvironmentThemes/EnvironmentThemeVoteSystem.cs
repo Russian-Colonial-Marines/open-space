@@ -44,6 +44,9 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     private bool _pendingStartOnNextTick;
     private bool _activeIsManual;
     private IVoteHandle? _activeVote;
+    private string? _activeEnvironment;
+    private TimeSpan _activeVoteEndTime;
+    private bool _recheckCountdownOnResume;
     private PendingVoteResult? _pendingResult;
     private CancellationTokenSource? _timerCancel;
 
@@ -165,6 +168,9 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         var handle = _voteManager.CreateVote(options);
         _activeVote = handle;
         _activeIsManual = isManual;
+        _activeEnvironment = environment;
+        _activeVoteEndTime = _timing.RealTime + options.Duration;
+        _recheckCountdownOnResume = _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.Paused;
         handle.OnFinished += (sender, args) =>
         {
             if (!ReferenceEquals(_activeVote, sender))
@@ -172,27 +178,34 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
             _pendingResult = new(stage, generation, isManual, args.Votes.ToArray(), args.Winners.ToArray(),
                 options.InitiatorPlayer, environment);
             _activeVote = null;
+            _activeEnvironment = null;
+            _recheckCountdownOnResume = false;
         };
         handle.OnCancelled += sender =>
         {
             if (ReferenceEquals(_activeVote, sender))
+            {
                 _activeVote = null;
+                _activeEnvironment = null;
+                _recheckCountdownOnResume = false;
+            }
         };
     }
 
-    private bool TryPrepareCountdown(bool requireCompletion)
+    private bool TryPrepareCountdown(bool requireCompletion, TimeSpan? duration = null)
     {
         if (_ticker.RunLevel != GameRunLevel.PreRoundLobby || _ticker.Paused || _ticker.LobbyRoundStartTime is not { } startTime)
             return true;
 
+        var voteDuration = duration ?? _voteDuration;
         var remaining = startTime - _timing.CurTime;
         var budget = _maxLobbyDelay - _delayUsedThisLobby;
         // VoteManager finishes the ballot before our next update can apply its result.
-        var minimum = _voteDuration + _timing.TickPeriod;
+        var minimum = voteDuration + _timing.TickPeriod;
         if (requireCompletion && remaining <= minimum && remaining + budget <= minimum)
             return false;
 
-        var needed = _voteDuration + TimeSpan.FromSeconds(5) - remaining;
+        var needed = voteDuration + TimeSpan.FromSeconds(5) - remaining;
         var extension = RequestLobbyDelay(needed, budget, _ticker.DelayStart);
         _delayUsedThisLobby += extension;
         return !requireCompletion || remaining + extension > minimum;
@@ -210,6 +223,7 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        RecheckResumedLobbyVote();
         if (_pendingStartOnNextTick && _waitingForPlayersToStartVote && !_voteStartedForGeneration
             && _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.LobbyRoundStartTime != null)
         {
@@ -262,6 +276,34 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
             ("theme", Loc.GetString(_prototypes.Index(_coordinator.ActiveEnvironmentTheme).Name))));
     }
 
+    private void RecheckResumedLobbyVote()
+    {
+        if (_activeVote == null || _ticker.RunLevel != GameRunLevel.PreRoundLobby || _ticker.IsStartingRound)
+            return;
+        if (_ticker.Paused)
+        {
+            _recheckCountdownOnResume = true;
+            return;
+        }
+        if (!_recheckCountdownOnResume)
+            return;
+
+        _recheckCountdownOnResume = false;
+        var remaining = _activeVoteEndTime - _timing.RealTime;
+        if (remaining < TimeSpan.Zero)
+            remaining = TimeSpan.Zero;
+        if (TryPrepareCountdown(requireCompletion: !_activeIsManual || _activeEnvironment != null, duration: remaining))
+            return;
+
+        var environment = _activeEnvironment;
+        CancelPendingWork();
+        if (environment != null && _prototypes.HasIndex<EnvironmentThemePrototype>(environment))
+        {
+            _coordinator.SetActiveTheme(environment);
+            AnnounceSelectedTheme();
+        }
+    }
+
     private void OnRoundStarting(RoundStartingEvent args)
     {
         CancelPendingWork();
@@ -283,6 +325,9 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         _timerCancel = null;
         _activeVote?.Cancel();
         _activeVote = null;
+        _activeEnvironment = null;
+        _activeVoteEndTime = TimeSpan.Zero;
+        _recheckCountdownOnResume = false;
         _pendingResult = null;
         _waitingForPlayersToStartVote = false;
         _pendingStartOnNextTick = false;

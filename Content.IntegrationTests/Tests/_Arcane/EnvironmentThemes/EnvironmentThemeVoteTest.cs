@@ -12,6 +12,7 @@ using Content.Server.Voting;
 using Content.Server.Voting.Managers;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
+using Content.Shared.GameTicking.Prototypes;
 using Moq;
 using NUnit.Framework.Interfaces;
 using Robust.Client;
@@ -21,6 +22,7 @@ using Robust.Shared.Console;
 using Robust.Shared.Enums;
 using Robust.Shared.IoC;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -64,12 +66,15 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             _voteTime = SGameTiming.CurTime;
             var clock = new Mock<IGameTiming>();
             clock.SetupGet(timing => timing.RealTime).Returns(() => _voteTime);
+            clock.SetupGet(timing => timing.CurTime).Returns(() => SGameTiming.CurTime);
+            clock.SetupGet(timing => timing.TickPeriod).Returns(() => SGameTiming.TickPeriod);
             var dependencies = IDependencyCollection.CreateFrom(SEntMan.EntitySysManager.DependencyCollection);
             dependencies.RegisterInstance<IGameTiming>(clock.Object);
             dependencies.BuildGraph();
             Assert.That(dependencies.Resolve<IGameTiming>(), Is.SameAs(clock.Object));
             var manager = Server.ResolveDependency<IVoteManager>();
             dependencies.InjectDependencies(manager, oneOff: true);
+            dependencies.InjectDependencies(_votes, oneOff: true);
             _manager = manager;
         });
     }
@@ -97,6 +102,7 @@ public sealed class EnvironmentThemeVoteTest : GameTest
                     finally
                     {
                         SEntMan.EntitySysManager.DependencyCollection.InjectDependencies(_manager, oneOff: true);
+                        SEntMan.EntitySysManager.DependencyCollection.InjectDependencies(_votes, oneOff: true);
                     }
                 });
             }
@@ -400,6 +406,124 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             Assert.That(_votes.TryStartManualVote(ServerSession), Is.False);
             shell.Verify(value => value.WriteError(loc.GetString("cmd-envtheme-vote-post-round")), Times.Once);
             Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+        });
+    }
+
+    [TestCase(false, 60)]
+    [TestCase(false, 0)]
+    [TestCase(true, 60)]
+    [TestCase(true, 0)]
+    public async Task ResumingLobbyUsesTheRemainingBallotTimeAndPreservesStageOneWinner(bool stageTwo, int budget)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var cfg = Server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(ArcaneCVars.EnvThemeMaxLobbyDelay, budget);
+            var alternateId = "EnvironmentThemePausedAirlocks" + budget + "Test";
+            var alternate = $"""
+                - type: airlockTheme
+                  id: {alternateId}
+                  name: airlock-theme-new-arcane
+                  selectableAsAlternate: true
+                  airlockRules: []
+                """;
+            if (stageTwo)
+            {
+                var changed = new Dictionary<Type, HashSet<string>>();
+                SProtoMan.LoadString(alternate, changed: changed);
+                SProtoMan.ReloadPrototypes(changed);
+            }
+            Assert.That(_ticker.DelayStart(SGameTiming.CurTime + TimeSpan.FromSeconds(10) - _ticker.LobbyRoundStartTime!.Value), Is.True);
+            _ticker.PauseStart();
+            Assert.That(_ticker.Paused, Is.True);
+            Assert.That(_votes.TryStartManualVote(null), Is.True);
+            if (stageTwo)
+            {
+                VoteFor(_manager.ActiveVotes.Single(), "OldArcane");
+                FinishVote();
+                _votes.Update(0f);
+            }
+            var vote = _manager.ActiveVotes.Single();
+            Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("NewArcane"));
+            _voteTime += TimeSpan.FromSeconds(7);
+            _ticker.PauseStart(false);
+            Assert.That(_ticker.Paused, Is.False);
+            _votes.Update(0f);
+            if (stageTwo && budget == 0)
+            {
+                Assert.That(vote.Cancelled, Is.True);
+                Assert.That(_votes.VoteRunning, Is.False);
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+                Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo("OldArcaneAirlocks"));
+                Assert.That(_ticker.LobbyRoundStartTime, Is.EqualTo(SGameTiming.CurTime + TimeSpan.FromSeconds(10)));
+            }
+            else
+            {
+                Assert.That(vote.Cancelled, Is.False);
+                var seconds = budget > 0 ? 28 : 10;
+                Assert.That(_ticker.LobbyRoundStartTime, Is.EqualTo(SGameTiming.CurTime + TimeSpan.FromSeconds(seconds)),
+                    "Resume must reserve only 23 remaining seconds plus the five-second margin, without exceeding budget.");
+                Assert.That(_votes.VoteRunning, Is.True);
+            }
+            if (stageTwo)
+            {
+                SProtoMan.RemoveString(alternate);
+                SProtoMan.ReloadPrototypes(new(), new() { [typeof(AirlockThemePrototype)] = [alternateId] });
+            }
+        });
+    }
+
+    [Test]
+    public async Task PreloadedMapStaysLockedWithoutSuppressingTheIndependentAutomaticPresetChoice()
+    {
+        const string presets = """
+            - type: gamePreset
+              id: EnvironmentThemePreloadedPresetTest
+              name: environment-theme-new-arcane
+              description: environment-theme-new-arcane
+              rules: []
+            - type: gamePreset
+              id: EnvironmentThemeAutomaticPresetTest
+              name: environment-theme-old-arcane
+              description: environment-theme-old-arcane
+              showInVote: true
+              rules: []
+            """;
+        await Server.WaitAssertion(() =>
+        {
+            var changed = new Dictionary<Type, HashSet<string>>();
+            SProtoMan.LoadString(presets, changed: changed);
+            SProtoMan.ReloadPrototypes(changed);
+            var cfg = Server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(ArcaneCVars.AutoVotingEnabled, true);
+            cfg.SetCVar(ArcaneCVars.EnvThemeVoteDuration, 120);
+            _ticker.RestartRound();
+            _ticker.SetGamePreset("EnvironmentThemePreloadedPresetTest");
+            Assert.That(_ticker.DelayStart(SGameTiming.CurTime + TimeSpan.FromSeconds(15) - _ticker.LobbyRoundStartTime!.Value), Is.True);
+        });
+        await Server.WaitRunTicks(1);
+        var map = default(MapId);
+        await Server.WaitAssertion(() =>
+        {
+            map = _ticker.DefaultMap;
+            Assert.That(SEntMan.System<SharedMapSystem>().MapExists(map), Is.True);
+            Assert.That(_votes.TryStartManualVote(null), Is.True);
+            Assert.That(_ticker.CanUpdateMap(), Is.False);
+        });
+        await Pair.RunSeconds(26);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_ticker.Preset!.ID, Is.Not.EqualTo("EnvironmentThemePreloadedPresetTest"));
+            Assert.That(_ticker.CurrentPreset!.ID, Is.EqualTo("EnvironmentThemePreloadedPresetTest"));
+            Assert.That(_ticker.DefaultMap, Is.EqualTo(map));
+            Assert.That(_ticker.CanUpdateMap(), Is.False);
+            Assert.That(_manager.ActiveVotes.Count(), Is.EqualTo(1), "The automatic map ballot remains blocked after preload.");
+            _ticker.SetGamePreset("sandbox");
+            SProtoMan.RemoveString(presets);
+            SProtoMan.ReloadPrototypes(new(), new()
+            {
+                [typeof(GamePresetPrototype)] = ["EnvironmentThemePreloadedPresetTest", "EnvironmentThemeAutomaticPresetTest"],
+            });
         });
     }
 
