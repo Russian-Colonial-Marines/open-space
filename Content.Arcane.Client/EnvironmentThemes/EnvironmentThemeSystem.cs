@@ -168,7 +168,7 @@ public sealed partial class EnvironmentThemeSystem : EntitySystem
         }
 
         RebuildRules();
-        (ServerEnvironmentTheme, ServerAirlockTheme) = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, ServerEnvironmentTheme.Id, ServerAirlockTheme.Id);
+        (ServerEnvironmentTheme, ServerAirlockTheme) = ResolveServerThemePair();
         (EnvironmentTheme, AirlockTheme) = ResolveEffectiveTheme();
         var query = EntityQueryEnumerator<SpriteComponent>();
         while (query.MoveNext(out var uid, out var sprite))

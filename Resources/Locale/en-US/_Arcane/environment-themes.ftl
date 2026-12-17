@@ -8,9 +8,9 @@ cmd-envtheme-preview-help = Usage: envtheme_preview <envId> [airlockId]
 
 ui-options-environment-theme = Environment theme
 ui-options-airlock-theme = Airlock style
-ui-options-environment-theme-server-vote = Follow server (Vote)
+ui-options-environment-theme-server-vote = Follow server
 ui-options-airlock-theme-default = Environment default
-ui-options-environment-theme-forced = Shift theme is set by lobby vote ({$theme}).
+ui-options-environment-theme-forced = The server sets the environment theme ({$theme}).
 env-theme-vote-title = Environment theme
 env-theme-airlock-vote-title = Airlock style
 env-theme-vote-initiator-server = Server

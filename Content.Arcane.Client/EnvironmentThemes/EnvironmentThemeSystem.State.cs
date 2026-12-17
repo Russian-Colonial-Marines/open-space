@@ -11,6 +11,8 @@ public sealed partial class EnvironmentThemeSystem
 
     private string _clientEnvironment = ArcaneCVars.EnvThemeClientEnvironment.DefaultValue;
     private string _clientAirlock = ArcaneCVars.EnvThemeClientAirlock.DefaultValue;
+    private ProtoId<EnvironmentThemePrototype>? _receivedServerEnvironment;
+    private ProtoId<AirlockThemePrototype>? _receivedServerAirlock;
 
     public ProtoId<EnvironmentThemePrototype> ServerEnvironmentTheme { get; private set; }
     public ProtoId<AirlockThemePrototype> ServerAirlockTheme { get; private set; }
@@ -19,7 +21,7 @@ public sealed partial class EnvironmentThemeSystem
 
     private void InitializeServerState()
     {
-        (ServerEnvironmentTheme, ServerAirlockTheme) = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, null, null);
+        (ServerEnvironmentTheme, ServerAirlockTheme) = ResolveServerThemePair();
         SubscribeNetworkEvent<EnvironmentThemeStateEvent>(OnServerThemeState);
         _net.Disconnect += OnDisconnected;
         Subs.CVar(_cfg, ArcaneCVars.EnvThemeClientEnvironment, value =>
@@ -41,7 +43,9 @@ public sealed partial class EnvironmentThemeSystem
 
     private void OnServerThemeState(EnvironmentThemeStateEvent args)
     {
-        var pair = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, args.EnvironmentTheme.Id, args.AirlockTheme.Id);
+        _receivedServerEnvironment = args.EnvironmentTheme;
+        _receivedServerAirlock = args.AirlockTheme;
+        var pair = ResolveServerThemePair();
         var changed = ActivePolicy != args.Policy || ServerEnvironmentTheme != pair.Environment || ServerAirlockTheme != pair.Airlock;
         var previous = (EnvironmentTheme, AirlockTheme);
         (ServerEnvironmentTheme, ServerAirlockTheme) = pair;
@@ -58,6 +62,12 @@ public sealed partial class EnvironmentThemeSystem
     {
         var pair = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, null, null);
         OnServerThemeState(new(pair.Environment, pair.Airlock, EnvironmentThemePolicy.Force, 0));
+    }
+
+    private (ProtoId<EnvironmentThemePrototype> Environment, ProtoId<AirlockThemePrototype> Airlock) ResolveServerThemePair()
+    {
+        return EnvironmentThemeResolver.ResolveEffectivePair(_prototypes,
+            _receivedServerEnvironment?.Id, _receivedServerAirlock?.Id);
     }
 
     /// <summary>

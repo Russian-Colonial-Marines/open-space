@@ -8,9 +8,9 @@ cmd-envtheme-preview-help = Использование: envtheme_preview <envId>
 
 ui-options-environment-theme = Тема окружения
 ui-options-airlock-theme = Стиль шлюзов
-ui-options-environment-theme-server-vote = Как на сервере (Голосование)
+ui-options-environment-theme-server-vote = Следовать выбору сервера
 ui-options-airlock-theme-default = По умолчанию для темы
-ui-options-environment-theme-forced = Тема окружения задаётся голосованием смены ({$theme}).
+ui-options-environment-theme-forced = Сервер задаёт тему окружения ({$theme}).
 env-theme-vote-title = Тема окружения
 env-theme-airlock-vote-title = Стиль шлюзов
 env-theme-vote-initiator-server = Сервер
