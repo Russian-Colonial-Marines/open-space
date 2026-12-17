@@ -353,8 +353,8 @@ public sealed class EnvironmentThemeVoteTest : GameTest
                 Assert.That(_votes.TryStartManualVote(null), Is.True);
                 var vote = _manager.ActiveVotes.Single();
                 var host = Server.ResolveDependency<IConsoleHost>();
-                host.ExecuteCommand("envtheme_set OldArcane");
-                host.ExecuteCommand("envtheme_policy personal");
+                host.ExecuteCommand("themeset old");
+                host.ExecuteCommand("themeforce false");
                 Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
                 Assert.That(_coordinator.ActivePolicy, Is.EqualTo(EnvironmentThemePolicy.Personal));
                 Assert.That(_manager.ActiveVotes.Single(), Is.SameAs(vote));
@@ -389,7 +389,7 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             _ticker.StartRound(force: true);
             var inRoundStart = _ticker.LobbyRoundStartTime;
             var host = Server.ResolveDependency<IConsoleHost>();
-            var command = host.AvailableCommands["envtheme_vote"];
+            var command = host.AvailableCommands["themevote"];
             var shell = new Mock<IConsoleShell>();
             shell.SetupGet(value => value.Player).Returns(ServerSession);
             command.Execute(shell.Object, "", []);

@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Arcane.Common.CCVar;
 using Content.Arcane.Shared.EnvironmentThemes;
 using Content.Server.Administration;
@@ -19,56 +18,39 @@ public sealed partial class EnvironmentThemeSetCommand : LocalizedEntityCommands
     [Dependency] private EnvironmentThemeCoordinatorSystem _coordinator = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
 
-    public override string Command => "envtheme_set";
+    public override string Command => "themeset";
     public override string Description => Loc.GetString("cmd-envtheme-set-desc");
     public override string Help => Loc.GetString("cmd-envtheme-set-help");
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (args.Length is not (1 or 2))
+        if (args.Length != 1)
         {
             shell.WriteError(Help);
             return;
         }
-        if (!_prototypes.HasIndex<EnvironmentThemePrototype>(args[0]))
+        var id = args[0].ToLowerInvariant() switch
+        {
+            "new" => "NewArcane",
+            "old" => "OldArcane",
+            _ => null,
+        };
+        if (id == null || !_prototypes.TryIndex<EnvironmentThemePrototype>(id, out var theme))
         {
             shell.WriteError(Loc.GetString("cmd-envtheme-unknown-theme", ("id", args[0])));
             return;
         }
-        if (args.Length == 2 && !_prototypes.HasIndex<AirlockThemePrototype>(args[1]))
-        {
-            shell.WriteError(Loc.GetString("cmd-envtheme-unknown-theme", ("id", args[1])));
-            return;
-        }
 
-        if (args.Length == 2 && !IsCompatible(args[0], args[1]))
-        {
-            shell.WriteError(Help);
-            return;
-        }
-
-        _coordinator.SetActiveTheme(args[0], args.Length == 2 ? args[1] : null);
+        _coordinator.SetActiveTheme(theme.ID);
         _adminLog.Add(LogType.AdminMessage, LogImpact.Medium,
-            $"{shell.Player?.Name ?? "Console"} set environment theme to {_coordinator.ActiveEnvironmentTheme.Id} (airlocks: {_coordinator.ActiveAirlockTheme.Id}).");
+            $"{shell.Player?.Name ?? "Console"} set environment theme to {args[0].ToLowerInvariant()}.");
         shell.WriteLine(Loc.GetString("cmd-envtheme-applied",
-            ("env", _coordinator.ActiveEnvironmentTheme.Id), ("airlock", _coordinator.ActiveAirlockTheme.Id)));
-    }
-
-    private bool IsCompatible(string environment, string airlock)
-    {
-        return EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, environment, airlock).Airlock.Id == airlock;
+            ("env", Loc.GetString(theme.Name))));
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
-        return args.Length switch
-        {
-            1 => CompletionResult.FromOptions(CompletionHelper.PrototypeIDs<EnvironmentThemePrototype>(true, _prototypes)),
-            2 when _prototypes.HasIndex<EnvironmentThemePrototype>(args[0]) => CompletionResult.FromOptions(
-                CompletionHelper.PrototypeIDs<AirlockThemePrototype>(true, _prototypes)
-                    .Where(option => IsCompatible(args[0], option.Value))),
-            _ => CompletionResult.Empty,
-        };
+        return args.Length == 1 ? CompletionResult.FromOptions(new[] { "new", "old" }) : CompletionResult.Empty;
     }
 }
 
@@ -78,29 +60,28 @@ public sealed partial class EnvironmentThemePolicyCommand : LocalizedEntityComma
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
 
-    public override string Command => "envtheme_policy";
+    public override string Command => "themeforce";
     public override string Description => Loc.GetString("cmd-envtheme-policy-desc");
     public override string Help => Loc.GetString("cmd-envtheme-policy-help");
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (args.Length != 1 || !string.Equals(args[0], "force", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(args[0], "personal", StringComparison.OrdinalIgnoreCase))
+        if (args.Length != 1 || !bool.TryParse(args[0], out var force))
         {
             shell.WriteError(Help);
             return;
         }
 
-        var policy = args[0].ToLowerInvariant();
-        _cfg.SetCVar(ArcaneCVars.EnvThemePolicy, policy);
+        _cfg.SetCVar(ArcaneCVars.EnvThemePolicy, force ? "force" : "personal");
+        var value = force ? "true" : "false";
         _adminLog.Add(LogType.AdminMessage, LogImpact.Medium,
-            $"{shell.Player?.Name ?? "Console"} set environment theme policy to {policy}.");
-        shell.WriteLine(Loc.GetString("cmd-envtheme-policy-applied", ("policy", policy)));
+            $"{shell.Player?.Name ?? "Console"} set forced environment theme to {value}.");
+        shell.WriteLine(Loc.GetString("cmd-envtheme-policy-applied", ("force", value)));
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
-        return args.Length == 1 ? CompletionResult.FromOptions(new[] { "force", "personal" }) : CompletionResult.Empty;
+        return args.Length == 1 ? CompletionResult.FromOptions(new[] { "true", "false" }) : CompletionResult.Empty;
     }
 }
 
@@ -111,7 +92,7 @@ public sealed partial class EnvironmentThemeVoteCommand : LocalizedEntityCommand
     [Dependency] private EnvironmentThemeVoteSystem _votes = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
 
-    public override string Command => "envtheme_vote";
+    public override string Command => "themevote";
     public override string Description => Loc.GetString("cmd-envtheme-vote-desc");
     public override string Help => Loc.GetString("cmd-envtheme-vote-help");
 

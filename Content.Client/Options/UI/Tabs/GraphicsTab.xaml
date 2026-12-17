@@ -63,6 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <!-- Misc -->
                 <Label Name="MiscLabel" Text="{Loc 'ui-options-misc-label'}" StyleClasses="LabelKeyText"/> <!-- Arcane-Edit: unnamed > MiscLabel -->
                 <CheckBox Name="FpsCounterCheckBox" Text="{Loc 'ui-options-fps-counter'}" />
+                <BoxContainer Name="AdditionalOptions" Access="Public" Orientation="Vertical" /> <!-- Arcane -->
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />
