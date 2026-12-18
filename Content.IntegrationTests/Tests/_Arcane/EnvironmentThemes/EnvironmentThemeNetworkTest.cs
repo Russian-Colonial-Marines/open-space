@@ -19,6 +19,8 @@ using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
+using Content.Shared.GameTicking;
+using Content.Shared.Voting;
 using Moq;
 using NUnit.Framework.Interfaces;
 using Robust.Client;
@@ -681,6 +683,59 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
             foreach (var legacy in new[] { "envtheme_set", "envtheme_policy", "envtheme_vote" })
                 Assert.That(host.AvailableCommands.ContainsKey(legacy), Is.False);
         });
+    }
+
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public async Task MapVoteMenuTracksLobbyAvailabilityForPlayersAndModerators(bool moderator, bool restart)
+    {
+        var name = await Connect();
+        await Server.WaitAssertion(() =>
+        {
+            var cfg = Server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(CCVars.VoteEnabled, true);
+            cfg.SetCVar(CCVars.VoteMapEnabled, true);
+            cfg.SetCVar(CCVars.VotePresetEnabled, false);
+            if (moderator)
+            {
+                var admins = Server.ResolveDependency<IAdminManager>();
+                admins.PromoteHost(Session(name)!);
+                admins.GetAdminData(Session(name)!)!.Flags = AdminFlags.Moderator;
+            }
+            Assert.That(SEntMan.System<ServerGameTicker>().CanUpdateMap(), Is.True);
+        });
+        await WaitForClient(() => Client.ResolveDependency<Content.Client.Voting.IVoteManager>().CanCallVote);
+        await Server.WaitAssertion(() =>
+        {
+            var ticker = SEntMan.System<ServerGameTicker>();
+            Assert.That(ticker.DelayStart(SGameTiming.CurTime + TimeSpan.FromSeconds(10) - ticker.LobbyRoundStartTime!.Value), Is.True);
+            Assert.That(Server.ResolveDependency<Content.Server.Voting.Managers.IVoteManager>().CanCallVote(Session(name)!, StandardVoteType.Map), Is.False);
+        });
+        await WaitForClient(() => !Client.ResolveDependency<Content.Client.Voting.IVoteManager>().CanCallStandardVote(StandardVoteType.Map, out _));
+        await Client.WaitAssertion(() =>
+        {
+            var menu = Client.ResolveDependency<Content.Client.Voting.IVoteManager>();
+            Assert.That(menu.CanCallVote, Is.True);
+            Assert.That(menu.CanCallStandardVote(StandardVoteType.Preset, out _), Is.EqualTo(moderator),
+                "Moderators still bypass ordinary vote configuration restrictions.");
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var ticker = SEntMan.System<ServerGameTicker>();
+            if (restart)
+                ticker.RestartRound();
+            else
+            {
+                ticker.Paused = false;
+                ticker.SetGamePreset("sandbox");
+                ticker.StartRound(force: true);
+            }
+            Assert.That(ticker.RunLevel, Is.EqualTo(restart ? GameRunLevel.PreRoundLobby : GameRunLevel.InRound));
+            Assert.That(Server.ResolveDependency<Content.Server.Voting.Managers.IVoteManager>().CanCallVote(Session(name)!, StandardVoteType.Map), Is.True);
+        });
+        await WaitForClient(() => Client.ResolveDependency<Content.Client.Voting.IVoteManager>().CanCallStandardVote(StandardVoteType.Map, out _));
     }
 
     private static GraphicsTab GetGraphicsTab(OptionsMenu menu) => menu.Tabs.Children.OfType<GraphicsTab>().Single();

@@ -54,6 +54,7 @@ namespace Content.Server.Voting.Managers
         private readonly Dictionary<NetUserId, TimeSpan> _voteTimeout = new();
         private readonly HashSet<ICommonSession> _playerCanCallVoteDirty = new();
         private readonly StandardVoteType[] _standardVoteTypeValues = Enum.GetValues<StandardVoteType>();
+        private bool? _lastCanStartMapVote; // Arcane
 
         public void Initialize()
         {
@@ -196,6 +197,15 @@ namespace Content.Server.Voting.Managers
                 DirtyCanCallVoteAll();
             }
 
+            // Arcane-Start
+            var canStartMapVote = CanStartMapVote();
+            if (_lastCanStartMapVote != canStartMapVote)
+            {
+                _lastCanStartMapVote = canStartMapVote;
+                DirtyCanCallVoteAll();
+            }
+            // Arcane-End
+
             // Handle dirty canCallVotes.
             foreach (var dirtyPlayer in _playerCanCallVoteDirty)
             {
@@ -308,24 +318,19 @@ namespace Content.Server.Voting.Managers
         private void SendUpdateCanCallVote(ICommonSession player)
         {
             var msg = new MsgVoteCanCall();
-            msg.CanCall = CanCallVote(player, null, out var isAdmin, out var timeSpan);
+            msg.CanCall = CanCallVote(player, null, out _, out var timeSpan); // Arcane-Edit: out var isAdmin > out _
             msg.WhenCanCallVote = timeSpan;
 
-            if (isAdmin)
+            // Arcane-Edit-Start: Universal restrictions also apply to moderators in the vote menu.
+            var votesUnavailable = new List<(StandardVoteType, TimeSpan)>();
+            foreach (var v in _standardVoteTypeValues)
             {
-                msg.VotesUnavailable = Array.Empty<(StandardVoteType, TimeSpan)>();
+                if (CanCallVote(player, v, out _, out var typeTimeSpan))
+                    continue;
+                votesUnavailable.Add((v, typeTimeSpan));
             }
-            else
-            {
-                var votesUnavailable = new List<(StandardVoteType, TimeSpan)>();
-                foreach (var v in _standardVoteTypeValues)
-                {
-                    if (CanCallVote(player, v, out _, out var typeTimeSpan))
-                        continue;
-                    votesUnavailable.Add((v, typeTimeSpan));
-                }
-                msg.VotesUnavailable = votesUnavailable.ToArray();
-            }
+            msg.VotesUnavailable = votesUnavailable.ToArray();
+            // Arcane-Edit-End
 
             _netManager.ServerSendMessage(msg, player.Channel);
         }

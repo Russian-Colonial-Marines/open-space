@@ -14,6 +14,7 @@ using Content.Server.Voting.Managers;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Prototypes;
+using Content.Shared.Maps;
 using Content.Shared.Voting;
 using Moq;
 using NUnit.Framework.Interfaces;
@@ -425,6 +426,67 @@ public sealed class EnvironmentThemeVoteTest : GameTest
         });
     }
 
+    [TestCase("new", false, false, false)]
+    [TestCase("new", true, false, false)]
+    [TestCase("new", true, true, false)]
+    [TestCase("old", true, true, false)]
+    [TestCase("new", false, true, true)]
+    [TestCase("old", false, true, true)]
+    public async Task AirlockBallotsCannotOverwriteANewerManualTheme(string selection, bool finished, bool castVote, bool resume)
+    {
+        const string alternateId = "EnvironmentThemeSupersededAirlocksTest";
+        const string alternate = """
+            - type: airlockTheme
+              id: EnvironmentThemeSupersededAirlocksTest
+              name: airlock-theme-new-arcane
+              selectableAsAlternate: true
+              airlockRules: []
+            """;
+        await Server.WaitAssertion(() =>
+        {
+            var changed = new Dictionary<Type, HashSet<string>>();
+            SProtoMan.LoadString(alternate, changed: changed);
+            SProtoMan.ReloadPrototypes(changed);
+            try
+            {
+                _ticker.Paused = resume;
+                Assert.That(_votes.TryStartManualVote(null), Is.True);
+                VoteFor(_manager.ActiveVotes.Single(), "OldArcane");
+                FinishVote();
+                _votes.Update(0f);
+                var airlocks = _manager.ActiveVotes.Single();
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo("OldArcane"));
+                if (castVote)
+                    VoteFor(airlocks, alternateId);
+                if (finished)
+                    FinishVote();
+
+                Server.ResolveDependency<IConsoleHost>().ExecuteCommand($"themeset {selection}");
+                if (resume)
+                {
+                    Server.ResolveDependency<IConfigurationManager>().SetCVar(ArcaneCVars.EnvThemeMaxLobbyDelay, 0);
+                    Assert.That(_ticker.DelayStart(SGameTiming.CurTime + TimeSpan.FromSeconds(5) - _ticker.LobbyRoundStartTime!.Value), Is.True);
+                    _ticker.Paused = false;
+                }
+                var deadline = _ticker.LobbyRoundStartTime;
+                _votes.Update(0f);
+                Assert.That(_votes.VoteRunning, Is.False, "A superseded airlock ballot cannot keep authority over the environment.");
+                if (!finished)
+                    Assert.That(airlocks.Cancelled, Is.True);
+                FinishVote();
+                _votes.Update(0f);
+                Assert.That(_coordinator.ActiveEnvironmentTheme.Id, Is.EqualTo(selection == "new" ? "NewArcane" : "OldArcane"));
+                Assert.That(_coordinator.ActiveAirlockTheme.Id, Is.EqualTo(selection == "new" ? "NewArcaneAirlocks" : "OldArcaneAirlocks"));
+                Assert.That(_ticker.LobbyRoundStartTime, Is.EqualTo(deadline));
+            }
+            finally
+            {
+                SProtoMan.RemoveString(alternate);
+                SProtoMan.ReloadPrototypes(new(), new() { [typeof(AirlockThemePrototype)] = [alternateId] });
+            }
+        });
+    }
+
     [Test]
     public async Task LobbyExtensionsAreBoundedAndManualInRoundVotesNeverExtendTheCountdown()
     {
@@ -648,6 +710,71 @@ public sealed class EnvironmentThemeVoteTest : GameTest
             Assert.That(maps.GetSelectedMap(), Is.Null);
             FinishVote();
             Assert.That(maps.GetSelectedMap(), Is.Null, "A stale lobby ballot must not overwrite the next round's map selection.");
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task MapBallotRevalidatesItsWinnerAfterThePresetChanges(bool keepWinner)
+    {
+        const string replacementMapId = "EnvironmentThemeReplacementMapTest";
+        const string poolId = "EnvironmentThemeChangedPoolTest";
+        const string presetId = "EnvironmentThemeChangedPoolPresetTest";
+        await Server.WaitAssertion(() =>
+        {
+            Server.ResolveDependency<IConfigurationManager>().SetCVar(CCVars.GameMap, string.Empty);
+            var maps = Server.ResolveDependency<IGameMapManager>();
+            _manager.CreateStandardVote(null, StandardVoteType.Map);
+            var vote = _manager.ActiveVotes.Single();
+            var picked = (GameMapPrototype) vote.VotesPerOption.Keys.First();
+            vote.CastVote(ServerSession!, 0);
+            var poolMap = keepWinner ? picked.ID : replacementMapId;
+            var prototypes = $$"""
+                - type: gameMap
+                  id: {{replacementMapId}}
+                  mapName: Theme map pool regression
+                  mapPath: {{picked.MapPath}}
+                  minPlayers: 0
+                  stations: {}
+                - type: gameMapPool
+                  id: {{poolId}}
+                  maps: [{{poolMap}}]
+                - type: gamePreset
+                  id: {{presetId}}
+                  name: environment-theme-new-arcane
+                  description: environment-theme-new-arcane
+                  supportedMaps: {{poolId}}
+                  rules: []
+                """;
+            var changed = new Dictionary<Type, HashSet<string>>();
+            SProtoMan.LoadString(prototypes, changed: changed);
+            SProtoMan.ReloadPrototypes(changed);
+            try
+            {
+                _ticker.SetGamePreset(presetId);
+                Assert.That(maps.CurrentlyEligibleMaps().Select(map => map.ID), Does.Contain(poolMap));
+                maps.ClearSelectedMap();
+                Assert.That(_ticker.CanUpdateMap(), Is.True);
+                FinishVote();
+                Assert.That(maps.GetSelectedMap()?.ID, Is.EqualTo(keepWinner ? picked.ID : null),
+                    "Only a winner still eligible under the current preset may be committed.");
+            }
+            finally
+            {
+                // The pooled manager must not retain a cooldown from this temporary clock.
+                var timeout = Server.ResolveDependency<IConfigurationManager>().GetCVar(CCVars.VoteSameTypeTimeout);
+                _voteTime += TimeSpan.FromSeconds(timeout) + SGameTiming.TickPeriod;
+                _manager.Update();
+                maps.ClearSelectedMap();
+                _ticker.SetGamePreset("sandbox");
+                SProtoMan.RemoveString(prototypes);
+                SProtoMan.ReloadPrototypes(new(), new()
+                {
+                    [typeof(GameMapPrototype)] = [replacementMapId],
+                    [typeof(GameMapPoolPrototype)] = [poolId],
+                    [typeof(GamePresetPrototype)] = [presetId],
+                });
+            }
         });
     }
 

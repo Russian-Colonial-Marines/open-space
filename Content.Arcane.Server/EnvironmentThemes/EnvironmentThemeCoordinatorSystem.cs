@@ -24,6 +24,7 @@ public sealed partial class EnvironmentThemeCoordinatorSystem : EntitySystem
     public ProtoId<AirlockThemePrototype> ActiveAirlockTheme { get; private set; }
     public EnvironmentThemePolicy ActivePolicy { get; private set; } = EnvironmentThemePolicy.Force;
     public int RoundGeneration { get; private set; }
+    internal uint ThemeRevision { get; private set; }
 
     public override void Initialize()
     {
@@ -65,6 +66,7 @@ public sealed partial class EnvironmentThemeCoordinatorSystem : EntitySystem
             return;
 
         (ActiveEnvironmentTheme, ActiveAirlockTheme) = pair;
+        ThemeRevision++;
         BroadcastState();
     }
 
@@ -81,6 +83,7 @@ public sealed partial class EnvironmentThemeCoordinatorSystem : EntitySystem
     {
         (ActiveEnvironmentTheme, ActiveAirlockTheme) =
             EnvironmentThemeResolver.ResolveEffectivePair(_prototypes, envId, airlockId);
+        ThemeRevision++;
         BroadcastState();
     }
 

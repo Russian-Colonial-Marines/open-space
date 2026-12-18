@@ -349,7 +349,10 @@ namespace Content.Server.Voting.Managers
                 var ticker = _entityManager.EntitySysManager.GetEntitySystem<ServerGameTicker>();
                 if (ticker.CanUpdateMap())
                 {
-                    if (_gameMapManager.CheckMapExists(picked.ID))
+                    // Arcane-Edit-Start: Preset changes may invalidate the ballot's original map pool.
+                    if (_gameMapManager.CheckMapExists(picked.ID)
+                        && _gameMapManager.CurrentlyEligibleMaps().Any(map => map.ID == picked.ID))
+                    // Arcane-Edit-End
                     {
                         _gameMapManager.SelectMap(picked.ID);
                         ticker.UpdateInfoText();

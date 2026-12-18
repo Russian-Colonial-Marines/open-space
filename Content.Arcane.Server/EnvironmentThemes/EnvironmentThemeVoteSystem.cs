@@ -45,6 +45,7 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     private bool _activeIsManual;
     private IVoteHandle? _activeVote;
     private string? _activeEnvironment;
+    private uint _activeThemeRevision;
     private TimeSpan _activeVoteEndTime;
     private bool _recheckCountdownOnResume;
     private PendingVoteResult? _pendingResult;
@@ -61,6 +62,7 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     private sealed record PendingVoteResult(
         VoteStage Stage,
         int Generation,
+        uint ThemeRevision,
         bool IsManualAdminVote,
         int[] Votes,
         object[] Winners,
@@ -165,17 +167,19 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     private void StartVote(VoteOptions options, VoteStage stage, bool isManual, string? environment)
     {
         var generation = _voteGeneration;
+        var themeRevision = _coordinator.ThemeRevision;
         var handle = _voteManager.CreateVote(options);
         _activeVote = handle;
         _activeIsManual = isManual;
         _activeEnvironment = environment;
+        _activeThemeRevision = themeRevision;
         _activeVoteEndTime = _timing.RealTime + options.Duration;
         _recheckCountdownOnResume = _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.Paused;
         handle.OnFinished += (sender, args) =>
         {
             if (!ReferenceEquals(_activeVote, sender))
                 return;
-            _pendingResult = new(stage, generation, isManual, args.Votes.ToArray(), args.Winners.ToArray(),
+            _pendingResult = new(stage, generation, themeRevision, isManual, args.Votes.ToArray(), args.Winners.ToArray(),
                 options.InitiatorPlayer, environment);
             _activeVote = null;
             _activeEnvironment = null;
@@ -225,6 +229,9 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        // The airlock ballot cannot replace a newer choice of environment, even with its captured fallback.
+        if (_activeEnvironment != null && _activeThemeRevision != _coordinator.ThemeRevision)
+            CancelPendingWork();
         RecheckResumedLobbyVote();
         if (_pendingStartOnNextTick && _waitingForPlayersToStartVote && !_voteStartedForGeneration
             && _ticker.RunLevel == GameRunLevel.PreRoundLobby && _ticker.LobbyRoundStartTime != null)
@@ -238,7 +245,8 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
             return;
         _pendingResult = null;
         if (result.Generation != _voteGeneration || _ticker.RunLevel == GameRunLevel.PostRound
-            || !result.IsManualAdminVote && _ticker.RunLevel != GameRunLevel.PreRoundLobby)
+            || !result.IsManualAdminVote && _ticker.RunLevel != GameRunLevel.PreRoundLobby
+            || result.Stage == VoteStage.Airlock && result.ThemeRevision != _coordinator.ThemeRevision)
             return;
         var empty = result.Votes.All(v => v == 0);
         if (result.Stage == VoteStage.Environment && empty)
@@ -330,6 +338,7 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         _activeVote?.Cancel();
         _activeVote = null;
         _activeEnvironment = null;
+        _activeThemeRevision = 0;
         _activeVoteEndTime = TimeSpan.Zero;
         _recheckCountdownOnResume = false;
         _pendingResult = null;
