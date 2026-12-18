@@ -43,6 +43,8 @@ public sealed partial class EnvironmentThemeOptions : BoxContainer
             ArcaneCVars.EnvThemeClientAirlock, AirlockThemeDropDown.Button, GetAirlockThemeOptions));
         _environmentOption.LoadValue();
         _airlockOption.LoadValue();
+        _environmentOption.ImmediateValueChanged += _ => RefreshEnvironmentThemeAvailability();
+        controller.ValuesReloaded += RefreshEnvironmentThemeControls;
         RefreshEnvironmentThemeControls();
     }
 
@@ -123,8 +125,7 @@ public sealed partial class EnvironmentThemeOptions : BoxContainer
                 _environmentThemes.OnStateChanged += RefreshEnvironmentThemeControls;
         }
         var forced = envThemes == null || envThemes.ActivePolicy == EnvironmentThemePolicy.Force;
-        EnvironmentThemeDropDown.Button.Disabled = forced;
-        AirlockThemeDropDown.Button.Disabled = forced;
+        RefreshEnvironmentThemeAvailability();
         EnvironmentThemePolicyNote.Text = Loc.GetString("ui-options-environment-theme-server-policy");
         if (forced && envThemes != null)
         {
@@ -134,8 +135,22 @@ public sealed partial class EnvironmentThemeOptions : BoxContainer
         }
     }
 
+    private void RefreshEnvironmentThemeAvailability()
+    {
+        if (_environmentOption == null || _airlockOption == null)
+            return;
+        _entities.TrySystem<EnvironmentThemeSystem>(out var envThemes);
+        var forced = envThemes == null || envThemes.ActivePolicy == EnvironmentThemePolicy.Force;
+        var requested = _environmentOption.SelectedId;
+        var pair = EnvironmentThemeResolver.ResolveEffectivePair(_prototypes,
+            requested == "ServerVote" ? envThemes?.ServerEnvironmentTheme.Id : requested, null);
+        _environmentOption.SetEnabled(!forced);
+        _airlockOption.SetEnabled(!forced && _prototypes.Index(pair.Environment).AllowsAlternateAirlockThemes);
+    }
+
     private sealed class ThemeOption : BaseOptionCVar<string>
     {
+        private readonly OptionsTabControlRow _controller;
         private readonly OptionButton _button;
         private readonly Func<IEnumerable<(string Id, LocId Label)>> _choices;
         private string? _loaded;
@@ -148,6 +163,7 @@ public sealed partial class EnvironmentThemeOptions : BoxContainer
             Func<IEnumerable<(string Id, LocId Label)>> choices)
             : base(controller, configuration, cVar)
         {
+            _controller = controller;
             _button = button;
             _choices = choices;
             _button.OnItemSelected += args =>
@@ -163,6 +179,17 @@ public sealed partial class EnvironmentThemeOptions : BoxContainer
             set => Populate(value);
         }
 
+        public string SelectedId => Value;
+
+        public void SetEnabled(bool enabled)
+        {
+            if (_button.Disabled == !enabled)
+                return;
+            _button.Disabled = !enabled;
+            // Availability affects the shared Apply and Default buttons, but is not a new selection.
+            _controller.ValueChanged();
+        }
+
         public override void LoadValue()
         {
             base.LoadValue();
@@ -171,11 +198,23 @@ public sealed partial class EnvironmentThemeOptions : BoxContainer
 
         public override void SaveValue()
         {
+            if (_button.Disabled)
+                return;
             base.SaveValue();
             _loaded = Value;
         }
 
-        public override bool IsModified() => Value != _loaded && base.IsModified();
+        public override void ResetToDefault()
+        {
+            if (_button.Disabled)
+                return;
+            base.ResetToDefault();
+            ValueChanged();
+        }
+
+        public override bool IsModified() => !_button.Disabled && Value != _loaded && base.IsModified();
+
+        public override bool IsModifiedFromDefault() => !_button.Disabled && base.IsModifiedFromDefault();
 
         public void Refresh()
         {

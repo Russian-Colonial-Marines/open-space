@@ -82,6 +82,9 @@ public sealed partial class AutoVotingSystem : EntitySystem
 
     private bool TrySelectGamePreset()
     {
+        if (!_ticker.CanUpdateMap())
+            return false;
+
         var weights = new Dictionary<GamePresetPrototype, float>();
         foreach (var preset in _prototypes.EnumeratePrototypes<GamePresetPrototype>())
         {

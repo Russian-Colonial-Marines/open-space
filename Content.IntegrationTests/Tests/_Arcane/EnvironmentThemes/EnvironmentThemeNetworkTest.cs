@@ -413,7 +413,7 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
             {
                 var environment = GetThemeOptions(tab).FindControl<OptionDropDown>("EnvironmentThemeDropDown");
                 var airlock = GetThemeOptions(tab).FindControl<OptionDropDown>("AirlockThemeDropDown");
-                Assert.That(airlock.Button.Disabled, Is.False);
+                Assert.That(airlock.Button.Disabled, Is.True, "The server's native environment does not allow alternate airlocks.");
                 Assert.That(GetThemeOptions(tab).FindControl<RichTextLabel>("EnvironmentThemePolicyNote").Visible, Is.True);
                 Assert.That(GetThemeOptions(tab).FindControl<RichTextLabel>("EnvironmentThemePolicyNote").Text,
                     Is.EqualTo(Client.ResolveDependency<ILocalizationManager>().GetString("ui-options-environment-theme-server-policy")));
@@ -477,6 +477,139 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
                 tab.Dispose();
                 window.Dispose();
                 Client.ResolveDependency<ILocalizationManager>().SetCulture(previousCulture);
+            });
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ForcedGraphicsDefaultsPreserveSavedThemesAndAnyUnappliedPersonalChoice(bool pendingChoice)
+    {
+        await Connect();
+        if (pendingChoice)
+        {
+            await SetPolicy("personal");
+            await WaitForClient(() => Themes.ActivePolicy == EnvironmentThemePolicy.Personal);
+        }
+        OptionsMenu window = null!;
+        GraphicsTab tab = null!;
+        Button reset = null!;
+        await Client.WaitPost(() =>
+        {
+            var cfg = Client.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(ArcaneCVars.EnvThemeClientEnvironment, "OldArcane");
+            cfg.SetCVar(ArcaneCVars.EnvThemeClientAirlock, "OldArcaneAirlocks");
+            cfg.SetCVar(CCVars.HudFpsCounterVisible, !CCVars.HudFpsCounterVisible.DefaultValue);
+            window = new();
+            tab = GetGraphicsTab(window);
+            window.OpenCentered();
+            reset = tab.Control.FindControl<Button>("DefaultButton");
+        });
+        try
+        {
+            if (pendingChoice)
+            {
+                await SelectEnvironmentTheme(tab, "NewArcane");
+                await SetPolicy("force");
+                await WaitForClient(() => GetThemeOptions(tab).FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.Disabled);
+                await Client.WaitAssertion(() => Assert.That(tab.Control.FindControl<Button>("ApplyButton").Disabled, Is.True,
+                    "Blocked personal changes must not enable the shared Apply button."));
+            }
+            await Click(reset);
+            await Apply(tab);
+            await Client.WaitAssertion(() =>
+            {
+                var cfg = Client.ResolveDependency<IConfigurationManager>();
+                Assert.That(cfg.GetCVar(CCVars.HudFpsCounterVisible), Is.EqualTo(CCVars.HudFpsCounterVisible.DefaultValue),
+                    "Shared Default and Apply must still work for other graphics options.");
+                Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientEnvironment), Is.EqualTo("OldArcane"));
+                Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientAirlock), Is.EqualTo("OldArcaneAirlocks"));
+                Assert.That(GetThemeOptions(tab).FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.SelectedMetadata,
+                    Is.EqualTo(pendingChoice ? "NewArcane" : "OldArcane"));
+            });
+            await SetPolicy("personal");
+            await WaitForClient(() => !GetThemeOptions(tab).FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button.Disabled);
+            if (pendingChoice)
+            {
+                await Apply(tab);
+                await Client.WaitAssertion(() =>
+                {
+                    var cfg = Client.ResolveDependency<IConfigurationManager>();
+                    Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientEnvironment), Is.EqualTo("NewArcane"));
+                    Assert.That(cfg.GetCVar(ArcaneCVars.EnvThemeClientAirlock), Is.EqualTo("OldArcaneAirlocks"));
+                });
+            }
+        }
+        finally
+        {
+            await Client.WaitPost(() => window.Dispose());
+        }
+    }
+
+    [Test]
+    public async Task AirlockChoicesFollowTheUnappliedEnvironmentWithoutErasingTheSavedAlternate()
+    {
+        const string alternate = """
+            - type: airlockTheme
+              id: EnvironmentThemeGraphicsAirlocksTest
+              name: airlock-theme-new-arcane
+              selectableAsAlternate: true
+              airlockRules: []
+            """;
+        await Connect();
+        await SetPolicy("personal");
+        await WaitForClient(() => Themes.ActivePolicy == EnvironmentThemePolicy.Personal);
+        OptionsMenu window = null!;
+        GraphicsTab tab = null!;
+        OptionDropDown airlock = null!;
+        await Client.WaitPost(() =>
+        {
+            var changed = new Dictionary<Type, HashSet<string>>();
+            CProtoMan.LoadString(alternate, changed: changed);
+            CProtoMan.ReloadPrototypes(changed);
+            var cfg = Client.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(ArcaneCVars.EnvThemeClientEnvironment, "OldArcane");
+            cfg.SetCVar(ArcaneCVars.EnvThemeClientAirlock, "EnvironmentThemeGraphicsAirlocksTest");
+            window = new();
+            tab = GetGraphicsTab(window);
+            window.OpenCentered();
+            airlock = GetThemeOptions(tab).FindControl<OptionDropDown>("AirlockThemeDropDown");
+        });
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(airlock.Visible, Is.True);
+                Assert.That(airlock.Button.Disabled, Is.False);
+            });
+            await SelectEnvironmentTheme(tab, "NewArcane");
+            await Client.WaitAssertion(() => Assert.That(airlock.Button.Disabled, Is.True));
+            await Apply(tab);
+            await Client.WaitAssertion(() => Assert.That(Client.ResolveDependency<IConfigurationManager>()
+                .GetCVar(ArcaneCVars.EnvThemeClientAirlock), Is.EqualTo("EnvironmentThemeGraphicsAirlocksTest")));
+            await SelectEnvironmentTheme(tab, "OldArcane");
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(airlock.Button.Disabled, Is.False);
+                Assert.That(airlock.Button.SelectedMetadata, Is.EqualTo("EnvironmentThemeGraphicsAirlocksTest"));
+            });
+            await Apply(tab);
+            await Client.WaitAssertion(() => Assert.That(Themes.AirlockTheme.Id, Is.EqualTo("EnvironmentThemeGraphicsAirlocksTest")));
+            await SelectEnvironmentTheme(tab, "ServerVote");
+            await Client.WaitAssertion(() => Assert.That(airlock.Button.Disabled, Is.True));
+            await Server.WaitPost(() => SEntMan.System<EnvironmentThemeCoordinatorSystem>().SetActiveTheme("OldArcane"));
+            await WaitForClient(() => !airlock.Button.Disabled);
+            await Client.WaitAssertion(() => Assert.That(airlock.Button.SelectedMetadata, Is.EqualTo("EnvironmentThemeGraphicsAirlocksTest")));
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                window.Dispose();
+                var cfg = Client.ResolveDependency<IConfigurationManager>();
+                cfg.SetCVar(ArcaneCVars.EnvThemeClientAirlock, "Default");
+                CProtoMan.RemoveString(alternate);
+                CProtoMan.ReloadPrototypes(new(), new() { [typeof(AirlockThemePrototype)] = ["EnvironmentThemeGraphicsAirlocksTest"] });
             });
         }
     }
@@ -594,8 +727,10 @@ public sealed class EnvironmentThemeNetworkTest : GameTest
         await Client.WaitAssertion(() =>
         {
             button = GetThemeOptions(tab).FindControl<OptionDropDown>("EnvironmentThemeDropDown").Button;
-            var text = Client.ResolveDependency<ILocalizationManager>().GetString(CProtoMan.Index<EnvironmentThemePrototype>(id).Name);
-            option = Descendants(button.OptionsScroll).OfType<Button>().Single(value => value.Text == text);
+            var index = Enumerable.Range(0, button.ItemCount).Single(value => Equals(button.GetItemMetadata(value), id));
+            var items = Descendants(button.OptionsScroll).OfType<BoxContainer>()
+                .Single(box => box.ChildCount == button.ItemCount && box.Children.All(child => child is Button));
+            option = (Button) items.Children.ElementAt(index);
         });
         foreach (var control in new BaseButton[] { button, option })
             await Click(control);

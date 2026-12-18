@@ -197,7 +197,9 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         if (_ticker.RunLevel != GameRunLevel.PreRoundLobby || _ticker.Paused || _ticker.LobbyRoundStartTime is not { } startTime)
             return true;
 
-        var voteDuration = duration ?? _voteDuration;
+        // Ballots use real uptime; the lobby deadline and DelayStart use simulation time.
+        // Robust's TimeScale is inverse speed (0.5 runs the simulation twice as fast).
+        var voteDuration = (duration ?? _voteDuration) / _timing.TimeScale;
         var remaining = startTime - _timing.CurTime;
         var budget = _maxLobbyDelay - _delayUsedThisLobby;
         // VoteManager finishes the ballot before our next update can apply its result.
@@ -205,7 +207,7 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
         if (requireCompletion && remaining <= minimum && remaining + budget <= minimum)
             return false;
 
-        var needed = voteDuration + TimeSpan.FromSeconds(5) - remaining;
+        var needed = voteDuration + TimeSpan.FromSeconds(5) / _timing.TimeScale - remaining;
         var extension = RequestLobbyDelay(needed, budget, _ticker.DelayStart);
         _delayUsedThisLobby += extension;
         return !requireCompletion || remaining + extension > minimum;
@@ -261,6 +263,8 @@ public sealed partial class EnvironmentThemeVoteSystem : EntitySystem
                 var options = CreateOptions("env-theme-airlock-vote-title", result.Initiator);
                 foreach (var theme in airlocks)
                     options.Options.Add((Loc.GetString(theme.Name), theme.ID));
+                // The optional airlock ballot must not discard the environment winner if it is cancelled.
+                _coordinator.SetActiveTheme(environment.ID);
                 StartVote(options, VoteStage.Airlock, result.IsManualAdminVote, environment.ID);
                 return;
             }

@@ -45,6 +45,11 @@ namespace Content.Server.Voting.Managers
 
         public void CreateStandardVote(ICommonSession? initiator, StandardVoteType voteType, string[]? args = null)
         {
+            // Arcane-Start
+            if (voteType == StandardVoteType.Map && !CanStartMapVote())
+                return;
+            // Arcane-End
+
             if (initiator != null && args == null)
                 _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"{initiator} initiated a {voteType.ToString()} vote");
             else if (initiator != null && args != null)
@@ -264,8 +269,17 @@ namespace Content.Server.Voting.Managers
             };
         }
 
+        // Arcane-Start
+        private bool CanStartMapVote()
+        {
+            var ticker = _entityManager.System<ServerGameTicker>();
+            return ticker.RunLevel != GameRunLevel.PreRoundLobby || ticker.CanUpdateMap();
+        }
+        // Arcane-End
+
         private void CreateMapVote(ICommonSession? initiator)
         {
+            int? lobbyRound = _gameTicker?.RunLevel == GameRunLevel.PreRoundLobby ? _gameTicker.RoundId : null; // Arcane
             var maps = _gameMapManager.CurrentlyEligibleMaps().ToDictionary(map => map, map => map.MapName);
 
             var alone = _playerManager.PlayerCount == 1 && initiator != null;
@@ -312,6 +326,11 @@ namespace Content.Server.Voting.Managers
 
             vote.OnFinished += (_, args) =>
             {
+                // Arcane-Start
+                if (lobbyRound != null && _entityManager.System<ServerGameTicker>().RoundId != lobbyRound)
+                    return;
+                // Arcane-End
+
                 GameMapPrototype picked;
                 if (args.Winner == null)
                 {

@@ -339,6 +339,11 @@ namespace Content.Server.Voting.Managers
             isAdmin = false;
             timeSpan = default;
 
+            // Arcane-Start
+            if (voteType == StandardVoteType.Map && !CanStartMapVote())
+                return false;
+            // Arcane-End
+
             // Admins can always call votes.
             if (_adminMgr.HasAdminFlag(initiator, AdminFlags.Moderator))
             {
