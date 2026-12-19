@@ -14,6 +14,8 @@
   - type: Sprite
     sprite: _OpenSpace/Brewing/barrel.rsi
     state: kit
+  - type: Item
+    heldPrefix: kit
   - type: Stack
     stackType: OpenSpaceBrewingKit
     count: 1
@@ -95,6 +97,7 @@
     sprite: _OpenSpace/Brewing/barrel.rsi
     state: yeast
   - type: Item
+    heldPrefix: yeast
     size: Tiny
 
 - type: entity
@@ -106,6 +109,8 @@
     plantId: OpenSpaceHopsPlant
   - type: Sprite
     sprite: _OpenSpace/Brewing/hops.rsi
+  - type: Item
+    heldPrefix: seed
 
 - type: entity
   parent: BasePlant
@@ -144,6 +149,8 @@
     sprite: _OpenSpace/Brewing/hops.rsi
   - type: Produce
     plantId: OpenSpaceHopsPlant
+  - type: Item
+    heldPrefix: produce
 
 - type: cargoProduct
   id: OpenSpaceBrewingKit
