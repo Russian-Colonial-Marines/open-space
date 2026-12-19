@@ -50,6 +50,7 @@
     TeaPlantSeeds: 5
     TomatoSeeds: 5
     TowercapSeeds: 5
+    OpenSpaceHopsSeeds: 4 # Open-Space
     WheatSeeds: 5
     WatermelonSeeds: 5
   contrabandInventory:
