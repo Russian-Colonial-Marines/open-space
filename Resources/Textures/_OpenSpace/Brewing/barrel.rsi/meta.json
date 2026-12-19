@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "wzhxdfd",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "empty"
+    },
+    {
+      "name": "loaded"
+    },
+    {
+      "name": "brewing",
+      "delays": [
+        [
+          0.22,
+          0.22,
+          0.22,
+          0.22,
+          0.22,
+          0.22
+        ]
+      ]
+    },
+    {
+      "name": "ready"
+    },
+    {
+      "name": "kit"
+    },
+    {
+      "name": "yeast"
+    }
+  ]
+}
