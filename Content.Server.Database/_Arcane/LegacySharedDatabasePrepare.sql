@@ -35,7 +35,9 @@ ALTER TABLE profile DROP COLUMN ears_above_hair;
 ALTER TABLE profile DROP COLUMN custom_species_name;
 ALTER TABLE profile DROP COLUMN hair_gradient_data;
 ALTER TABLE profile DROP COLUMN hair_gradient_enabled;
-ALTER TABLE profile DROP COLUMN erp_preference;
+-- Open-Space-Edit-Start
+-- ALTER TABLE profile DROP COLUMN erp_preference;
+-- Open-Space-Edit-End
 DROP TABLE poll_seen;
 DROP TABLE achievement_progress;
 DROP TABLE rmc_discord_account_roles;

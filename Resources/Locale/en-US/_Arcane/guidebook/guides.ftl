@@ -11,7 +11,9 @@ guide-entry-arcane-server-rules-rule-3 = 3. Metagaming
 guide-entry-arcane-server-rules-rule-4 = 4. Unfair play
 guide-entry-arcane-server-rules-rule-5 = 5. Destructive behavior
 guide-entry-arcane-server-rules-rule-6 = 6. Responsible antagonist play
-guide-entry-arcane-server-rules-rule-7 = 7. ERP
+# Open-Space-Edit-Start
+# guide-entry-arcane-server-rules-rule-7 = 7. ERP
+# Open-Space-Edit-End
 guide-entry-sop = Standard operating procedure
 guide-entry-sop-alerts = Alert levels
 guide-entry-sop-alerts-amber = Amber alert

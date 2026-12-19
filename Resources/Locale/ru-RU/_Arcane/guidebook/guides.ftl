@@ -71,7 +71,9 @@ guide-entry-space-law-use-of-force = Уровни Применения Силы 
 
 guide-entry-arcane = Arcane
 guide-entry-arcane-server-rules-rule-2 = 2. NRP/LRP
-guide-entry-arcane-server-rules-rule-7 = 7. ERP
+# Open-Space-Edit-Start
+# guide-entry-arcane-server-rules-rule-7 = 7. ERP
+# Open-Space-Edit-End
 guide-entry-sop-alerts-purple = Фиолетовый код
 guide-entry-sop-cargo-salvager = Утилизатор
 guide-entry-sop-medical-doctor = Врач
