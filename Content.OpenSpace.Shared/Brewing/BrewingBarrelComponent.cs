@@ -65,9 +65,24 @@ public enum BrewStage : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class BrewingState(bool canStart, bool canUnload) : BoundUserInterfaceState
+public enum BrewingStatus : byte
 {
-    public readonly bool CanStart = canStart;
+    Available,
+    Anchor,
+    Water,
+    Wheat,
+    Yeast,
+    Hops,
+    NoRecipes,
+    Fermenting,
+    Ready,
+}
+
+[Serializable, NetSerializable]
+public sealed class BrewingState(BrewingStatus status, int hops, bool canUnload) : BoundUserInterfaceState
+{
+    public readonly BrewingStatus Status = status;
+    public readonly int Hops = hops;
     public readonly bool CanUnload = canUnload;
 }
 

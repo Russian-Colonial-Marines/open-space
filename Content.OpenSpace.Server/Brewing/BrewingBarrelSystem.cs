@@ -63,9 +63,26 @@ public sealed partial class BrewingBarrelSystem : EntitySystem
 
     private void OnOpen(Entity<BrewingBarrelComponent> ent, BoundUIOpenedEvent args) => Refresh(ent);
 
-    private bool CanStart(Entity<BrewingBarrelComponent> ent, int recipe) =>
-        ent.Comp.Batch < 0 && recipe >= 0 && ent.Comp.Volume == BrewingBarrelComponent.Capacity &&
-        Transform(ent.Owner).Anchored;
+    private BrewingStatus GetStatus(Entity<BrewingBarrelComponent> ent,
+        (int Wheat, int Hops, int Yeast, int Recipe) state)
+    {
+        var c = ent.Comp;
+        if (c.Batch >= 0 && c.Remaining <= 0)
+            return BrewingStatus.Ready;
+        if (!Transform(ent.Owner).Anchored)
+            return BrewingStatus.Anchor;
+        if (c.Batch >= 0)
+            return BrewingStatus.Fermenting;
+        if (c.Recipes.Count == 0)
+            return BrewingStatus.NoRecipes;
+        if (c.Volume != BrewingBarrelComponent.Capacity)
+            return BrewingStatus.Water;
+        if (state.Wheat != BrewingBarrelComponent.WheatRequired)
+            return BrewingStatus.Wheat;
+        if (state.Yeast != 1)
+            return BrewingStatus.Yeast;
+        return state.Recipe < 0 ? BrewingStatus.Hops : BrewingStatus.Available;
+    }
 
     private void Refresh(Entity<BrewingBarrelComponent> ent)
     {
@@ -80,7 +97,25 @@ public sealed partial class BrewingBarrelSystem : EntitySystem
 
         _appearance.SetData(ent.Owner, BrewingVisuals.Stage, stage);
         _ui.SetUiState(ent.Owner, BrewingUiKey.Key,
-            new BrewingState(CanStart(ent, state.Recipe), c.Batch < 0 && hasIngredients));
+            new BrewingState(GetStatus(ent, state), state.Hops, c.Batch < 0 && hasIngredients));
+    }
+
+    private bool CanTransfer(EntityUid from, EntityUid to, EntityUid user)
+    {
+        var attempt = new SolutionTransferAttemptEvent(from, to);
+        RaiseLocalEvent(from, ref attempt);
+        if (attempt.CancelReason is { } sourceReason)
+        {
+            _popup.PopupEntity(sourceReason, from, user);
+            return false;
+        }
+
+        RaiseLocalEvent(to, ref attempt);
+        if (attempt.CancelReason is not { } targetReason)
+            return true;
+
+        _popup.PopupEntity(targetReason, to, user);
+        return false;
     }
 
     private void OnUse(Entity<BrewingBarrelComponent> ent, ref InteractUsingEvent args)
@@ -96,9 +131,15 @@ public sealed partial class BrewingBarrelSystem : EntitySystem
                 return;
 
             args.Handled = true;
+            if (!CanTransfer(ent.Owner, item, args.User))
+                return;
+
             var amount = FixedPoint2.Min(c.Volume, cup.AvailableVolume);
             if (amount <= 0)
+            {
+                _popup.PopupEntity(Loc.GetString("comp-solution-transfer-is-full", ("target", item)), item, args.User);
                 return;
+            }
 
             _solutions.TryAddReagent(target.Value, c.Recipes[c.Batch].Beer.Id, amount, out var poured);
             c.Volume -= poured;
@@ -112,7 +153,7 @@ public sealed partial class BrewingBarrelSystem : EntitySystem
             var allowed = Prototype(item)?.ID switch
             {
                 Wheat => state.Wheat < BrewingBarrelComponent.WheatRequired,
-                Hops => state.Hops < c.Recipes.Max(r => r.Hops),
+                Hops => c.Recipes.Any(recipe => state.Hops < recipe.Hops),
                 Yeast => state.Yeast == 0,
                 _ => false,
             };
@@ -125,16 +166,28 @@ public sealed partial class BrewingBarrelSystem : EntitySystem
         else if (_solutions.TryGetDrainableSolution(item, out var source, out var liquid))
         {
             args.Handled = true;
-            if (liquid.Volume <= 0 || liquid.GetTotalPrototypeQuantity("Water") != liquid.Volume)
+            if (!CanTransfer(item, ent.Owner, args.User))
+                return;
+
+            if (liquid.Volume <= 0)
+            {
+                _popup.PopupEntity(Loc.GetString("comp-solution-transfer-is-empty", ("target", item)), item, args.User);
+                return;
+            }
+
+            if (c.Volume >= BrewingBarrelComponent.Capacity)
+            {
+                _popup.PopupEntity(Loc.GetString("brew-full"), ent.Owner, args.User);
+                return;
+            }
+
+            if (liquid.GetTotalPrototypeQuantity("Water") != liquid.Volume)
             {
                 _popup.PopupEntity(Loc.GetString("brew-water-only"), ent.Owner, args.User);
                 return;
             }
 
             var amount = FixedPoint2.Min(BrewingBarrelComponent.Capacity - c.Volume, liquid.Volume);
-            if (amount <= 0)
-                return;
-
             c.Volume += _solutions.RemoveReagent(source.Value, "Water", amount);
         }
         else
@@ -184,12 +237,12 @@ public sealed partial class BrewingBarrelSystem : EntitySystem
         if (!_ui.IsUiOpen(ent.Owner, BrewingUiKey.Key, args.Actor))
             return;
 
-        var recipe = Read(ent).Recipe;
-        if (!CanStart(ent, recipe))
+        var state = Read(ent);
+        if (GetStatus(ent, state) != BrewingStatus.Available)
             return;
 
-        c.Batch = recipe;
-        c.Remaining = c.Recipes[recipe].Seconds;
+        c.Batch = state.Recipe;
+        c.Remaining = c.Recipes[c.Batch].Seconds;
         foreach (var item in Ingredients(ent.Owner).ContainedEntities.ToArray())
             Del(item);
         Refresh(ent);
