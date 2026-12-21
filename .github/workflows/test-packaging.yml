@@ -1,6 +1,11 @@
 name: Test Packaging
 
 on:
+  workflow_call:
+    inputs:
+      stage-release:
+        type: boolean
+        default: false
   workflow_dispatch:
   merge_group:
   pull_request:
@@ -12,6 +17,8 @@ on:
       - '**.props'
       - '**.targets'
       - 'Content.Packaging/**'
+      - 'Tools/github-release/**'
+      - '.github/workflows/publish-github-release.yml'
       - 'Resources/**'
       - 'RobustToolbox'
       - '.gitmodules'
@@ -47,7 +54,28 @@ jobs:
       - name: Package client
         run: dotnet run --configuration Release --project Content.Packaging -- client --no-wipe-release
 
+      - name: Prepare release metadata
+        run: |
+          engine_tag=$(git -C RobustToolbox describe --tags --exact-match)
+          python3 Tools/github-release/prepare.py --engine-version "${engine_tag#v}"
+
       - name: Verify release archives
         run: |
           unzip -tq release/SS14.Server_linux-x64.zip
           unzip -tq release/SS14.Client.zip
+
+      - name: Verify the launcher response from the packaged server
+        run: bash Tools/github-release/check-server.sh
+
+      - name: Stage verified release assets
+        if: inputs.stage-release
+        uses: actions/upload-artifact@v7
+        with:
+          name: github-release
+          path: |
+            release/SS14.Client.zip
+            release/SS14.Server_linux-x64.zip
+            release/manifest.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
