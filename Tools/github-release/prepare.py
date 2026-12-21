@@ -16,7 +16,6 @@ def sha256(path):
 
 def prepare(directory, repository, version, engine_version):
     client = directory / "SS14.Client.zip"
-    server = directory / "SS14.Server_linux-x64.zip"
     base = f"https://github.com/{repository}/releases/download/build-{version}"
     client_download = {"url": f"{base}/{client.name}", "sha256": sha256(client)}
     build = {
@@ -26,20 +25,24 @@ def prepare(directory, repository, version, engine_version):
         "download": client_download["url"],
         "hash": client_download["sha256"],
     }
-    with ZipFile(server) as archive:
-        if not archive.namelist():
-            raise ValueError("Empty server package")
-    with ZipFile(server, "a") as archive:
-        if "build.json" in archive.namelist():
-            if json.loads(archive.read("build.json")) != build:
-                raise ValueError("Server package already describes a different client build")
-        else:
-            archive.writestr("build.json", json.dumps(build))
+    servers = {}
+    for rid in ("linux-x64", "win-x64"):
+        server = directory / f"SS14.Server_{rid}.zip"
+        with ZipFile(server) as archive:
+            if not archive.namelist():
+                raise ValueError("Empty server package")
+        with ZipFile(server, "a") as archive:
+            if "build.json" in archive.namelist():
+                if json.loads(archive.read("build.json")) != build:
+                    raise ValueError("Server package already describes a different client build")
+            else:
+                archive.writestr("build.json", json.dumps(build))
+        servers[rid] = {"url": f"{base}/{server.name}", "sha256": sha256(server)}
 
     manifest = {"builds": {version: {
         "time": datetime.now(timezone.utc).isoformat(),
         "client": client_download,
-        "server": {"linux-x64": {"url": f"{base}/{server.name}", "sha256": sha256(server)}},
+        "server": servers,
     }}}
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 

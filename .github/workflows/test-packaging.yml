@@ -45,8 +45,8 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Package Linux server
-        run: dotnet run --configuration Release --project Content.Packaging -- server --platform linux-x64
+      - name: Package Windows and Linux servers
+        run: dotnet run --configuration Release --project Content.Packaging -- server --platform linux-x64 --platform win-x64
 
       - name: Switch to client engine
         uses: ./.github/actions/switch-client-engine
@@ -62,6 +62,7 @@ jobs:
       - name: Verify release archives
         run: |
           unzip -tq release/SS14.Server_linux-x64.zip
+          unzip -tq release/SS14.Server_win-x64.zip
           unzip -tq release/SS14.Client.zip
 
       - name: Verify the launcher response from the packaged server
@@ -75,6 +76,7 @@ jobs:
           path: |
             release/SS14.Client.zip
             release/SS14.Server_linux-x64.zip
+            release/SS14.Server_win-x64.zip
             release/manifest.json
           compression-level: 0
           if-no-files-found: error
