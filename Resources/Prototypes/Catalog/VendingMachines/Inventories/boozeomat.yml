@@ -47,6 +47,11 @@
     DrinkSakeBottleFull: 3
     DrinkBeerCan: 5
     DrinkWineCan: 5
+    # Open-Space-Start
+    OpenSpaceBrewingKit: 1
+    OpenSpaceYeast: 6
+    WheatBushel: 3
+    # Open-Space-End
   contrabandInventory:
     ChemistryBottleEthanol: 3
     DrinkBottleOfNothingFull: 1

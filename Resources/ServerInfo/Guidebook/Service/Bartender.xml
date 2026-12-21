@@ -36,4 +36,19 @@ Don't forget containers to serve them in!
 </Box>
 
 You can find a list of every drink that can be requested under the Reference Tables entry.
+
+<!-- Open-Space-Start -->
+## Brewing beer
+Get a brewing kit from the Booze-O-Mat, deploy it on a clear floor tile and secure the barrel with a wrench. Ask botany to grow wheat and hops.
+
+Each batch takes 300 u of clean water, 3 wheat bushels and 1 sachet of brewer's yeast. Open bottles before pouring. The amount of hops determines the beer.
+
+- No hops — wheat beer, 3 minutes.
+- 1 portion — pale lager, 4 minutes.
+- 3 portions — station IPA, 5 minutes.
+
+Use an empty hand on the barrel and select Start fermentation. Hover over the button if it is disabled. Returning ingredients before fermentation leaves the water in the barrel.
+
+Unfastening the barrel pauses fermentation. Once foam appears, use a glass or an open bottle to pour.
+<!-- Open-Space-End -->
 </Document>

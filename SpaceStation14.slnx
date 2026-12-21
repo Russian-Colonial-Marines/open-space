@@ -24,6 +24,11 @@
     <File Path="README.md" />
   </Folder>
   <!-- <Arcane> -->
+  <!-- Open-Space-Start -->
+  <Project Path="Content.OpenSpace.Client/Content.OpenSpace.Client.csproj" />
+  <Project Path="Content.OpenSpace.Server/Content.OpenSpace.Server.csproj" />
+  <Project Path="Content.OpenSpace.Shared/Content.OpenSpace.Shared.csproj" />
+  <!-- Open-Space-End -->
   <Project Path="Content.Arcane.Client/Content.Arcane.Client.csproj" />
   <Project Path="Content.Arcane.Common/Content.Arcane.Common.csproj" />
   <Project Path="Content.Arcane.Server/Content.Arcane.Server.csproj" />

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "wzhxdfd",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "empty"
+    },
+    {
+      "name": "loaded"
+    },
+    {
+      "name": "brewing",
+      "delays": [
+        [
+          0.22,
+          0.22,
+          0.22,
+          0.22,
+          0.22,
+          0.22
+        ]
+      ]
+    },
+    {
+      "name": "ready"
+    },
+    {
+      "name": "kit"
+    },
+    {
+      "name": "yeast"
+    },
+    {
+      "name": "yeast-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "yeast-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "kit-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "kit-inhand-right",
+      "directions": 4
+    }
+  ]
+}

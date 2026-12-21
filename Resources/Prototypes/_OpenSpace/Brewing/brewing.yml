@@ -1,0 +1,208 @@
+- type: stack
+  id: OpenSpaceBrewingKit
+  name: stack-brewing-kit
+  icon: { sprite: /Textures/_OpenSpace/Brewing/barrel.rsi, state: kit }
+  spawn: OpenSpaceBrewingKit
+  maxCount: 1
+
+- type: entity
+  parent: BaseItem
+  id: OpenSpaceBrewingKit
+  name: brewing kit
+  description: Use on a clear floor tile to assemble a fermentation barrel.
+  components:
+  - type: Sprite
+    sprite: _OpenSpace/Brewing/barrel.rsi
+    state: kit
+  - type: Item
+    heldPrefix: kit
+  - type: Stack
+    stackType: OpenSpaceBrewingKit
+    count: 1
+  - type: SpawnAfterInteract
+    prototype: OpenSpaceBrewingBarrel
+    doAfter: 2
+    removeOnInteract: true
+
+- type: entity
+  parent: BaseStructureDynamic
+  id: OpenSpaceBrewingBarrel
+  name: fermentation barrel
+  description: An oak barrel with a brass tap.
+  components:
+  - type: Sprite
+    sprite: _OpenSpace/Brewing/barrel.rsi
+    layers:
+    - state: empty
+      map: ["barrel"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BrewingVisuals.Stage:
+        barrel:
+          Empty: { state: empty }
+          Loaded: { state: loaded }
+          Brewing: { state: brewing }
+          Ready: { state: ready }
+  - type: Anchorable
+    delay: 2
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.34,-0.38,0.34,0.32"
+        density: 110
+        mask: [ MachineMask ]
+        layer: [ MachineLayer ]
+  - type: ActivatableUI
+    key: enum.BrewingUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.BrewingUiKey.Key:
+        type: BrewingBoundUserInterface
+  - type: BrewingBarrel
+    recipes:
+    - beer: OpenSpaceWheatBeer
+      hops: 0
+      seconds: 180
+    - beer: OpenSpaceLager
+      hops: 1
+      seconds: 240
+    - beer: OpenSpaceIPA
+      hops: 3
+      seconds: 300
+
+- type: entity
+  parent: BaseItem
+  id: OpenSpaceYeast
+  name: brewer's yeast
+  description: One sachet ferments a full barrel.
+  components:
+  - type: Sprite
+    sprite: _OpenSpace/Brewing/barrel.rsi
+    state: yeast
+  - type: Item
+    heldPrefix: yeast
+    size: Tiny
+
+- type: entity
+  parent: SeedBase
+  id: OpenSpaceHopsSeeds
+  name: packet of hop seeds
+  components:
+  - type: Seed
+    plantId: OpenSpaceHopsPlant
+  - type: Sprite
+    sprite: _OpenSpace/Brewing/hops.rsi
+  - type: Item
+    heldPrefix: seed
+
+- type: entity
+  parent: BasePlant
+  id: OpenSpaceHopsPlant
+  categories: [HideSpawnMenu]
+  name: hop vine
+  components:
+  - type: Sprite
+    sprite: _OpenSpace/Brewing/hops.rsi
+  - type: PlantData
+    name: seeds-open-space-hops-name
+    packetPrototype: OpenSpaceHopsSeeds
+    productPrototypes: [ OpenSpaceHops ]
+  - type: Plant
+    lifespan: 35
+    maturation: 6
+    production: 3
+    yield: 3
+    potency: 5
+  - type: PlantGrowth
+    nutrientConsumption: 0.4
+  - type: PlantChemicals
+    chemicals:
+      Nutriment:
+        min: 1
+        max: 10
+        potencyDivisor: 20
+
+- type: entity
+  parent: ProduceBase
+  id: OpenSpaceHops
+  name: hop cones
+  description: Aromatic green cones for brewing lager and IPA.
+  components:
+  - type: Sprite
+    sprite: _OpenSpace/Brewing/hops.rsi
+  - type: Produce
+    plantId: OpenSpaceHopsPlant
+  - type: Item
+    heldPrefix: produce
+
+- type: cargoProduct
+  id: OpenSpaceBrewingKit
+  icon:
+    sprite: _OpenSpace/Brewing/barrel.rsi
+    state: kit
+  product: OpenSpaceBrewingKit
+  cost: 450
+  category: cargoproduct-category-name-service
+  group: market
+
+- type: reagent
+  parent: Beer
+  id: OpenSpaceWheatBeer
+  name: brew-wheat
+  desc: brew-wheat-desc
+  color: "#edc25a"
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.1
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+
+- type: reagent
+  parent: Beer
+  id: OpenSpaceLager
+  name: brew-lager
+  desc: brew-lager-desc
+  color: "#eaa22b"
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.12
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+
+- type: reagent
+  parent: Beer
+  id: OpenSpaceIPA
+  name: brew-ipa
+  desc: brew-ipa-desc
+  color: "#c26622"
+  metabolisms:
+    Digestion:
+      metabolites:
+        Ethanol: 0.17
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
