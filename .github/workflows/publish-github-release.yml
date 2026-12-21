@@ -1,0 +1,47 @@
+name: Publish GitHub Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-github-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: ./.github/workflows/test-packaging.yml
+    with:
+      stage-release: true
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-release
+          path: release
+      - name: Publish verified archives and Watchdog manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-$GITHUB_SHA"
+          if existing=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish); then
+            if ! jq -e --arg sha "$GITHUB_SHA" '.targetCommitish == $sha and .isDraft' <<< "$existing" >/dev/null; then
+              echo "::error::Release $tag already exists. Only an unpublished draft for this commit can be resumed."
+              exit 1
+            fi
+            gh release upload "$tag" release/SS14.Client.zip release/SS14.Server_linux-x64.zip release/manifest.json \
+              --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+            exit 0
+          fi
+          gh release create "$tag" release/SS14.Client.zip release/SS14.Server_linux-x64.zip release/manifest.json \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Open-Space ${GITHUB_SHA:0:12}" --notes "Linux x64 server and client for $GITHUB_SHA."
