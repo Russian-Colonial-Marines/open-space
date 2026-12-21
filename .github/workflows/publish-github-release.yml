@@ -53,6 +53,19 @@ jobs:
         with:
           name: github-release
           path: release
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - name: Prepare release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm ci --ignore-scripts --prefix Tools/os-changelog
+          node Tools/github-release/notes.mjs
       - name: Publish verified archives and Watchdog manifest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,12 +78,12 @@ jobs:
             fi
             gh release upload "$tag" release/SS14.Client.zip release/SS14.Server_linux-x64.zip release/SS14.Server_win-x64.zip release/manifest.json \
               --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest --notes-file release-notes.md
             exit 0
           fi
           gh release create "$tag" release/SS14.Client.zip release/SS14.Server_linux-x64.zip release/SS14.Server_win-x64.zip release/manifest.json \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Open-Space ${GITHUB_SHA:0:12}" --notes "Windows and Linux x64 servers and client for $GITHUB_SHA."
+            --title "Open-Space ${GITHUB_SHA:0:12}" --notes-file release-notes.md
 
       - uses: actions/checkout@v7
         with:
