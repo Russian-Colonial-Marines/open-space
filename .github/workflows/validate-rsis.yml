@@ -19,12 +19,17 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: Check for changed RSIs
+      id: filter # Open-Space
       uses: dorny/paths-filter@v4
       with:
         filters: |
           rsi:
           - '**/*.rsi'
           - '**/*.rsi/**'
+          # Open-Space-Start
+          - 'RobustToolbox'
+          - '.github/workflows/validate-rsis.yml'
+          # Open-Space-End
     - name: Setup Submodule
       if: steps.filter.outputs.rsi == 'true'
       run: git submodule update --init

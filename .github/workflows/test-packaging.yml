@@ -1,0 +1,53 @@
+name: Test Packaging
+
+on:
+  workflow_dispatch:
+  merge_group:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - '**.cs'
+      - '**.csproj'
+      - '**.slnx'
+      - '**.props'
+      - '**.targets'
+      - 'Content.Packaging/**'
+      - 'Resources/**'
+      - 'RobustToolbox'
+      - '.gitmodules'
+      - 'global.json'
+      - 'nuget.config'
+      - '.github/actions/switch-client-engine/**'
+      - '.github/workflows/test-packaging.yml'
+      - '.github/workflows/publish.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packaging-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+
+jobs:
+  package:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Package Linux server
+        run: dotnet run --configuration Release --project Content.Packaging -- server --platform linux-x64
+
+      - name: Switch to client engine
+        uses: ./.github/actions/switch-client-engine
+
+      - name: Package client
+        run: dotnet run --configuration Release --project Content.Packaging -- client --no-wipe-release
+
+      - name: Verify release archives
+        run: |
+          unzip -tq release/SS14.Server_linux-x64.zip
+          unzip -tq release/SS14.Client.zip
