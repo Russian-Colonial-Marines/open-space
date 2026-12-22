@@ -9,7 +9,9 @@ using Robust.Shared.Player;
 
 namespace Content.OpenSpace.Server.Polls;
 
-/// <summary>Session-bound administrative entry point to the existing persistent poll manager.</summary>
+/// <summary>
+/// Administrative entry point to the existing persistent poll manager.
+/// </summary>
 public sealed partial class PollEditorSystem : EntitySystem
 {
     [Dependency] private IConGroupController _groups = default!;
@@ -17,115 +19,185 @@ public sealed partial class PollEditorSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private INetManager _net = default!;
 
-    // At most one ticket per authorized connection. A ticket never becomes valid again,
-    // even after its cached result is discarded, the admin disconnects, or the server restarts.
-    private readonly Dictionary<INetChannel, Editor> _editors = new();
+    // Unused tickets belong to their connection. Once submitted, keep one receipt per
+    // account so reconnecting or reopening F7 cannot silently start a second publication.
+    private readonly Dictionary<INetChannel, Guid> _drafts = new();
+    private readonly Dictionary<NetUserId, Publication> _accepted = new();
 
-    private sealed class Editor
-    {
-        public readonly Guid Id = Guid.NewGuid();
-        public Task<PollEditorResultEvent>? Publication;
-    }
+    private sealed record Publication(PollEditorCreateEvent Draft, Task<PollEditorResultEvent> Result);
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeNetworkEvent<PollEditorCreateEvent>(OnCreate);
+        SubscribeNetworkEvent<PollEditorAcknowledgeEvent>(OnAcknowledge);
         _net.Disconnect += OnDisconnect;
     }
 
     public override void Shutdown()
     {
         _net.Disconnect -= OnDisconnect;
-        _editors.Clear();
+        _drafts.Clear();
+        _accepted.Clear();
         base.Shutdown();
     }
 
     private void OnDisconnect(object? sender, NetDisconnectedArgs args)
     {
-        _editors.Remove(args.Channel);
+        _drafts.Remove(args.Channel);
     }
 
     public Guid? TryOpen(ICommonSession sender)
     {
-        if (!_groups.CanCommand(sender, "createpoll"))
+        if (!_groups.CanCommand(sender, "createpoll") || _accepted.ContainsKey(sender.UserId))
             return null;
 
-        if (!_editors.TryGetValue(sender.Channel, out var editor) || editor.Publication is { IsCompleted: true })
-            _editors[sender.Channel] = editor = new Editor();
+        if (!_drafts.TryGetValue(sender.Channel, out var ticket))
+            _drafts[sender.Channel] = ticket = Guid.NewGuid();
 
-        return editor.Id;
+        return ticket;
     }
 
-    public void Open(ICommonSession sender)
+    public async void Open(ICommonSession sender)
     {
-        if (TryOpen(sender) is { } id)
-            RaiseNetworkEvent(new PollEditorOpenEvent(id), sender.Channel);
+        if (!_groups.CanCommand(sender, "createpoll"))
+            return;
+
+        if (!_accepted.TryGetValue(sender.UserId, out var receipt))
+        {
+            if (TryOpen(sender) is { } ticket)
+                RaiseNetworkEvent(new PollEditorOpenEvent(ticket), sender.Channel);
+
+            return;
+        }
+
+        // F7 after a timeout/reconnect is a status read, never another INSERT.
+        var channel = sender.Channel;
+        RaiseNetworkEvent(new PollEditorOpenEvent(receipt.Draft.RequestId, receipt.Draft), channel);
+        var result = await receipt.Result;
+        if (channel.IsConnected && _groups.CanCommand(sender, "createpoll") &&
+            _accepted.TryGetValue(sender.UserId, out var current) && ReferenceEquals(current, receipt))
+            RaiseNetworkEvent(result, channel);
+    }
+
+    private void OnAcknowledge(PollEditorAcknowledgeEvent message, EntitySessionEventArgs args)
+    {
+        Acknowledge(args.SenderSession, message.RequestId);
+    }
+
+    public bool Acknowledge(ICommonSession sender, Guid requestId)
+    {
+        return _groups.CanCommand(sender, "createpoll") &&
+            _accepted.TryGetValue(sender.UserId, out var receipt) &&
+            receipt.Draft.RequestId == requestId && receipt.Result.IsCompleted &&
+            _accepted.Remove(sender.UserId);
     }
 
     private async void OnCreate(PollEditorCreateEvent message, EntitySessionEventArgs args)
     {
         var sender = args.SenderSession;
+        var channel = sender.Channel;
         var result = await SubmitAsync(sender, message);
-        if (sender.Channel.IsConnected)
-            RaiseNetworkEvent(result, sender.Channel);
+        if (channel.IsConnected)
+            RaiseNetworkEvent(result, channel);
     }
 
-    /// <summary>Authorizes the actual sender before checking its ticket or touching stored state.</summary>
+    /// <summary>
+    /// Authorizes the actual sender before checking its ticket or touching stored state.
+    /// </summary>
     public Task<PollEditorResultEvent> SubmitAsync(ICommonSession sender, PollEditorCreateEvent message)
     {
         if (!_groups.CanCommand(sender, "createpoll"))
             return Reject("os-poll-editor-error-permission");
-        if (!_editors.TryGetValue(sender.Channel, out var editor) || editor.Id != message.RequestId)
-            return Reject("os-poll-editor-error-request");
 
-        // One issued ticket identifies one operation, not a resubmittable form.
-        // Concurrent/retried messages get the same task and cannot trigger another DB write.
-        if (editor.Publication != null)
-            return editor.Publication;
+        if (_accepted.TryGetValue(sender.UserId, out var receipt))
+        {
+            if (receipt.Draft.RequestId == message.RequestId && receipt.Draft.AttemptId == message.AttemptId &&
+                Matches(receipt.Draft, message))
+                return receipt.Result;
+
+            return Reject("os-poll-editor-error-request");
+        }
+
+        if (message.AttemptId == Guid.Empty || !_drafts.TryGetValue(sender.Channel, out var ticket) ||
+            ticket != message.RequestId)
+            return Reject("os-poll-editor-error-request");
 
         var error = PollEditorValidation.Validate(message.Title, message.Description, message.Options,
             message.EndsAtUtc, DateTime.UtcNow);
         if (error != null)
             return Reject(error);
 
-        return editor.Publication = PublishAsync(sender, message);
+        var draft = new PollEditorCreateEvent(ticket, message.Title.Trim(), message.Description.Trim(),
+            message.Options.Select(option => option.Trim()).ToArray(), message.EndsAtUtc, message.AllowMultiple,
+            message.AttemptId);
+        _drafts.Remove(sender.Channel);
+        var completion = new TaskCompletionSource<PollEditorResultEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _accepted.Add(sender.UserId, new Publication(draft, completion.Task));
+        _ = PublishAsync(sender, draft, completion);
+        return completion.Task;
 
         Task<PollEditorResultEvent> Reject(string key) =>
-            Task.FromResult(new PollEditorResultEvent(message.RequestId, key));
+            Task.FromResult(new PollEditorResultEvent(message.RequestId, key, attemptId: message.AttemptId));
     }
 
-    private async Task<PollEditorResultEvent> PublishAsync(ICommonSession sender, PollEditorCreateEvent draft)
+    private static bool Matches(PollEditorCreateEvent accepted, PollEditorCreateEvent request)
     {
-        int id;
+        // A replay of a valid request can arrive after the poll has ended. Compare the
+        // original end time exactly, without applying the current-clock validation again.
+        if (PollEditorValidation.Validate(request.Title, request.Description, request.Options, null, default) != null ||
+            request.AllowMultiple != accepted.AllowMultiple || request.EndsAtUtc != accepted.EndsAtUtc ||
+            request.Title.Trim() != accepted.Title || request.Description.Trim() != accepted.Description ||
+            request.Options.Length != accepted.Options.Length)
+            return false;
+
+        for (var i = 0; i < request.Options.Length; i++)
+        {
+            if (request.Options[i].Trim() != accepted.Options[i])
+                return false;
+        }
+        return true;
+    }
+
+    private async Task PublishAsync(ICommonSession sender, PollEditorCreateEvent draft,
+        TaskCompletionSource<PollEditorResultEvent> completion)
+    {
+        int? committedId = null;
         try
         {
-            var poll = await _polls.CreatePoll(draft.Title.Trim(), draft.Description.Trim(),
-                draft.Options.Select(option => option.Trim()).ToList(), draft.EndsAtUtc, draft.AllowMultiple,
-                sender.UserId);
-            if (poll == null)
-                return new PollEditorResultEvent(draft.RequestId, "os-poll-editor-error-failed");
-            id = poll.PollId;
+            await _polls.CreatePoll(draft.Title, draft.Description, draft.Options.ToList(), draft.EndsAtUtc,
+                draft.AllowMultiple, sender.UserId, OnCommitted);
         }
         catch (Exception ex)
         {
-            // Conversion/broadcast can fail after commit. Keep the ticket consumed;
-            // blindly retrying here could create a second persistent poll.
-            Log.Error($"Could not confirm poll publication by {sender.UserId}: {ex}");
-            return new PollEditorResultEvent(draft.RequestId, "os-poll-editor-error-failed");
+            // Conversion/broadcast can fail after commit. If the owner already reported
+            // the stored id, creation succeeded; never suggest trying another INSERT.
+            Log.Error($"Poll editor {draft.RequestId} by {sender.UserId}: stored id {committedId}, error: {ex}");
+        }
+        finally
+        {
+            completion.TrySetResult(new PollEditorResultEvent(draft.RequestId,
+                committedId.HasValue ? null : "os-poll-editor-error-failed", committedId, draft.AttemptId));
         }
 
-        try
+        void OnCommitted(int id)
         {
-            _adminLog.Add(LogType.Vote, LogImpact.Medium,
-                $"{sender} created poll #{id} via the editor ({draft.Options.Length} options, multiple: {draft.AllowMultiple}).");
+            committedId = id;
+            Log.Info($"Poll editor {draft.RequestId}: {sender.UserId} created poll #{id}.");
+            try
+            {
+                _adminLog.Add(LogType.Vote, LogImpact.Medium,
+                    $"{sender} created poll #{id} via the editor ({draft.Options.Length} options, multiple: {draft.AllowMultiple}).");
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Could not write admin log for confirmed poll #{id} by {sender.UserId}: {ex}");
+            }
+            finally
+            {
+                // A stored poll is final even if read-back or notification never returns.
+                completion.TrySetResult(new PollEditorResultEvent(draft.RequestId, null, id, draft.AttemptId));
+            }
         }
-        catch (Exception ex)
-        {
-            // The poll is already committed. Do not tell the editor to repeat publication.
-            Log.Error($"Could not write admin log for confirmed poll #{id} by {sender.UserId}: {ex}");
-        }
-
-        return new PollEditorResultEvent(draft.RequestId, null, id);
     }
 }

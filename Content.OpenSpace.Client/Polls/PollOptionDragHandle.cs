@@ -2,7 +2,9 @@ using Robust.Shared.Input;
 
 namespace Content.OpenSpace.Client.Polls;
 
-/// <summary>A native button that captures the pointer and moves its owning option row.</summary>
+/// <summary>
+/// A native button that captures the pointer and moves its owning option row.
+/// </summary>
 internal sealed partial class PollOptionDragHandle : Button
 {
     private bool _held;

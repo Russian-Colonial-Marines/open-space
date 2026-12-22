@@ -4,7 +4,9 @@ using Content.OpenSpace.Shared.Polls;
 
 namespace Content.OpenSpace.Client.Polls;
 
-/// <summary>Owns the single editor for this session and its typed request/reply channel.</summary>
+/// <summary>
+/// Owns the single editor for this session and its typed request/reply channel.
+/// </summary>
 public sealed partial class PollEditorSystem : EntitySystem
 {
     [Dependency] private IClientAdminManager _admins = default!;
@@ -12,6 +14,7 @@ public sealed partial class PollEditorSystem : EntitySystem
     [Dependency] private PopupSystem _popups = default!;
 
     private PollEditorWindow? _window;
+    private Guid _lastAcknowledged;
 
     public override void Initialize()
     {
@@ -36,20 +39,29 @@ public sealed partial class PollEditorSystem : EntitySystem
         if (!_admins.CanCommand("createpoll"))
             return;
 
+        // A replayed open/result pair can arrive after this ticket was acknowledged.
+        if (ev.RequestId == _lastAcknowledged)
+        {
+            Acknowledge(ev.RequestId);
+            return;
+        }
+
         if (_window is { IsOpen: true } existing)
         {
-            existing.BindToken(ev.RequestId);
+            existing.Bind(ev);
             existing.MoveToFront();
             return;
         }
 
         var window = new PollEditorWindow();
         _window = window;
-        window.BindToken(ev.RequestId);
+        window.Bind(ev);
         window.CreateRequested += Send;
+        window.FailureAcknowledged += Acknowledge;
         window.OnClose += () =>
         {
             window.CreateRequested -= Send;
+            window.FailureAcknowledged -= Acknowledge;
             if (_window == window)
                 _window = null;
         };
@@ -65,10 +77,23 @@ public sealed partial class PollEditorSystem : EntitySystem
             return;
 
         if (ev.ErrorKey == null)
+        {
+            Acknowledge(ev.RequestId);
             _popups.PopupCursor(Loc.GetString("os-poll-editor-success", ("id", ev.PollId ?? 0)));
+        }
     }
 
-    private void OnDisconnect(object? sender, NetDisconnectedArgs args) => _window?.CloseSession();
+    private void Acknowledge(Guid id)
+    {
+        _lastAcknowledged = id;
+        RaiseNetworkEvent(new PollEditorAcknowledgeEvent(id));
+    }
+
+    private void OnDisconnect(object? sender, NetDisconnectedArgs args)
+    {
+        _lastAcknowledged = Guid.Empty;
+        _window?.CloseSession();
+    }
 
     private void RefreshAccess() => _window?.SetAccess(_admins.CanCommand("createpoll"));
 }

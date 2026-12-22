@@ -12,7 +12,9 @@ public static class PollEditorValidation
     // The booth has no upper bound. Bound a single editor creation/broadcast.
     public const int MaxOptions = 16;
 
-    /// <summary>Returns null for a valid draft. The server supplies its own UTC clock.</summary>
+    /// <summary>
+    /// Returns null for a valid draft. The server supplies its own UTC clock.
+    /// </summary>
     public static string? Validate(string? title, string? description, string[]? options,
         DateTime? endsAtUtc, DateTime nowUtc)
     {

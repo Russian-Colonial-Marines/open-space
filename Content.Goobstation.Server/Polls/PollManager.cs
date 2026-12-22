@@ -26,6 +26,21 @@ public sealed partial class PollManager : IPostInjectInit
         DateTime? endTime,
         bool allowMultipleChoices,
         NetUserId? creatorId = null)
+        // Open-Space-Start
+        => await CreatePoll(title, description, options, endTime, allowMultipleChoices, creatorId, null);
+
+    /// <summary>
+    /// Notifies the caller when the database has returned the stored id, before updating session-facing data.
+    /// </summary>
+    public async Task<PollData?> CreatePoll(
+        string title,
+        string description,
+        List<string> options,
+        DateTime? endTime,
+        bool allowMultipleChoices,
+        NetUserId? creatorId,
+        Action<int>? onCommitted)
+        // Open-Space-End
     {
         var poll = new Poll
         {
@@ -51,6 +66,7 @@ public sealed partial class PollManager : IPostInjectInit
 
         var pollId = await _db.CreatePollAsync(poll);
         poll.Id = pollId;
+        onCommitted?.Invoke(pollId); // Open-Space
 
         lock (_cacheLock)
             _cachedPolls[pollId] = poll;

@@ -1,6 +1,8 @@
 #nullable enable
 using System.Linq;
 using System.Net;
+using Content.Goobstation.Client.Polls.UI;
+using Content.Goobstation.Shared.Polls;
 using Content.Client.Administration.UI;
 using Content.Client.Administration.UI.CustomControls;
 using Content.Client.UserInterface.Systems.Admin;
@@ -18,6 +20,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.UnitTesting;
+using ClientPollManager = Content.Goobstation.Client.Polls.PollManager;
 using Editor = Content.OpenSpace.Server.Polls.PollEditorSystem;
 
 namespace Content.IntegrationTests.Tests._OpenSpace;
@@ -73,10 +76,14 @@ public sealed class PollEditorTest : InteractionTest
         });
         Assert.That((await submit).ErrorKey, Is.EqualTo("os-poll-editor-error-duplicate"));
         Task<PollEditorResultEvent> retry = null!;
-        await Server.WaitPost(() =>
+        await Server.WaitAssertion(() =>
         {
+            var editor = SEntMan.System<Editor>();
+            Assert.That(editor.Acknowledge(session, token), Is.False, "Cannot acknowledge an unused ticket.");
             submit = Submit(req);
-            retry = Submit(req);
+            // Replaying the same content over the network creates a new event and array.
+            retry = Submit(new PollEditorCreateEvent(token, " " + title, "Description ", ["Second ", " First"], null, true, req.AttemptId));
+            Assert.That(editor.TryOpen(session), Is.Null, "Reopen must recover the publication, not authorize another insert.");
         });
         var completed = Task.WhenAll(submit, retry);
         for (var i = 0; i < 100 && !completed.IsCompleted; i++)
@@ -86,7 +93,49 @@ public sealed class PollEditorTest : InteractionTest
         Assert.That(replies.All(r => r.ErrorKey == null && r.PollId == replies[0].PollId), Is.True);
         Assert.That(replies[0].PollId, Is.Not.Null);
 
-        var poll = (await db.GetAllPollsAsync()).Single(p => p.Title == title);
+        // A result is a receipt for the exact submitted ballot, not just for the ticket.
+        var otherTitle = title + " (changed)";
+        var changed = new PollEditorCreateEvent[]
+        {
+            new(token, otherTitle, req.Description, req.Options, null, true, req.AttemptId),
+            new(token, title, "Different", req.Options, null, true, req.AttemptId),
+            new(token, title, req.Description, ["First", "Second"], null, true, req.AttemptId),
+            new(token, title, req.Description, req.Options, DateTime.UtcNow.AddDays(1), true, req.AttemptId),
+            new(token, title, req.Description, req.Options, null, false, req.AttemptId),
+            new(token, title, req.Description, req.Options, null, true), // Different attempt, same content.
+        };
+        foreach (var draft in changed)
+        {
+            await Server.WaitPost(() => { submit = Submit(draft); });
+            var rejected = await submit;
+            Assert.That(rejected.ErrorKey, Is.EqualTo("os-poll-editor-error-request"));
+            Assert.That(rejected.AttemptId, Is.EqualTo(draft.AttemptId));
+            Assert.That(rejected.PollId, Is.Null, "A different ballot must never receive the first ballot's success.");
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            var editor = SEntMan.System<Editor>();
+            Assert.That(editor.Acknowledge(session, Guid.NewGuid()), Is.False);
+            Assert.That(editor.TryOpen(session), Is.Null, "An unacknowledged result still owns the slot after DB completion.");
+            retry = Submit(req);
+        });
+        Assert.That((await retry).PollId, Is.EqualTo(replies[0].PollId));
+        await Server.WaitAssertion(() =>
+        {
+            var editor = SEntMan.System<Editor>();
+            Assert.That(editor.Acknowledge(session, token), Is.True);
+            Assert.That(editor.Acknowledge(session, token), Is.False);
+            var fresh = editor.TryOpen(session);
+            Assert.That(fresh, Is.Not.Null);
+            Assert.That(fresh, Is.Not.EqualTo(token));
+            submit = Submit(req);
+        });
+        Assert.That((await submit).ErrorKey, Is.EqualTo("os-poll-editor-error-request"));
+
+        var polls = await db.GetAllPollsAsync();
+        Assert.That(polls.Any(p => p.Title == otherTitle), Is.False);
+        var poll = polls.Single(p => p.Title == title);
         Assert.Multiple(() =>
         {
             Assert.That(poll.Id, Is.EqualTo(replies[0].PollId));
@@ -125,6 +174,35 @@ public sealed class PollEditorTest : InteractionTest
             await Pair.ReallyBeIdle(5);
         }
 
+        // OpenCentered() attaches a manually constructed editor to WindowRoot, not to
+        // the separate registry behind GetFirstWindow<T>() / CreateWindow<T>().
+        PollEditorWindow LiveEditor() => ui.WindowRoot.Children.OfType<PollEditorWindow>().Single();
+
+        static void LayOut(Control target)
+        {
+            // Like ActionBarPortTest, make queued nested layout deterministic without a rendered frame.
+            Control owner = target;
+            while (true)
+            {
+                owner.InvalidateMeasure();
+                owner.InvalidateArrange();
+                if (owner is AdminMenuWindow or PollEditorWindow)
+                    break;
+                owner = owner.Parent ?? throw new InvalidOperationException("The control has no open window.");
+            }
+            owner.Measure(owner.SetSize);
+            owner.Arrange(UIBox2.FromDimensions(owner.Position, owner.SetSize));
+            Assert.That(target.VisibleInTree && target.PixelSize.X > 0 && target.PixelSize.Y > 0, Is.True,
+                $"Expected a visible, laid-out {target.GetType().Name}.");
+        }
+
+        async Task ClickLaidOut(Control target)
+        {
+            await Client.WaitAssertion(() => LayOut(target));
+            await ClickControl(target);
+        }
+
+        var pressed = false;
         CommandButton action = null!;
         await Client.WaitAssertion(() =>
         {
@@ -132,15 +210,19 @@ public sealed class PollEditorTest : InteractionTest
             ui.GetUIController<AdminUIController>().Toggle();
             var menu = ui.GetFirstWindow<AdminMenuWindow>();
             action = Descendants(menu).OfType<CommandButton>().Single(button => button.Command == "poll_editor");
-            Assert.That(action.Visible, Is.True);
+            Assert.That(menu.FindControl<TabContainer>("MasterTabContainer").CurrentTab, Is.Zero);
+            Assert.That(action.Disabled, Is.False);
+            action.OnPressed += _ => pressed = true;
         });
-        await ClickControl(action);
+        await ClickLaidOut(action);
+        await Client.WaitAssertion(() => Assert.That(pressed, Is.True, "F7 must execute the real command button."));
         await Pair.ReallyBeIdle(5);
-        var window = ui.GetFirstWindow<PollEditorWindow>();
+        PollEditorWindow window = null!;
+        await Client.WaitAssertion(() => { window = LiveEditor(); });
         await Open();
         await Client.WaitAssertion(() =>
         {
-            Assert.That(ui.GetFirstWindow<PollEditorWindow>(), Is.SameAs(window));
+            Assert.That(LiveEditor(), Is.SameAs(window));
             var rows = window.FindControl<BoxContainer>("OptionsList");
             Assert.That(rows.ChildCount, Is.EqualTo(2));
             window.FindControl<LineEdit>("QuestionInput").SetText(title, true);
@@ -148,7 +230,7 @@ public sealed class PollEditorTest : InteractionTest
             rows.GetChild(0).Children.OfType<LineEdit>().Single().SetText("A", true);
             rows.GetChild(1).Children.OfType<LineEdit>().Single().SetText("B", true);
         });
-        await ClickControl(window.FindControl<Button>("AddOption"));
+        await ClickLaidOut(window.FindControl<Button>("AddOption"));
         await Client.WaitAssertion(() =>
         {
             var rows = window.FindControl<BoxContainer>("OptionsList");
@@ -161,6 +243,12 @@ public sealed class PollEditorTest : InteractionTest
         Button RowButton(int row, int action) => list.GetChild(row).Children.OfType<BoxContainer>().Single().Children.OfType<Button>().ElementAt(action);
         var handle = RowButton(2, drag);
         var target = list.GetChild(1);
+        await Client.WaitAssertion(() =>
+        {
+            LayOut(handle);
+            Assert.That(target.PixelSize.Y, Is.GreaterThan(4));
+            Assert.That(handle.GlobalPixelPosition.Y, Is.GreaterThan(target.GlobalPixelPosition.Y));
+        });
         var start = new ScreenCoordinates(handle.GlobalPixelPosition + handle.PixelSize / 2, handle.Window?.Id ?? default);
         var end = new ScreenCoordinates(new Vector2(start.Position.X, target.GlobalPixelPosition.Y + 2), handle.Window?.Id ?? default);
         GUIBoundKeyEventArgs Pointer(BoundKeyState state, ScreenCoordinates point) =>
@@ -176,7 +264,7 @@ public sealed class PollEditorTest : InteractionTest
             Assert.That(list.Children.Select(row => row.Children.OfType<LineEdit>().Single().Text), Is.EqualTo(new[] { "A", "C", "B" }));
             Assert.That(RowButton(1, drag), Is.SameAs(handle), "The dragged native handle and its text input must survive the move.");
         });
-        await ClickControl(RowButton(0, remove));
+        await ClickLaidOut(RowButton(0, remove));
         await Client.WaitAssertion(() =>
         {
             Assert.That(list.ChildCount, Is.EqualTo(2));
@@ -184,7 +272,7 @@ public sealed class PollEditorTest : InteractionTest
             Assert.That(RowButton(0, remove).Disabled, Is.True);
         });
 
-        await ClickControl(window.FindControl<Button>("ShowPreview"));
+        await ClickLaidOut(window.FindControl<Button>("ShowPreview"));
         await Client.WaitAssertion(() =>
         {
             Assert.That(window.FindControl<PanelContainer>("PreviewPanel").Visible, Is.True);
@@ -193,7 +281,7 @@ public sealed class PollEditorTest : InteractionTest
         Assert.That((await db.GetAllPollsAsync()).Any(p => p.Title == title), Is.False,
             "Preview must not persist a poll.");
 
-        await ClickControl(window.FindControl<Button>("CreatePoll"));
+        await ClickLaidOut(window.FindControl<Button>("CreatePoll"));
         for (var i = 0; i < 100 && window.IsOpen; i++)
             await Pair.ReallyBeIdle(2);
         await Client.WaitAssertion(() => Assert.That(window.IsOpen, Is.False));
@@ -201,6 +289,94 @@ public sealed class PollEditorTest : InteractionTest
         Assert.That(poll.Options.OrderBy(o => o.DisplayOrder).Select(o => o.OptionText), Is.EqualTo(new[] { "C", "B" }));
         Assert.That(poll.Description, Is.EqualTo("First line\nSecond line"));
         Assert.That(poll.AllowMultipleChoices, Is.False);
+
+        // A successful client acknowledges its receipt before the next editor is opened.
+        await Open();
+        await Client.WaitAssertion(() =>
+        {
+            var next = LiveEditor();
+            Assert.That(next, Is.Not.SameAs(window));
+            Assert.That(next.FindControl<PanelContainer>("FormPanel").Visible, Is.True);
+            Assert.That(next.FindControl<LineEdit>("QuestionInput").Text, Is.Empty);
+            next.Close();
+        });
+    }
+
+    [Test]
+    public async Task CommitCallbackReportsPersistedIdEvenWhenPostCommitWorkFails()
+    {
+        var manager = Server.ResolveDependency<Content.Goobstation.Server.Polls.PollManager>();
+        var db = Server.ResolveDependency<IServerDbManager>();
+        var title = $"Committed {Guid.NewGuid():N}";
+        var reported = new List<int>();
+        var failure = new InvalidOperationException("Simulated interruption after database commit.");
+        Task<PollData?> publication = null!;
+        await Server.WaitPost(() =>
+        {
+            publication = manager.CreatePoll(title, string.Empty, ["Yes", "No"], null, false, null, id =>
+            {
+                reported.Add(id);
+                throw failure;
+            });
+        });
+        for (var i = 0; i < 100 && !publication.IsCompleted; i++)
+            await Pair.ReallyBeIdle(2);
+        Assert.That(publication.IsFaulted, Is.True, "The synthetic failure must actually interrupt the operation.");
+        Assert.That(publication.Exception!.GetBaseException(), Is.SameAs(failure));
+        var stored = (await db.GetAllPollsAsync()).Single(p => p.Title == title);
+        Assert.That(reported, Is.EqualTo(new[] { stored.Id }), "The editor can audit the durable ID before later work fails.");
+    }
+
+    [Test]
+    public async Task ClosedResultsIdentifyOnlyThePlayersOwnOptions()
+    {
+        var manager = Client.ResolveDependency<ClientPollManager>();
+        await Client.WaitAssertion(() =>
+        {
+            foreach (var multiple in new[] { false, true })
+            {
+                var poll = new PollData
+                {
+                    PollId = 42,
+                    Title = "Closed ballot",
+                    Active = true,
+                    AllowMultipleChoices = multiple,
+                    Options =
+                    [
+                        new() { OptionId = 51, OptionText = "Not selected", DisplayOrder = 0, VoteCount = 8 },
+                        new() { OptionId = 93, OptionText = "My choice", DisplayOrder = 1, VoteCount = 1 },
+                        new() { OptionId = 27, OptionText = "Another choice", DisplayOrder = 2, VoteCount = 3 },
+                    ],
+                };
+                List<PollVoteData> votes = [new() { PollId = poll.PollId, OptionId = 93 }];
+                if (multiple)
+                    votes.Add(new PollVoteData { PollId = poll.PollId, OptionId = 27 });
+                var card = new PollControl(poll, manager);
+                card.UpdateWithNewData(poll, votes);
+                card.MarkClosed(); // Live close notification.
+                CheckCard(card, votes, poll);
+                card.UpdateWithNewData(poll, votes); // A later poll-list refresh must preserve the marker.
+                CheckCard(card, votes, poll);
+                card.UpdateWithNewData(poll, []); // An observer who never voted must not see a mark.
+                CheckCard(card, [], poll);
+            }
+
+            static void CheckCard(PollControl card, List<PollVoteData> votes, PollData poll)
+            {
+                var marker = Loc.GetString("os-community-poll-selected");
+                Assert.That(Descendants(card).OfType<BaseButton>(), Is.Empty, "No votes can be changed after close.");
+                foreach (var option in poll.Options)
+                {
+                    var caption = Descendants(card).OfType<RichTextLabel>().Single(label => label.GetMessage() == option.OptionText);
+                    var row = caption.Parent;
+                    while (row != null && row is not PanelContainer)
+                        row = row.Parent;
+                    Assert.That(row, Is.Not.Null);
+                    Assert.That(Descendants(row!).OfType<Label>().Count(label => label.Text == marker),
+                        Is.EqualTo(votes.Count(v => v.OptionId == option.OptionId)), option.OptionText);
+                }
+            }
+        });
     }
 
     [Test]

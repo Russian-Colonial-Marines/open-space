@@ -22,6 +22,8 @@ public sealed partial class PollEditorWindow : DefaultWindow
     private BoxContainer? _dragRow;
     private PollOptionDragHandle? _dragHandle;
     private Guid _token;
+    private Guid _attempt;
+    private bool _requiresAcknowledgement;
     private bool _canCreate = true;
     private bool _pending;
     private bool _uncertain;
@@ -32,6 +34,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
     private Draft? _snapshot;
 
     public event Action<PollEditorCreateEvent>? CreateRequested;
+    internal event Action<Guid>? FailureAcknowledged;
 
     private sealed record Draft(string Title, string Description, string[] Options, DateTime? Ends, bool Multiple);
 
@@ -70,6 +73,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
         };
         CreatePoll.OnPressed += _ => Submit();
         ResetForm.OnPressed += _ => Reset();
+        AcknowledgeFailure.OnPressed += _ => ConfirmFailure();
         SetModeLabels(Never);
         Reset();
     }
@@ -86,15 +90,83 @@ public sealed partial class PollEditorWindow : DefaultWindow
         base.ExitedTree();
     }
 
-    internal void BindToken(Guid token)
+    internal void Bind(PollEditorOpenEvent ev)
     {
-        if (_pending || _token == token)
+        if (ev.RequestId == Guid.Empty)
             return;
 
-        _token = token;
+        if (ev.Publication is { } sent)
+        {
+            if (sent.RequestId != ev.RequestId || sent.AttemptId == Guid.Empty ||
+                (_token != Guid.Empty && _token != ev.RequestId))
+                return;
+
+            // An F7 replay restores the canonical submission, never another editable POST.
+            if (_attempt != sent.AttemptId || _snapshot == null)
+                RestoreDraft(sent);
+
+            _token = ev.RequestId;
+            _attempt = sent.AttemptId;
+            if (!_requiresAcknowledgement)
+            {
+                _pending = true;
+                _uncertain = false;
+                _elapsed = 0f;
+                SetStatus("os-poll-editor-publishing");
+            }
+            ShowBallot(_snapshot!);
+            return;
+        }
+
+        // A delayed blank open cannot interrupt a publication or discard an unsaved draft.
+        if (_pending || _requiresAcknowledgement || (_token != Guid.Empty && _token != ev.RequestId))
+            return;
+        if (_token == ev.RequestId)
+        {
+            if (_uncertain && _attempt != Guid.Empty)
+            {
+                // A stale unused-ticket reply cannot settle the attempt we are still waiting for.
+                SetStatus("os-poll-editor-timeout-unused");
+                return;
+            }
+
+            if (!_uncertain)
+                return;
+        }
+
+        _token = ev.RequestId;
+        _attempt = Guid.Empty;
         _uncertain = false;
         SetStatus(null);
+        ShowForm();
+    }
+
+    private void RestoreDraft(PollEditorCreateEvent sent)
+    {
+        _updating = true;
+        QuestionInput.Text = sent.Title;
+        DescriptionInput.TextRope = new Rope.Leaf(sent.Description);
+        ExpiryMode.SelectId(sent.EndsAtUtc.HasValue ? DateUtc : Never);
+        ExpiryInput.Text = sent.EndsAtUtc?.ToString(DateFormat, CultureInfo.InvariantCulture) ?? string.Empty;
+        MultipleChoice.Pressed = sent.AllowMultiple;
+        RebuildRows(sent.Options.ToList());
+        UpdateExpiryInput();
+        _updating = false;
+        _snapshot = new Draft(sent.Title, sent.Description, sent.Options, sent.EndsAtUtc, sent.AllowMultiple);
+    }
+
+    private void ConfirmFailure()
+    {
+        if (!_requiresAcknowledgement || !_canCreate)
+            return;
+
+        var token = _token;
+        _requiresAcknowledgement = false;
+        _token = _attempt = Guid.Empty;
+        // The form stays intact and locked until F7 returns a fresh server ticket.
+        SetStatus("os-poll-editor-reopen");
         RefreshActions();
+        FailureAcknowledged?.Invoke(token);
     }
 
     internal void SetAccess(bool allowed)
@@ -109,18 +181,24 @@ public sealed partial class PollEditorWindow : DefaultWindow
 
     internal bool AcceptResult(PollEditorResultEvent ev)
     {
-        if (_token != ev.RequestId || !(_pending || _uncertain))
+        if (_token != ev.RequestId || _attempt != ev.AttemptId || _attempt == Guid.Empty || !(_pending || _uncertain))
             return false;
 
         _pending = false;
-        _uncertain = ev.ErrorKey is "os-poll-editor-error-failed" or "os-poll-editor-error-request";
+        _requiresAcknowledgement = ev.ErrorKey == "os-poll-editor-error-failed";
+        _uncertain = _requiresAcknowledgement || ev.ErrorKey == "os-poll-editor-error-request";
+        if (ev.ErrorKey == "os-poll-editor-error-request")
+            _token = _attempt = Guid.Empty; // Only a subsequent F7 open can authorize another draft.
         if (ev.ErrorKey == null)
         {
             Close();
             return true;
         }
 
-        ShowForm();
+        if (!_uncertain)
+            ShowForm();
+        else
+            RefreshActions();
         SetStatus(ev.ErrorKey);
         return true;
     }
@@ -148,8 +226,8 @@ public sealed partial class PollEditorWindow : DefaultWindow
         // A missing reply does not mean the transaction failed. Never resubmit automatically.
         _pending = false;
         _uncertain = true;
-        ShowForm();
-        SetStatus("os-poll-editor-error-failed");
+        RefreshActions();
+        SetStatus("os-poll-editor-timeout");
     }
 
     private void Submit()
@@ -162,8 +240,10 @@ public sealed partial class PollEditorWindow : DefaultWindow
         _elapsed = 0f;
         RefreshActions();
         SetStatus("os-poll-editor-publishing");
-        CreateRequested?.Invoke(new PollEditorCreateEvent(_token, draft.Title, draft.Description,
-            draft.Options, draft.Ends, draft.Multiple));
+        var request = new PollEditorCreateEvent(_token, draft.Title, draft.Description,
+            draft.Options, draft.Ends, draft.Multiple);
+        _attempt = request.AttemptId;
+        CreateRequested?.Invoke(request);
     }
 
     private bool TryRead(out Draft draft)
@@ -385,11 +465,15 @@ public sealed partial class PollEditorWindow : DefaultWindow
         var dirty = QuestionInput.Text.Length != 0 || DescriptionInput.TextLength != 0 ||
                     ExpiryMode.SelectedId != Never || MultipleChoice.Pressed ||
                     _inputs.Count != PollEditorValidation.MinOptions || _inputs.Any(i => i.Text.Length > 0);
-        ResetForm.Disabled = !dirty || _pending || PreviewPanel.Visible;
+        AcknowledgeFailure.Visible = _requiresAcknowledgement;
+        AcknowledgeFailure.Disabled = !_canCreate;
+        ResetForm.Visible = !_uncertain;
+        ResetForm.Disabled = !dirty || _pending || _uncertain || PreviewPanel.Visible;
         ShowPreview.Visible = !PreviewPanel.Visible;
         ShowPreview.Disabled = _pending || _uncertain || !_canCreate;
-        BackToForm.Visible = PreviewPanel.Visible;
+        BackToForm.Visible = PreviewPanel.Visible && !_uncertain;
         BackToForm.Disabled = _pending;
+        CreatePoll.Visible = !_uncertain;
         CreatePoll.Disabled = _pending || _uncertain || !_canCreate || _token == Guid.Empty;
     }
 
@@ -464,6 +548,8 @@ public sealed partial class PollEditorWindow : DefaultWindow
         CreatePoll.Text = Loc.GetString("os-poll-editor-create");
         ResetForm.Text = Loc.GetString("os-poll-editor-reset");
         ResetForm.ConfirmationText = Loc.GetString("os-poll-editor-confirm-reset");
+        AcknowledgeFailure.Text = Loc.GetString("os-poll-editor-reviewed");
+        AcknowledgeFailure.ConfirmationText = Loc.GetString("os-poll-editor-confirm-reviewed");
         SetModeLabels(ExpiryMode.SelectedId);
         RebuildRows(Values());
         SetStatus(_statusKey);

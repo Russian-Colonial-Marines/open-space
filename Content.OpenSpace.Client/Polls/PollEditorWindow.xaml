@@ -68,6 +68,10 @@
                     <controls:ConfirmButton Name="ResetForm" Text="{Loc 'os-poll-editor-reset'}"
                                             ConfirmationText="{Loc 'os-poll-editor-confirm-reset'}"
                                             StyleClasses="ButtonColorSecurityDepartment"/>
+                    <controls:ConfirmButton Name="AcknowledgeFailure" Visible="False"
+                                            Text="{Loc 'os-poll-editor-reviewed'}"
+                                            ConfirmationText="{Loc 'os-poll-editor-confirm-reviewed'}"
+                                            StyleClasses="ButtonColorCommandDepartment"/>
                     <Control HorizontalExpand="True"/>
                     <Button Name="ShowPreview" Text="{Loc 'os-poll-editor-preview'}"/>
                     <Button Name="BackToForm" Text="{Loc 'os-poll-editor-back'}" Visible="False"/>

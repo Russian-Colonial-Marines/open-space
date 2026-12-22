@@ -326,6 +326,10 @@ public sealed partial class PollControl : BoxContainer // Open-Space-Edit: parti
             }
             optionContainer.AddChild(voteControl);
         }
+        // Open-Space-Start: show the player's original choice after voting closes.
+        else if (hasVoted)
+            optionContainer.AddChild(MetaLabel(Loc.GetString("os-community-poll-selected")));
+        // Open-Space-End
 
         // Open-Space-Edit-Start: CreateResultRow already added the text, count and bar before the action.
         return optionPanel;
