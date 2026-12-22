@@ -1,6 +1,6 @@
 using Content.Shared.CartridgeLoader;
 
-namespace Content.Arcane.Shared.CrewPoll;
+namespace Content.OpenSpace.Shared.CrewPoll;
 
 /// <summary>
 /// Requests a single choice on a specific ballot.

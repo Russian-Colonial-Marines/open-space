@@ -1,4 +1,4 @@
-namespace Content.Arcane.Shared.CrewPoll;
+namespace Content.OpenSpace.Shared.CrewPoll;
 
 /// <summary>
 /// A completed ballot with anonymous totals retained for the current round.

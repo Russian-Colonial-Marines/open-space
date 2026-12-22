@@ -1,9 +1,9 @@
-using Content.Arcane.Shared.CrewPoll;
+using Content.OpenSpace.Shared.CrewPoll;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared.CartridgeLoader;
 using JetBrains.Annotations;
 
-namespace Content.Arcane.Client.CrewPoll;
+namespace Content.OpenSpace.Client.CrewPoll;
 
 [UsedImplicitly]
 public sealed partial class CrewPollUi : UIFragment

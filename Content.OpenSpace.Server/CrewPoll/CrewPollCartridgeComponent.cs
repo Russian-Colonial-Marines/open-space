@@ -1,4 +1,4 @@
-namespace Content.Arcane.Server.CrewPoll;
+namespace Content.OpenSpace.Server.CrewPoll;
 
 [RegisterComponent, Access(typeof(CrewPollSystem))]
 public sealed partial class CrewPollCartridgeComponent : Component

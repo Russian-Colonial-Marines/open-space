@@ -1,6 +1,6 @@
 using Content.Shared.CartridgeLoader;
 
-namespace Content.Arcane.Shared.CrewPoll;
+namespace Content.OpenSpace.Shared.CrewPoll;
 
 /// <summary>
 /// Command's request to cancel the current ballot with a public explanation.

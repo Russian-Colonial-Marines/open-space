@@ -1,6 +1,6 @@
-using Content.Arcane.Shared.CrewPoll;
+using Content.OpenSpace.Shared.CrewPoll;
 
-namespace Content.Arcane.Server.CrewPoll;
+namespace Content.OpenSpace.Server.CrewPoll;
 
 /// <summary>
 /// The station keeps completed polls until the round ends or the station is deleted.

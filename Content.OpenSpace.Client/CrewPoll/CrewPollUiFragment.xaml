@@ -1,5 +1,5 @@
 <poll:CrewPollUiFragment xmlns="https://spacestation14.io"
-                         xmlns:poll="clr-namespace:Content.Arcane.Client.CrewPoll"
+                         xmlns:poll="clr-namespace:Content.OpenSpace.Client.CrewPoll"
                          Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True"
                          Margin="2 0" SeparationOverride="0">
     <BoxContainer Name="Navigation" Orientation="Vertical" Margin="9 8 9 0" SeparationOverride="4">

@@ -1,4 +1,4 @@
-using Content.Arcane.Shared.CrewPoll;
+using Content.OpenSpace.Shared.CrewPoll;
 using Content.Server.CartridgeLoader.Cartridges;
 using Content.Shared.Access;
 using Content.Shared.Access.Systems;
@@ -13,7 +13,7 @@ using Content.Shared.StationRecords.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
-namespace Content.Arcane.Server.CrewPoll;
+namespace Content.OpenSpace.Server.CrewPoll;
 
 /// <summary>
 /// Runs ballots for the station that issued the inserted ID, including crew away on shuttles.

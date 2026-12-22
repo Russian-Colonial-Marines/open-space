@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.Linq;
-using Content.Arcane.Shared.CrewPoll;
+using Content.OpenSpace.Shared.CrewPoll;
 using Content.Client._Arcane.PDA;
 using Content.Client.Localizations;
 using Content.Shared.CartridgeLoader;
 using Robust.Shared.Timing;
 
-namespace Content.Arcane.Client.CrewPoll;
+namespace Content.OpenSpace.Client.CrewPoll;
 
 [GenerateTypedNameReferences]
 public sealed partial class CrewPollUiFragment : BoxContainer, IPdaThemeable
@@ -150,6 +150,12 @@ public sealed partial class CrewPollUiFragment : BoxContainer, IPdaThemeable
     /// </summary>
     public void UpdateState(CrewPollUiState state)
     {
+        if (_state?.PollId != state.PollId)
+        {
+            _cancelling = false;
+            CancellationReason.Text = string.Empty;
+        }
+
         if (_state?.PollId != state.PollId || !state.CanCreate)
         {
             _editing = false;

@@ -1,6 +1,6 @@
 using Content.Shared.CartridgeLoader;
 
-namespace Content.Arcane.Shared.CrewPoll;
+namespace Content.OpenSpace.Shared.CrewPoll;
 
 /// <summary>
 /// The previous poll ID prevents a delayed submission from replacing a newer result.

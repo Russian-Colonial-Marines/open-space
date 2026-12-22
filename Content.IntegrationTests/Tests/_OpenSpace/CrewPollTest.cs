@@ -1,5 +1,6 @@
-using Content.Arcane.Server.CrewPoll;
-using Content.Arcane.Shared.CrewPoll;
+using Content.OpenSpace.Client.CrewPoll;
+using Content.OpenSpace.Server.CrewPoll;
+using Content.OpenSpace.Shared.CrewPoll;
 using Content.Client.UserInterface.Fragments;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.Access.Systems;
@@ -17,6 +18,9 @@ public sealed class CrewPollTest : InteractionTest
     [Test]
     public async Task RegisteredCrewVoteOnceAndOnlyCommandCanPublish()
     {
+        Assert.That(PoolManager.Client, Does.Contain(typeof(Content.OpenSpace.Client.Entry.EntryPoint).Assembly));
+        Assert.That(PoolManager.Server, Does.Contain(typeof(Content.OpenSpace.Server.Entry.EntryPoint).Assembly));
+        Assert.That(PoolManager.Shared, Does.Contain(typeof(Content.OpenSpace.Shared.Entry.EntryPoint).Assembly));
         var pda = await Spawn("PassengerPDA", PlayerCoords);
         var loader = SEntMan.GetEntity(pda);
         var ui = SEntMan.System<SharedUserInterfaceSystem>();
@@ -172,6 +176,43 @@ public sealed class CrewPollTest : InteractionTest
             fragment.FindControl<LineEdit>("CancellationReason").SetText("Incorrect question", true);
             Assert.That(submit.Disabled, Is.False);
         });
+
+        // Both server mutations happen before the next client snapshot, so CanCancel stays true.
+        var replacedId = secondId;
+        CrewPollUiState replacementState = null;
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EventBus.RaiseLocalEvent(loader, new CartridgeUiMessage(
+                new CrewPollCancelMessage(replacedId, "Replaced by command")) { Actor = SPlayer });
+            SEntMan.EventBus.RaiseLocalEvent(loader, new CartridgeUiMessage(
+                new CrewPollCreateMessage(replacedId, "Replacement poll", [], 1)) { Actor = SPlayer });
+            Assert.That(State().CanCancel, Is.True);
+            secondId = State().PollId;
+            Assert.That(secondId, Is.Not.EqualTo(replacedId));
+            replacementState = State();
+        });
+        await Client.WaitAssertion(() =>
+        {
+            // Apply only the latest approved snapshot, without an intermediate closed-poll update.
+            ((CrewPollUiFragment) fragment).UpdateState(replacementState);
+            Assert.That(fragment.FindControl<BoxContainer>("Cancellation").Visible, Is.False,
+                "The cancellation form belongs to the previous ballot.");
+            Assert.That(fragment.FindControl<LineEdit>("CancellationReason").Text, Is.Empty,
+                "A reason written for the previous ballot must not be reused.");
+            Assert.That(submit.Disabled, Is.True, "No vote has been selected for the replacement ballot.");
+        });
+        await RunTicks(15);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(State().Status, Is.EqualTo(CrewPollStatus.Open));
+            Assert.That(State().CanCancel, Is.True);
+        });
+        await ClickControl(fragment.FindControl<Button>("CancelPoll"));
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(submit.Disabled, Is.True);
+            fragment.FindControl<LineEdit>("CancellationReason").SetText("Incorrect question", true);
+        });
         await ClickControl(submit);
         await RunTicks(15);
         await Send(new CrewPollVoteMessage(secondId, 0));
@@ -180,16 +221,18 @@ public sealed class CrewPollTest : InteractionTest
         {
             Assert.That(State().Status, Is.EqualTo(CrewPollStatus.Cancelled));
             Assert.That(State().CancellationReason, Is.EqualTo("Incorrect question"));
-            Assert.That(State().History.Length, Is.EqualTo(2));
+            Assert.That(State().History.Length, Is.EqualTo(3));
             Assert.That(State().History[0].Counts, Is.EqualTo(new[] { 0, 1 }));
             Assert.That(State().History[1].Counts, Is.EqualTo(new[] { 0, 0, 0 }));
+            Assert.That(State().History[1].CancellationReason, Is.EqualTo("Replaced by command"));
+            Assert.That(State().History[2].Counts, Is.EqualTo(new[] { 0, 0, 0 }));
         });
         await RunTicks(35);
-        await Server.WaitAssertion(() => Assert.That(State().History.Length, Is.EqualTo(2),
+        await Server.WaitAssertion(() => Assert.That(State().History.Length, Is.EqualTo(3),
             "Completed ballots must only be archived once."));
         await ClickControl(fragment.FindControl<Button>("HistoryTile"));
         await Client.WaitAssertion(() =>
-            Assert.That(fragment.FindControl<BoxContainer>("HistoryList").ChildCount, Is.EqualTo(4)));
+            Assert.That(fragment.FindControl<BoxContainer>("HistoryList").ChildCount, Is.EqualTo(6)));
         await CloseBui(PdaUiKey.Key, pda);
     }
 }

@@ -1,4 +1,4 @@
-namespace Content.Arcane.Shared.CrewPoll;
+namespace Content.OpenSpace.Shared.CrewPoll;
 
 [Serializable, NetSerializable]
 public enum CrewPollStatus : byte
