@@ -179,7 +179,7 @@ public sealed partial class CrewPollSystem : EntitySystem
             if (cartridge.LoaderUid is { } uid
                 && TryGetCrew(uid, out _, out var recipient)
                 && recipient.OriginStation == station && notified.Add(uid))
-                _loader.SendNotification(uid, header, question);
+                _loader.SendNotification(uid, header, question, includeNested: true);
         }
     }
 
