@@ -235,6 +235,9 @@ public sealed partial class PollEditorWindow : DefaultWindow
             _inputs.Add(input);
             row.AddChild(input);
 
+            var actions = new BoxContainer { SeparationOverride = 0 };
+            row.AddChild(actions);
+
             var drag = new PollOptionDragHandle
             {
                 Text = Loc.GetString("os-poll-editor-drag"),
@@ -255,7 +258,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
                 }
             };
             drag.KeyboardMove += direction => MoveOption(row, row.GetPositionInParent() + direction);
-            row.AddChild(drag);
+            actions.AddChild(drag);
 
             var remove = new Button
             {
@@ -263,9 +266,9 @@ public sealed partial class PollEditorWindow : DefaultWindow
                 ToolTip = Loc.GetString("os-poll-editor-remove-tip"),
                 Disabled = values.Count <= PollEditorValidation.MinOptions,
             };
-            remove.MinSize = new Vector2(32, 32);
-            remove.MaxSize = new Vector2(32, 32);
-            remove.AddStyleClass("ButtonSquare");
+            remove.MinWidth = 32;
+            remove.MaxWidth = 32;
+            remove.AddStyleClass("OpenLeft");
             remove.AddStyleClass("negative");
             remove.OnPressed += _ =>
             {
@@ -276,7 +279,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
                 RebuildRows(current);
                 Changed();
             };
-            row.AddChild(remove);
+            actions.AddChild(remove);
             OptionsList.AddChild(row);
         }
         AddOption.Disabled = values.Count >= PollEditorValidation.MaxOptions;

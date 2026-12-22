@@ -19,9 +19,9 @@ internal sealed partial class PollOptionDragHandle : Button
     {
         DefaultCursorShape = CursorShape.Move;
         CanKeyboardFocus = true;
-        MinSize = new Vector2(32, 32);
-        MaxSize = new Vector2(32, 32);
-        AddStyleClass("ButtonSquare");
+        MinWidth = 32;
+        MaxWidth = 32;
+        AddStyleClass("OpenRight");
     }
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)

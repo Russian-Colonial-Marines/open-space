@@ -158,7 +158,7 @@ public sealed class PollEditorTest : InteractionTest
 
         var list = window.FindControl<BoxContainer>("OptionsList");
         const int drag = 0, remove = 1;
-        Button RowButton(int row, int action) => list.GetChild(row).Children.OfType<Button>().ElementAt(action);
+        Button RowButton(int row, int action) => list.GetChild(row).Children.OfType<BoxContainer>().Single().Children.OfType<Button>().ElementAt(action);
         var handle = RowButton(2, drag);
         var target = list.GetChild(1);
         var start = new ScreenCoordinates(handle.GlobalPixelPosition + handle.PixelSize / 2, handle.Window?.Id ?? default);
