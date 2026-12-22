@@ -1,8 +1,8 @@
 using System.Linq;
 using System.Threading.Tasks;
-using Content.Goobstation.Server.Polls;
 using Content.OpenSpace.Shared.Polls;
 using Content.Server.Administration.Logs;
+using Content.Server.Polls;
 using Content.Shared.Database;
 using Robust.Server.Console;
 using Robust.Shared.Player;
@@ -12,10 +12,15 @@ namespace Content.OpenSpace.Server.Polls;
 /// <summary>
 /// Administrative entry point to the existing persistent poll manager.
 /// </summary>
+/// <remarks>
+/// A committed poll survives restart even if the client never received the reply, but the submission receipt
+/// exists only in this server process. Reopening F7 can recover a result after reconnecting
+/// to the same process; it cannot recover that result after a server restart.
+/// </remarks>
 public sealed partial class PollEditorSystem : EntitySystem
 {
     [Dependency] private IConGroupController _groups = default!;
-    [Dependency] private PollManager _polls = default!;
+    [Dependency] private IGlobalPollPublisher _polls = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private INetManager _net = default!;
 
@@ -165,7 +170,7 @@ public sealed partial class PollEditorSystem : EntitySystem
         int? committedId = null;
         try
         {
-            await _polls.CreatePoll(draft.Title, draft.Description, draft.Options.ToList(), draft.EndsAtUtc,
+            await _polls.PublishAsync(draft.Title, draft.Description, draft.Options.ToList(), draft.EndsAtUtc,
                 draft.AllowMultiple, sender.UserId, OnCommitted);
         }
         catch (Exception ex)

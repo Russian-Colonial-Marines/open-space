@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using Content.Goobstation.Client.Polls.UI;
 using Content.Goobstation.Shared.Polls;
+using Content.Client.Administration.Managers;
 using Content.Client.Administration.UI;
 using Content.Client.Administration.UI.CustomControls;
 using Content.Client.UserInterface.Systems.Admin;
@@ -13,11 +14,15 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Shared.Administration;
+using Content.Shared.CCVar;
 using Content.Shared.Database;
+using Robust.Server.Console;
 using Robust.Client.Console;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.UnitTesting;
 using ClientPollManager = Content.Goobstation.Client.Polls.PollManager;
@@ -157,16 +162,44 @@ public sealed class PollEditorTest : InteractionTest
         await PoolManager.WaitUntil(Server, async () => (await logs.All(filter)).Count == 1);
     }
 
-    [Test]
-    public async Task OpenPreviewAndPublishFromTheEditor()
+    [TestCase("ru-RU")]
+    [TestCase("en-US")]
+    [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.ConsoleLoginLocal), false)]
+    public async Task OpenPreviewAndPublishFromTheEditor(string culture)
+    {
+        var cultureCVar = Robust.Shared.CVars.LocCultureName;
+        var original = Client.CfgMan.GetCVar(cultureCVar);
+        try
+        {
+            await Client.WaitAssertion(() =>
+            {
+                Client.CfgMan.SetCVar(cultureCVar, culture);
+                Assert.That(Client.ResolveDependency<ILocalizationManager>().DefaultCulture?.Name, Is.EqualTo(culture));
+            });
+            await CheckEditorWorkflow();
+        }
+        finally
+        {
+            await Client.WaitPost(() => Client.CfgMan.SetCVar(cultureCVar, original));
+        }
+    }
+
+    private async Task CheckEditorWorkflow()
     {
         var session = ServerSession!;
         var db = Server.ResolveDependency<IServerDbManager>();
         var ui = Client.ResolveDependency<IUserInterfaceManager>();
         var title = $"UI {Guid.NewGuid():N}";
         await db.UpdatePlayerRecordAsync(session.UserId, session.Name, IPAddress.Loopback, null);
-        await Server.WaitPost(() => Server.ResolveDependency<IAdminManager>().PromoteHost(session));
-        await Pair.ReallyBeIdle(5);
+        await SetPollPermissions(AdminFlags.Admin);
+        var groups = Server.ResolveDependency<IConGroupController>();
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(groups.CanCommand(session, "createpoll"), Is.False);
+            Assert.That(groups.CanCommand(session, "poll_editor"), Is.False);
+            Assert.That(SEntMan.System<Editor>().TryOpen(session), Is.Null);
+        });
+        await SetPollPermissions(AdminFlags.Admin | AdminFlags.GlobalPoll);
 
         async Task Open()
         {
@@ -196,6 +229,37 @@ public sealed class PollEditorTest : InteractionTest
                 $"Expected a visible, laid-out {target.GetType().Name}.");
         }
 
+        static void AssertJoinedActions(PollEditorWindow window, string leftAction)
+        {
+            var left = window.FindControl<Button>(leftAction);
+            var create = window.FindControl<Button>("CreatePoll");
+            var reset = window.FindControl<Button>("ResetForm");
+            var initial = window.SetSize;
+            foreach (var size in new[] { window.MinSize, initial })
+            {
+                window.SetSize = size;
+                LayOut(left);
+                Assert.That(window.Width, Is.EqualTo(size.X).Within(1), "Test the requested width, not an expanded window.");
+                var right = window.GlobalPixelPosition.X + window.PixelWidth;
+                var bottom = window.GlobalPixelPosition.Y + window.PixelHeight;
+                foreach (var button in new[] { reset, left, create })
+                {
+                    Assert.That(button.VisibleInTree && button.PixelWidth > 0, Is.True);
+                    Assert.That(button.GlobalPixelPosition.X, Is.GreaterThanOrEqualTo(window.GlobalPixelPosition.X));
+                    Assert.That(button.GlobalPixelPosition.X + button.PixelWidth, Is.LessThanOrEqualTo(right));
+                    Assert.That(button.GlobalPixelPosition.Y + button.PixelHeight, Is.LessThanOrEqualTo(bottom));
+                    // Measure the button's actual translated caption without a width constraint.
+                    button.Label.Measure(new(float.PositiveInfinity));
+                    Assert.That(button.ClipText, Is.False);
+                    Assert.That(button.Label.PixelWidth + 1, Is.GreaterThanOrEqualTo(button.Label.DesiredPixelSize.X),
+                        $"The caption '{button.Label.Text}' is clipped at width {size.X}.");
+                }
+                Assert.That(reset.GlobalPixelPosition.X + reset.PixelWidth, Is.LessThanOrEqualTo(left.GlobalPixelPosition.X));
+                Assert.That(Math.Abs(left.GlobalPixelPosition.X + left.PixelWidth - create.GlobalPixelPosition.X),
+                    Is.LessThanOrEqualTo(1), "The two primary actions must meet at their inner edges.");
+            }
+        }
+
         async Task ClickLaidOut(Control target)
         {
             await Client.WaitAssertion(() => LayOut(target));
@@ -223,12 +287,21 @@ public sealed class PollEditorTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(LiveEditor(), Is.SameAs(window));
+            AssertJoinedActions(window, "ShowPreview");
             var rows = window.FindControl<BoxContainer>("OptionsList");
             Assert.That(rows.ChildCount, Is.EqualTo(2));
             window.FindControl<LineEdit>("QuestionInput").SetText(title, true);
             window.FindControl<TextEdit>("DescriptionInput").TextRope = new Rope.Leaf("First line\nSecond line");
             rows.GetChild(0).Children.OfType<LineEdit>().Single().SetText("A", true);
             rows.GetChild(1).Children.OfType<LineEdit>().Single().SetText("B", true);
+        });
+        var resetAction = window.FindControl<Button>("ResetForm");
+        await ClickLaidOut(resetAction);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(resetAction.Label.Text, Is.EqualTo(Loc.GetString("os-poll-editor-confirm-reset")));
+            Assert.That(window.FindControl<LineEdit>("QuestionInput").Text, Is.EqualTo(title));
+            AssertJoinedActions(window, "ShowPreview");
         });
         await ClickLaidOut(window.FindControl<Button>("AddOption"));
         await Client.WaitAssertion(() =>
@@ -277,9 +350,37 @@ public sealed class PollEditorTest : InteractionTest
         {
             Assert.That(window.FindControl<PanelContainer>("PreviewPanel").Visible, Is.True);
             Assert.That(window.FindControl<PanelContainer>("FormPanel").Visible, Is.False);
+            AssertJoinedActions(window, "BackToForm");
         });
         Assert.That((await db.GetAllPollsAsync()).Any(p => p.Title == title), Is.False,
             "Preview must not persist a poll.");
+
+        // Removing just GlobalPoll must keep the draft but deny an in-flight submission,
+        // even though the session still has F7 and an already-issued editor ticket.
+        var ticket = Guid.Empty;
+        await Server.WaitAssertion(() =>
+        {
+            var granted = SEntMan.System<Editor>().TryOpen(session);
+            Assert.That(granted, Is.Not.Null);
+            ticket = granted!.Value;
+        });
+        await SetPollPermissions(AdminFlags.Admin);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(window.IsOpen, Is.True);
+            Assert.That(window.FindControl<Button>("CreatePoll").Disabled, Is.True);
+            Assert.That(window.FindControl<LineEdit>("QuestionInput").Text, Is.EqualTo(title));
+        });
+        Task<PollEditorResultEvent> pending = null!;
+        await Server.WaitPost(() =>
+        {
+            pending = SEntMan.System<Editor>().SubmitAsync(session,
+                new PollEditorCreateEvent(ticket, title, "Description", ["C", "B"], null, false));
+        });
+        Assert.That((await pending).ErrorKey, Is.EqualTo("os-poll-editor-error-permission"));
+        Assert.That((await db.GetAllPollsAsync()).Any(p => p.Title == title), Is.False);
+        await SetPollPermissions(AdminFlags.Admin | AdminFlags.GlobalPoll);
+        await Client.WaitAssertion(() => Assert.That(window.FindControl<Button>("CreatePoll").Disabled, Is.False));
 
         await ClickLaidOut(window.FindControl<Button>("CreatePoll"));
         for (var i = 0; i < 100 && window.IsOpen; i++)
@@ -380,13 +481,19 @@ public sealed class PollEditorTest : InteractionTest
     }
 
     [Test]
+    [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.ConsoleLoginLocal), false)]
     public async Task OriginalCreatePollCommandStillPublishes()
     {
         var session = ServerSession!;
         var db = Server.ResolveDependency<IServerDbManager>();
         await db.UpdatePlayerRecordAsync(session.UserId, session.Name, IPAddress.Loopback, null);
-        await Server.WaitPost(() => Server.ResolveDependency<IAdminManager>().PromoteHost(session));
-        await Pair.ReallyBeIdle(5);
+        // Creating a poll from the console does not require the broad Admin flag.
+        await SetPollPermissions(AdminFlags.GlobalPoll);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.ResolveDependency<IConGroupController>().CanCommand(session, "createpoll"), Is.True);
+            Assert.That(Server.ResolveDependency<IAdminManager>().HasAdminFlag(session, AdminFlags.Admin), Is.False);
+        });
         var title = $"LegacyEditorRegression-{Guid.NewGuid():N}";
         await Client.WaitPost(() => Client.ResolveDependency<IClientConsoleHost>()
             .RemoteExecuteCommand(null, $"createpoll {title} Description 0 false Yes No"));
@@ -405,6 +512,26 @@ public sealed class PollEditorTest : InteractionTest
         }
 
         Assert.Fail("Timed out waiting for the original createpoll command to publish.");
+    }
+
+    private async Task SetPollPermissions(AdminFlags flags)
+    {
+        var session = ServerSession!;
+        var db = Server.ResolveDependency<IServerDbManager>();
+        var saved = await db.GetAdminDataForAsync(session.UserId);
+        var record = saved ?? new Admin { UserId = session.UserId.UserId };
+        record.Flags = AdminFlagsHelper.FlagsToNames(flags).Select(name => new AdminFlag { Flag = name }).ToList();
+        if (saved == null)
+            await db.AddAdminAsync(record);
+        else
+            await db.UpdateAdminAsync(record);
+
+        var admins = Server.ResolveDependency<IAdminManager>();
+        await Server.WaitPost(() => admins.ReloadAdmin(session));
+        await PoolManager.WaitUntil(Server, () => admins.GetAdminData(session)?.Flags == flags);
+        await Pair.ReallyBeIdle(5);
+        await Client.WaitAssertion(() =>
+            Assert.That(Client.ResolveDependency<IClientAdminManager>().GetAdminData()?.Flags, Is.EqualTo(flags)));
     }
 
     private static IEnumerable<Control> Descendants(Control control)

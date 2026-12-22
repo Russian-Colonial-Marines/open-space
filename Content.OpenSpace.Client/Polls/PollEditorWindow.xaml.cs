@@ -534,18 +534,16 @@ public sealed partial class PollEditorWindow : DefaultWindow
     private void OnCultureChanged(CultureInfo before, CultureInfo after)
     {
         Title = Loc.GetString("os-poll-editor-title");
-        SettingsHeader.Text = Loc.GetString("os-poll-editor-settings");
         QuestionCaption.Text = Loc.GetString("os-poll-editor-question");
         DescriptionCaption.Text = Loc.GetString("os-poll-editor-description");
         ExpiryCaption.Text = Loc.GetString("os-poll-editor-expiry");
         OptionsHeader.Text = Loc.GetString("os-poll-editor-options");
         ModeCaption.Text = Loc.GetString("os-poll-editor-choice-mode");
-        ActionsHeader.Text = Loc.GetString("os-poll-editor-actions");
         MultipleChoice.Text = Loc.GetString("os-poll-editor-multiple");
         AddOption.Text = Loc.GetString("os-poll-editor-add");
         PreviewHeader.Text = ShowPreview.Text = Loc.GetString("os-poll-editor-preview");
         BackToForm.Text = Loc.GetString("os-poll-editor-back");
-        CreatePoll.Text = Loc.GetString("os-poll-editor-create");
+        CreatePoll.Text = Loc.GetString("os-poll-editor-submit");
         ResetForm.Text = Loc.GetString("os-poll-editor-reset");
         ResetForm.ConfirmationText = Loc.GetString("os-poll-editor-confirm-reset");
         AcknowledgeFailure.Text = Loc.GetString("os-poll-editor-reviewed");

@@ -4,7 +4,7 @@ using Robust.Shared.Console;
 
 namespace Content.OpenSpace.Server.Polls;
 
-[AdminCommand(AdminFlags.Admin)]
+[AdminCommand(AdminFlags.GlobalPoll)]
 public sealed partial class PollEditorCommand : LocalizedCommands
 {
     [Dependency] private IEntityManager _entities = default!;

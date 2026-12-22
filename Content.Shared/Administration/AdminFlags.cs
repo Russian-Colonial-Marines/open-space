@@ -138,5 +138,10 @@ namespace Content.Shared.Administration
         ///     Dangerous host permissions like scsi.
         /// </summary>
         Host = 1u << 31,
+
+        // Open-Space-Start
+        /// <summary>Allows creating global community polls.</summary>
+        GlobalPoll = 1u << 23,
+        // Open-Space-End
     }
 }
