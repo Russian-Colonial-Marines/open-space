@@ -1,0 +1,16 @@
+os-community-poll-list = Ballots
+os-community-poll-active = Active
+os-community-poll-closed = Closed
+os-community-poll-active-tip = This poll is accepting votes.
+os-community-poll-closed-tip = Voting has ended. You can still view the results.
+os-community-poll-by = Author: { $name }
+os-community-poll-deadline = Deadline: { $time } UTC
+os-community-poll-no-deadline = No deadline
+os-community-poll-multiple = Multiple answers allowed
+os-community-poll-views = Views: { $count }
+os-community-poll-results = Votes: { $votes } · { $percent }%
+os-community-poll-vote = Vote
+os-community-poll-selected = Selected
+os-community-poll-withdraw = Remove vote
+os-community-poll-counts = Active: { $active } · Closed: { $closed }
+os-community-poll-empty = No polls to show.

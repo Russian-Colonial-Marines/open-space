@@ -1,0 +1,79 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+               Title="{Loc 'os-poll-editor-title'}" MinSize="440 300" SetSize="510 405">
+    <BoxContainer Orientation="Vertical" Margin="4" SeparationOverride="5">
+        <ScrollContainer Name="EditorScroll" VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                <PanelContainer Name="FormPanel" HorizontalExpand="True">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                        <PanelContainer StyleClasses="ArcaneDetailSurface">
+                            <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                <PanelContainer StyleClasses="BackgroundDark">
+                                    <Label Name="SettingsHeader" Text="{Loc 'os-poll-editor-settings'}" StyleClasses="LabelHeading" Margin="7 2"/>
+                                </PanelContainer>
+                                <BoxContainer Orientation="Vertical" Margin="7 4" SeparationOverride="3">
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+                                        <Label Name="QuestionCaption" Text="{Loc 'os-poll-editor-question'}" MinWidth="94"/>
+                                        <LineEdit Name="QuestionInput" HorizontalExpand="True"/>
+                                    </BoxContainer>
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+                                        <Label Name="DescriptionCaption" Text="{Loc 'os-poll-editor-description'}" MinWidth="94" VerticalAlignment="Top"/>
+                                        <PanelContainer StyleClasses="PanelDark" HorizontalExpand="True">
+                                            <TextEdit Name="DescriptionInput" HorizontalExpand="True" MinHeight="44" MaxHeight="44" Margin="3 1"/>
+                                        </PanelContainer>
+                                    </BoxContainer>
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+                                        <Label Name="ExpiryCaption" Text="{Loc 'os-poll-editor-expiry'}" MinWidth="94"/>
+                                        <OptionButton Name="ExpiryMode"/>
+                                        <LineEdit Name="ExpiryInput" HorizontalExpand="True"/>
+                                    </BoxContainer>
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+                                        <Label Name="ModeCaption" Text="{Loc 'os-poll-editor-choice-mode'}" MinWidth="94"/>
+                                        <CheckBox Name="MultipleChoice" Text="{Loc 'os-poll-editor-multiple'}"/>
+                                    </BoxContainer>
+                                </BoxContainer>
+                            </BoxContainer>
+                        </PanelContainer>
+                        <PanelContainer StyleClasses="ArcaneDetailSurface">
+                            <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                <PanelContainer StyleClasses="BackgroundDark">
+                                    <BoxContainer Orientation="Horizontal" Margin="7 2" SeparationOverride="6">
+                                        <Label Name="OptionsHeader" Text="{Loc 'os-poll-editor-options'}"
+                                               StyleClasses="LabelHeading" HorizontalExpand="True"/>
+                                        <Button Name="AddOption" Text="{Loc 'os-poll-editor-add'}" StyleClasses="ButtonColorCommandDepartment"/>
+                                    </BoxContainer>
+                                </PanelContainer>
+                                <BoxContainer Name="OptionsList" Orientation="Vertical" SeparationOverride="3" Margin="7 4"/>
+                            </BoxContainer>
+                        </PanelContainer>
+                    </BoxContainer>
+                </PanelContainer>
+                <PanelContainer Name="PreviewPanel" StyleClasses="ArcaneDetailSurface" Visible="False">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                        <PanelContainer StyleClasses="BackgroundDark">
+                            <Label Name="PreviewHeader" Text="{Loc 'os-poll-editor-preview'}" StyleClasses="LabelHeading" Margin="7 2"/>
+                        </PanelContainer>
+                        <RichTextLabel Name="PreviewText" HorizontalExpand="True" Margin="7 5"/>
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+        </ScrollContainer>
+        <PanelContainer StyleClasses="ArcaneDetailSurface">
+            <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                <PanelContainer StyleClasses="BackgroundDark">
+                    <Label Name="ActionsHeader" Text="{Loc 'os-poll-editor-actions'}" StyleClasses="LabelHeading" Margin="7 2"/>
+                </PanelContainer>
+                <RichTextLabel Name="StatusText" HorizontalExpand="True" Visible="False" Margin="7 3"/>
+                <BoxContainer Orientation="Horizontal" Margin="7 4" SeparationOverride="5">
+                    <controls:ConfirmButton Name="ResetForm" Text="{Loc 'os-poll-editor-reset'}"
+                                            ConfirmationText="{Loc 'os-poll-editor-confirm-reset'}"
+                                            StyleClasses="ButtonColorSecurityDepartment"/>
+                    <Control HorizontalExpand="True"/>
+                    <Button Name="ShowPreview" Text="{Loc 'os-poll-editor-preview'}"/>
+                    <Button Name="BackToForm" Text="{Loc 'os-poll-editor-back'}" Visible="False"/>
+                    <Button Name="CreatePoll" Text="{Loc 'os-poll-editor-create'}" StyleClasses="ButtonColorCentralCommandDepartment"/>
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</DefaultWindow>

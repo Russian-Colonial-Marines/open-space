@@ -1,0 +1,16 @@
+os-community-poll-list = Список опросов
+os-community-poll-active = Активен
+os-community-poll-closed = Завершён
+os-community-poll-active-tip = В этом опросе можно проголосовать.
+os-community-poll-closed-tip = Голосование завершено. Результаты доступны для просмотра.
+os-community-poll-by = Автор: { $name }
+os-community-poll-deadline = Окончание: { $time } UTC
+os-community-poll-no-deadline = Без срока
+os-community-poll-multiple = Можно выбрать несколько вариантов
+os-community-poll-views = Просмотры: { $count }
+os-community-poll-results = Голоса: { $votes } · { $percent }%
+os-community-poll-vote = Голосовать
+os-community-poll-selected = Выбрано
+os-community-poll-withdraw = Снять голос
+os-community-poll-counts = Активных: { $active } · Завершённых: { $closed }
+os-community-poll-empty = Пока нет опросов.
