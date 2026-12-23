@@ -31,30 +31,41 @@ public sealed partial class PlacementLoggerSystem : EntitySystem
             _ => LogType.Action
         };
 
-        if (actorEntity != null)
-            _adminLogger.Add(logType, LogImpact.Medium,
-                $"{ToPrettyString(actorEntity.Value):actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
-        else if (actor != null)
-            _adminLogger.Add(logType, LogImpact.Medium,
-                $"{actor:actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
-        else
-            _adminLogger.Add(logType, LogImpact.Medium,
-                $"Placement system {ev.PlacementEventAction.ToString().ToLower()}ed {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
+        foreach (var (editedEntity, coordinates) in ev.Entities)
+        {
+            if (actorEntity != null)
+                _adminLogger.Add(logType, LogImpact.Medium,
+                    $"{ToPrettyString(actorEntity.Value):actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(editedEntity):subject} at {coordinates}");
+            else if (actor != null)
+                _adminLogger.Add(logType, LogImpact.Medium,
+                    $"{actor:actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(editedEntity):subject} at {coordinates}");
+            else
+                _adminLogger.Add(logType, LogImpact.Medium,
+                    $"Placement system {ev.PlacementEventAction.ToString().ToLower()}ed {ToPrettyString(editedEntity):subject} at {coordinates}");
+        }
     }
 
     private void OnTilePlacement(PlacementTileEvent ev)
     {
         _player.TryGetSessionById(ev.PlacerNetUserId, out var actor);
         var actorEntity = actor?.AttachedEntity;
+        var tileName = _tileDefinitionManager[ev.Tile.TypeId].Name;
 
-        if (actorEntity != null)
-            _adminLogger.Add(LogType.Tile, LogImpact.Medium,
-                $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
-        else if (actor != null)
-            _adminLogger.Add(LogType.Tile, LogImpact.Medium,
-                $"{actor} used placement system to set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
-        else
-            _adminLogger.Add(LogType.Tile, LogImpact.Medium,
-                $"Placement system set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
+        foreach (var grid in ev.Grids)
+        {
+            var location = grid.Indices.Count == 1
+                ? $"{ToPrettyString(grid.Grid)} ({grid.Indices[0]})"
+                : $"{grid.Indices.Count} tiles on {ToPrettyString(grid.Grid)}";
+
+            if (actorEntity != null)
+                _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+                    $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {tileName} at {location}");
+            else if (actor != null)
+                _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+                    $"{actor} used placement system to set tile {tileName} at {location}");
+            else
+                _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+                    $"Placement system set tile {tileName} at {location}");
+        }
     }
 }

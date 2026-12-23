@@ -22,7 +22,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
         var tilesClosedWithInput = false;
         var baseClient = Client.ResolveDependency<IBaseClient>();
         var ui = Client.ResolveDependency<IUserInterfaceManager>();
-        var placement = Client.ResolveDependency<IPlacementManager>();
+        var placement = CEntMan.System<PlacementSystem>();
         var states = Client.ResolveDependency<IStateManager>();
         var net = Client.ResolveDependency<IClientNetManager>();
         var name = ServerSession!.Name;
@@ -49,7 +49,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
         {
             Assert.That(baseClient.RunLevel, Is.EqualTo(ClientRunLevel.Initialize));
             Assert.That(states.CurrentState, Is.Not.InstanceOf<GameplayState>());
-            Assert.That(placement.IsActive, Is.False);
+            Assert.That(CEntMan.TrySystem<PlacementSystem>(out var currentPlacement) && currentPlacement.IsActive, Is.False);
             Assert.That(closedWithInput && tilesClosedWithInput, Is.True,
                 "Placement windows must close before the input system is unloaded.");
         });
@@ -65,6 +65,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
             ui.GetUIController<EntitySpawningUIController>().ToggleWindow();
             ui.GetUIController<TileSpawningUIController>().ToggleWindow();
             Assert.That(entities.IsOpen && tiles.IsOpen, Is.True);
+            placement = CEntMan.System<PlacementSystem>();
             placement.ToggleEraser();
             Assert.That(placement.IsActive, Is.True);
         });
@@ -74,7 +75,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(baseClient.RunLevel, Is.EqualTo(ClientRunLevel.Initialize));
-            Assert.That(placement.IsActive, Is.False);
+            Assert.That(CEntMan.TrySystem<PlacementSystem>(out var currentPlacement) && currentPlacement.IsActive, Is.False);
             Assert.That(closedWithInput && tilesClosedWithInput, Is.True,
                 "Reopened windows must also close before the input system is unloaded.");
         });

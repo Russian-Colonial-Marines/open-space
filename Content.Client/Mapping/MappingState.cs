@@ -47,7 +47,6 @@ public sealed partial class MappingState : GameplayStateBase
     [Dependency] private ILogManager _log = default!;
     [Dependency] private MappingManager _mapping = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -56,6 +55,7 @@ public sealed partial class MappingState : GameplayStateBase
 
     private DecalPlacementSystem _decal = default!;
     private MapSystem _maps = default!;
+    private PlacementSystem _placement = default!;
     private SpriteSystem _sprite = default!;
     private TransformSystem _transform = default!;
     private VerbSystem _verbs = default!;
@@ -208,6 +208,7 @@ public sealed partial class MappingState : GameplayStateBase
 
         _decal = _entityManager.System<DecalPlacementSystem>();
         _maps = _entityManager.System<MapSystem>();
+        _placement = _entityManager.System<PlacementSystem>();
         _sprite = _entityManager.System<SpriteSystem>();
         _transform = _entityManager.System<TransformSystem>();
         _verbs = _entityManager.System<VerbSystem>();
