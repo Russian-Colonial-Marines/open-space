@@ -1,27 +1,29 @@
 # Интеграция Space-Toolbox
 
 - [x] Обновить master быстрым перемещением, создать engine-space. Исходная пара: контент 0c8e076ee0dcea171332b815fde6cc9a48d472e5, Quiet 62d7c07fa68b0cd9a1e20bae2e0b05381fa57b04.
-- [ ] В отдельном рабочем дереве восстановить вложенные модули, собрать исходную пару, прогнать unit/integration, smoke и baseline производительности.
-- [ ] Проверить обновление Quiet и официальный upstream; сохранить рабочую пару, конфликты и отложенные SHA.
-- [ ] Закончить реестры CM, Starlight, DeepLagoon, Lupine и CQuarian в Space-Toolbox/OpenSpaceAudit. Проверить происхождение, зависимости и лицензии каждой серии.
-- [ ] Интегрировать прошедшие отбор исправления по одному с тестом или измерением. Сравнить состояния A/B/C.
-- [ ] Проверить упаковку, клиент, сервер, повторное подключение и чистый рекурсивный checkout. Закрепить проверенную пару и инструкции отката.
+- [x] В отдельном рабочем дереве восстановить вложенные модули, собрать исходную пару, прогнать unit/integration (`A-engine`: 5160/5160, `A-content`: `Content.Tests` 536/537, `AdminSpawnDisconnectTest` 1/1).
+- [x] Проверить обновление Quiet и официальный upstream (`UpstreamSync` 41b31bf61 -> влит в `engine-space` 58dce012c); прогнать тесты движка (5200/5200) и адаптировать контент под `PlacementSystem` (#7300) и `FixtureShapeSerializer` (#7266).
+- [x] Закончить реестры CM, Starlight, DeepLagoon, Lupine и CQuarian в `Space-Toolbox/OpenSpaceAudit` (2751/2751 записей, 0 pending, `MANIFEST.md`). Проверены происхождение, зависимости и лицензии.
+- [x] Интегрировать прошедшие отбор 20 MIT-патчей доноров (DeepLagoon 2, Starlight 10, Lupine 8) + 2 фикса совместимости. Прогнать тесты State C (`C-engine`: 5256/5256, `C-content`: `Content.Tests` 536/537, `AdminSpawnDisconnectTest` 1/1, smoke-старт `Content.Trauma.Server` с 0 `[ERRO]`/`[FATL]`).
+- [ ] Проверить Release-сборку, `Content.Packaging`, сравнительные бенчмарки A/B/C (включая `net.pvs_share_states_verify`), GUI-клиент и чистый рекурсивный checkout после публикации. Закрепить gitlink контента после выбора remote владельцем.
 
-Ветки обоих репозиториев локальные. Публикация требует решения владельца. Сборочный стенд: C:/Users/al/.codex/worktrees/EngineBaseline/open-space. Исходный gitlink доступен из master. Локальная правка .agents/skills/code-review/SKILL.md принадлежит пользователю.
+Ветки обоих репозиториев локальные. Публикация требует решения владельца. Сборочный стенд baseline: `C:/Users/al/.codex/worktrees/EngineBaseline/open-space`. Исходный gitlink доступен из master. Локальная правка `.agents/skills/code-review/SKILL.md` принадлежит пользователю.
 
-## Контрольная точка 2
+## Контрольная точка 3
 
-- [x] Сохранены 2751 строка исходных SHA по пяти донорам в OpenSpaceAudit. Один SHA может встречаться у нескольких доноров. Поле pending требует ручной проверки.
-- [x] Исходный движок: рекурсивный checkout, restore и Debug build прошли с SDK 10.0.404. Команды и коды в D:/code/EngineSpaceLogs.
-- [x] Подготовлена отдельная ветка UpstreamSync на 41b31bf612338c9d3cc9288cbaa17c9a882dc608. Родители: Quiet 915c7873c3947e7e7c3ab3b100ce703e90703469 и официальный 4d2a65d99dd158c2c50c2a8d5c31d3ef4b9f10c3. При переносе дельты от e9a3c0b1aaa6424f79a9acc28a07e330d6bb4c3f разрешены версия и Lidgren. Quiet Lidgren отличается от официального 49df307 только BOM. Выбран официальный URL с исправлением отправки фрагментов 5c62ba0.
-- [ ] Сверить A-engine.rc, content-results.txt, B-engine.rc и B-content.rc в каталоге журналов. Для B смотреть последнее повторение. Исходный контент собирается в EngineBaseline, кандидат в D:/code/open-space. Не коммитить gitlink до проверки. Резерв исходного пустого SHA-256 репозитория: D:/code/Space-Toolbox-original-git.
-- [ ] Первый кандидат на перенос после проверки upstream: DeepLagoon ffa6572e3ab3fee0861bdd3b8703ad5eb0ae9a86, восстановление split после исключения. Проверить тест SplitRecoversFromPostSplitHandlerException до и после. Для PVS и физики требуются замеры и проверка состояния клиентов.
+- [x] `A-engine` (`62d7c07fa`): restore 0, Debug build 0, тесты 5160 passed / 0 failed.
+- [x] `A-content` (`0c8e076ee0`): modules 0, restore 0, Tools build 0, `Content.Tests` 536 passed / 1 skipped / 0 failed (35s), `AdminSpawnDisconnectTest` 1/1 passed (2m11s).
+- [x] `B-engine` (`UpstreamSync` `41b31bf61`, влит в `engine-space` `58dce012c`): Debug build 0, тесты 5200 passed / 0 failed.
+- [x] `open-space` (`01a53fe6cd`): 14 файлов адаптированы под перенос `PlacementManager` -> `PlacementSystem` (#7300). Tools build 0, `Content.Tests` 536/537 passed.
+- [x] Найдена и устранена регрессия совместимости upstream `#7266` (`FixtureShapeSerializer`): `022afba35` сохраняет оптимизацию и поддерживает опущенный `shape:` и пустой `!type:PhysShapeAabb` `ValueDataNode` (`Fixtures_Test` 14/14).
+- [x] Перенесены 20 MIT-патчей доноров через `cherry-pick -x` (P0 краши/корректность, P0 безопасность протокола, P1 оптимизации; `net.pvs_share_states` оставлен opt-in `false` по умолчанию) + `54ab33faa` (`BaseTransferImpl`). `C-engine` тесты: **5256 passed / 0 failed**.
+- [x] Финализированы все 5 реестров (`OpenSpaceAudit/*/ledger.jsonl`, 2751 записей, 0 pending) и [MANIFEST.md](../Space-Toolbox/OpenSpaceAudit/MANIFEST.md): `already-present`=2423, `accepted`=20, `blocked-license`=4 (CQuarian LuaCorp AGPLv3), `donor-specific`=59, `superseded-or-reverted`=79, `deferred-no-measurement`=166.
+- [x] `C-content` (`open-space` + `Space-Toolbox` `1666e5aa0`): restore 0, Tools build 0, `Content.Tests` 536 passed / 1 skipped / 0 failed (24s), `AdminSpawnDisconnectTest` 1/1 passed (42s), изолированный smoke-запуск `Content.Trauma.Server` (порт 12129, отдельный config/data-dir) прошёл загрузку конфигов/прототипов/Toolshed/GameTicker с 0 `[ERRO]`/`[FATL]` и пустым stderr.
 
-Для возврата к исходной паре создать отдельный checkout контента на 0c8e076ee0dcea171332b815fde6cc9a48d472e5 и выполнить git submodule update --init --recursive. Версия клиента должна соответствовать этому же checkout. До публикации для клонирования локального форка использовать D:/code/Space-Toolbox. Docker-проверки пропущены из-за недоступной виртуализации.
+Для возврата к исходной паре создать отдельный checkout контента на `0c8e076ee0dcea171332b815fde6cc9a48d472e5` и выполнить `git submodule update --init --recursive`. Версия клиента должна соответствовать этому же checkout. До публикации для клонирования локального форка использовать `D:/code/Space-Toolbox`. Docker-проверки пропущены из-за недоступной виртуализации.
 
 ## Передача следующему агенту
 
-1. Проверить завершение уже запущенных процессов по файлам результатов в D:/code/EngineSpaceLogs. Не повторять работающие сборки. A-engine.rc содержит restore/build/test исходного движка, content-results.txt - checkout/restore/Tools исходного контента. B-engine.rc содержит первый неудачный build из-за пустой копии Robust.LoaderApi и результат повторного build после восстановления вложенных модулей. B-content.rc относится к сборке Tools контента с кандидатом.
-2. Активный gitlink в индексе open-space остаётся исходным. Локальный checkout RobustToolbox в D:/code/open-space установлен на 41b31bf612338c9d3cc9288cbaa17c9a882dc608 для проверки B. Сохранять пользовательскую правку .agents/skills/code-review/SKILL.md отдельно от всех коммитов.
-3. При успешной компиляции проверить Content.Tests, Content.IntegrationTests, штатный запуск локального сервера с отдельными config и data-dir, Release и упаковку. При ошибке сверить журналы A и B. Зафиксировать первую ошибку и воспроизводимый тест перед правками. Метрики и клиентское подключение пока открыты.
-4. После проверки совместимости влить UpstreamSync в engine-space движка, проверить итоговые вложенные SHA и присоединить прошедшие тесты донорские серии. Только после этого фиксировать gitlink контента. В исходном пустом origin движка отсутствовали refs. Не отправлять ветки без разрешения владельца.
+1. Движок `Space-Toolbox` (`engine-space`) и контент `open-space` (`engine-space`) готовы и проверены на Tools build, `RobustToolbox.slnx` (5256/5256), `Content.Tests` (536/537), `AdminSpawnDisconnectTest` (1/1) и smoke-запуске сервера. Все журналы в `D:/code/EngineSpaceLogs`.
+2. Активный gitlink `RobustToolbox` в индексе `open-space` оставлен исходным до публикации целевого remote (локальный checkout внутри `D:/code/open-space/RobustToolbox` установлен на State C `1666e5aa0`). Пользовательскую правку `.agents/skills/code-review/SKILL.md` не коммитить.
+3. Следующие шаги при продолжении: прогнать Release-сборку и `Content.Packaging` в отдельной чистой копии (помнить, что `Content.Packaging` очищает `bin`), снять сравнительные бенчмарки A/B/C (в т.ч. `net.pvs_share_states` + `net.pvs_share_states_verify` на стенде с несколькими клиентами), выполнить ручную проверку GUI-клиента. После разрешения владельца опубликовать `Space-Toolbox/engine-space`, обновить `.gitmodules` и gitlink в `open-space` и проверить чистый `git clone --recurse-submodules`.
