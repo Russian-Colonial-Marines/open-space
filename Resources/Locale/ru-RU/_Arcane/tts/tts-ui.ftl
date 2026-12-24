@@ -19,3 +19,6 @@ tts-voice-change-window-title = Выбор голоса
 ent-ActionTTSVoiceChange = Сменить голос
     .desc = Открыть меню выбора голоса.
 ent-ActionTTSVoiceChange-desc = Открыть меню выбора голоса.
+
+tts-voice-sponsor-title = Голоса третьего тира
+tts-voice-sponsor-requirement = Требуется подписка третьего тира. Пробное прослушивание доступно всем.

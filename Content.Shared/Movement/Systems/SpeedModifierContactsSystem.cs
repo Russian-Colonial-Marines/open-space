@@ -169,7 +169,7 @@ public sealed partial class SpeedModifierContactsSystem : EntitySystem
     /// <param name="uid">The entity to be added.</param>
     public void AddModifiedEntity(EntityUid uid)
     {
-        if (!HasComp<MovementSpeedModifierComponent>(uid))
+        if (TerminatingOrDeleted(uid) || !HasComp<MovementSpeedModifierComponent>(uid)) // Arcane-Edit: Skip entities being deleted
             return;
 
         EnsureComp<SpeedModifiedByContactComponent>(uid);

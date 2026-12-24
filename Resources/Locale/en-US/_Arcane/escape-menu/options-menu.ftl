@@ -21,3 +21,7 @@ ui-options-actions-bar-layout-reset-tooltip = Return the actions bar and all hot
 ui-options-hud-theme-ninja = Ninja
 
 arcane-keybind-conflict-heading = Also assigned to:
+
+ui-options-hud-theme-detective = Detective
+ui-options-sponsor-message-color = Use subscription color for my messages
+ui-options-sponsor-message-color-tooltip = Color your OOC messages and AHelp name using your subscription color. Your subscription rank always keeps its color.

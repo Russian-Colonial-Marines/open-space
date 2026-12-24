@@ -285,6 +285,10 @@
   components:
   - type: Metabolizer
     maxReagents: 6
+    # Arcane-Start
+    fallbackStages:
+      Bloodstream: Digestion
+    # Arcane-End
     stages: [ Digestion, Bloodstream, Metabolites ]
 
 - type: entity

@@ -1,0 +1,17 @@
+<Document>
+# Detective stamp
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="RubberStampDetective" Caption=""/>
+</Box>
+
+## How it works
+Take the detective stamp and use it on an already taped airlock. Examination shows the impression’s name, and its color appears on the tape. A stamped strip cannot be restamped; the impression disappears if the tape is torn. Other stamps also work.
+
+## Example
+Stamp the tape on a cargo airlock so it can be distinguished from an unstamped strip.
+
+## Related equipment
+[textlink="Police tape" link="ArcaneForensicsPoliceTape"]; [textlink="Police tape strip" link="ArcaneForensicsPoliceTapeStrip"].
+</Document>

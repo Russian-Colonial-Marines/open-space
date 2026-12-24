@@ -19,10 +19,13 @@ namespace Content.Server.Sandbox.Commands
 
         public override void Execute(IConsoleShell shell, string argStr, string[] args)
         {
-            if (shell.IsClient || (!_sandboxSystem.IsSandboxEnabled && !_adminManager.HasAdminFlag(shell.Player!, AdminFlags.Mapping)))
+            // Arcane-Edit-Start: Return on access denial and allow server console execution
+            if (shell.IsClient || shell.Player != null && !_sandboxSystem.IsSandboxEnabled && !_adminManager.HasAdminFlag(shell.Player, AdminFlags.Mapping))
             {
                 shell.WriteError(Loc.GetString("cmd-colornetwork-no-access"));
+                return;
             }
+            // Arcane-Edit-End
 
             if (args.Length != 3)
             {

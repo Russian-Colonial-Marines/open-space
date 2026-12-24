@@ -1,0 +1,18 @@
+<Popup xmlns="https://spacestation14.io" MouseFilter="Stop">
+    <PanelContainer StyleClasses="BackgroundPanel" SetWidth="420">
+        <BoxContainer Orientation="Vertical" Margin="14" SeparationOverride="10">
+            <Label Name="Heading" StyleClasses="LabelSubHeading"/>
+            <RichTextLabel Name="Warning" Visible="False"/>
+            <LineEdit Name="CaseName"/>
+            <PanelContainer Name="NotePanel" SetHeight="156" StyleClasses="PanelDark" Visible="False">
+                <TextEdit Name="Note" Margin="7" HorizontalExpand="True" VerticalExpand="True"/>
+            </PanelContainer>
+            <Label Name="Validation" FontColorOverride="#FFBB82" Visible="False"/>
+            <BoxContainer SeparationOverride="6">
+                <Label Name="Stock" HorizontalExpand="True" ClipText="True" VerticalAlignment="Center"/>
+                <Button Name="Cancel"/>
+                <Button Name="Confirm"/>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</Popup>

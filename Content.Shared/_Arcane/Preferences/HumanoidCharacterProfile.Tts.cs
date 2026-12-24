@@ -51,19 +51,34 @@ public sealed partial class HumanoidCharacterProfile
     public static ProtoId<TTSVoicePrototype> RandomTtsVoice(Sex sex, IPrototypeManager prototypes, IRobustRandom random)
     {
         var candidates = prototypes.EnumeratePrototypes<TTSVoicePrototype>()
-            .Where(voice => CanHaveTtsVoice(voice, sex))
+            .Where(voice => !voice.Sponsor && CanHaveTtsVoice(voice, sex))
             .ToArray();
 
-        return candidates.Length > 0 ? random.Pick(candidates).ID : DefaultSexTtsVoice.GetValueOrDefault(sex, DefaultTtsVoice);
+        return candidates.Length > 0 ? random.Pick(candidates).ID : PublicTtsVoice(sex, prototypes);
     }
 
     /// <summary>
     /// The voice if available in character setup, otherwise the default voice of the sex.
     /// </summary>
-    private ProtoId<TTSVoicePrototype> ValidatedTtsVoice(IPrototypeManager prototypes, Sex sex)
+    private ProtoId<TTSVoicePrototype> ValidatedTtsVoice(IPrototypeManager prototypes, Sex sex, string[]? sponsorPrototypes)
     {
-        return prototypes.TryIndex(TtsVoice, out var voice) && voice.RoundStart
+        return prototypes.TryIndex(TtsVoice, out var voice) && voice.RoundStart && voice.CanUse(sponsorPrototypes)
             ? TtsVoice
-            : DefaultSexTtsVoice.GetValueOrDefault(sex, DefaultTtsVoice);
+            : PublicTtsVoice(sex, prototypes);
+    }
+
+    public void ValidateTtsVoice(IPrototypeManager prototypes, string[]? sponsorPrototypes)
+    {
+        TtsVoice = ValidatedTtsVoice(prototypes, Sex, sponsorPrototypes);
+    }
+
+    public static ProtoId<TTSVoicePrototype> PublicTtsVoice(Sex sex, IPrototypeManager prototypes)
+    {
+        var fallback = DefaultSexTtsVoice.GetValueOrDefault(sex, DefaultTtsVoice);
+        if (prototypes.TryIndex(fallback, out var voice) && voice.RoundStart && !voice.Sponsor)
+            return fallback;
+
+        return prototypes.EnumeratePrototypes<TTSVoicePrototype>()
+            .First(candidate => candidate.RoundStart && !candidate.Sponsor).ID;
     }
 }

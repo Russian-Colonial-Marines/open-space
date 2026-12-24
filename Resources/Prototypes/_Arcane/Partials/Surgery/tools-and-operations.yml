@@ -107,6 +107,10 @@
     speed: 0.25
   - type: SurgeryScrewdriver
 - type: entity
+  id: ForgedScrewdriver
+  components:
+  - type: SurgeryScrewdriver
+- type: entity
   id: Wrench
   components:
   - type: SurgeryWrench
@@ -138,7 +142,7 @@
   - type: SurgeryWirecutter
     speed: 1.2
 - type: entity
-  id: Welder
+  id: BaseWelder
   components:
   - type: SurgeryWelder
 - type: entity

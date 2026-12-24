@@ -1,0 +1,29 @@
+- type: entity
+  id: ClothingHandsGlovesLatex
+  components:
+  - type: FingerprintMask
+    visibleFingerprintCharacters: 1
+
+- type: entity
+  id: ClothingHandsGlovesNitrile
+  components:
+  - type: FingerprintMask
+    visibleFingerprintCharacters: 1
+
+- type: entity
+  id: ClothingHandsGlovesForensic
+  components:
+  - type: FingerprintMask
+    visibleFingerprintCharacters: 0
+
+- type: entity
+  id: ClothingHandsGlovesJanitor
+  components:
+  - type: FingerprintMask
+    visibleFingerprintCharacters: 0
+
+- type: entity
+  id: ClothingHandsGlovesColorBlack
+  components:
+  - type: FingerprintMask
+    visibleFingerprintCharacters: 0

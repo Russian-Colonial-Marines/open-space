@@ -9,6 +9,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
+using Content.Server.RoundEnd; // Arcane
 
 namespace Content.IntegrationTests.Tests.Station;
 
@@ -115,6 +116,11 @@ public sealed class EvacShuttleTest : GameTest
 
         // Call evac shuttle.
         await pair.WaitCommand("callshuttle 0:02");
+        // Arcane-Start
+        await server.WaitPost(() => server.System<RoundEndSystem>().DelayShuttle(TimeSpan.FromSeconds(4)));
+        await pair.RunSeconds(4);
+        Assert.That(shuttleXform.MapUid, Is.EqualTo(centcommMap));
+        // Arcane-End
         await pair.RunSeconds(3);
 
         // Shuttle should have arrived on the station
@@ -133,6 +139,11 @@ public sealed class EvacShuttleTest : GameTest
         // Shuttle should have arrived at centcomm
         await pair.RunSeconds(shuttleSys.DefaultTravelTime);
         Assert.That(shuttleXform.MapUid, Is.EqualTo(centcommMap));
+
+        // Arcane-Start
+        Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+        await pair.RunSeconds(5);
+        // Arcane-End
 
         // Round should be ending now
         Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.PostRound));

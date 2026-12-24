@@ -4,6 +4,7 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Timing;
 using Content.Shared.Forensics.Components;
+using Content.Shared.Forensics.Systems; // Arcane
 
 namespace Content.Client.Forensics;
 
@@ -48,6 +49,10 @@ public sealed partial class ForensicScannerMenu : DefaultWindow
 
         var text = new StringBuilder();
 
+        // Arcane-Start
+        if (scanner.ScanTime is { } scanTime)
+            text.AppendLine(SharedForensicScannerSystem.ScanTimeText(scanTime));
+        // Arcane-End
         text.AppendLine(Loc.GetString("forensic-scanner-interface-fingerprints"));
         foreach (var fingerprint in scanner.Fingerprints)
         {

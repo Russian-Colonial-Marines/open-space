@@ -1,0 +1,51 @@
+- type: stack
+  id: ArcanePoliceTape
+  name: stack-arcane-police-tape
+  icon: { sprite: _Arcane/Objects/Specific/Security/police_tape.rsi, state: roll }
+  spawn: ArcanePoliceTapeStrip
+  maxCount: 6
+
+- type: entity
+  parent: BaseItem
+  id: ArcanePoliceTapeStrip
+  name: police tape
+  description: Use it on a closed airlock to block normal opening. Anyone can tear it down by hand.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Specific/Security/police_tape.rsi
+    state: strip
+  - type: Item
+    size: Tiny
+  - type: Stack
+    stackType: ArcanePoliceTape
+    count: 1
+  - type: PoliceTapeRoll
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicEquipmentGuide
+
+- type: entity
+  parent: ArcanePoliceTapeStrip
+  id: ArcanePoliceTapeRoll
+  suffix: Full
+  components:
+  - type: Sprite
+    state: roll
+  - type: Stack
+    count: 6
+
+- type: entity
+  id: ArcanePoliceTapeDoorVisual
+  name: police tape on airlock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Overdoors
+    sprite: _Arcane/Objects/Specific/Security/police_tape.rsi
+    layers:
+    - state: airlock
+    - state: stamp_overlay
+      visible: false
+      map: [ "seal" ]
+  - type: Appearance
+  - type: PoliceTapeVisual

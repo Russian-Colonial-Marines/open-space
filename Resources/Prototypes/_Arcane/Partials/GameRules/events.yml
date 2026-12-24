@@ -3,3 +3,33 @@
   components:
   - type: VentClogRule
     spread: 20
+
+- type: entity
+  id: AnomalySpawn
+  components:
+  - type: StationEvent
+    minimumPlayers: 10
+
+- type: entity
+  id: GasLeak
+  components:
+  - type: StationEvent
+    minimumPlayers: 8
+
+- type: entity
+  id: NinjaSpawn
+  components:
+  - type: StationEvent
+    weight: 2
+
+- type: entity
+  id: PowerGridCheck
+  components:
+  - type: StationEvent
+    weight: 4
+
+- type: entity
+  id: ZombieOutbreak
+  components:
+  - type: StationEvent
+    earliestStart: 60

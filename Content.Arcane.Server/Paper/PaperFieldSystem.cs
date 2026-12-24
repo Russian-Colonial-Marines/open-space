@@ -58,7 +58,7 @@ public sealed partial class PaperFieldSystem : EntitySystem
 
         var written = new PaperWriteEvent(actor, paper);
         RaiseLocalEvent(pen.Value, ref written);
-        paper.Comp.Mode = PaperComponent.PaperAction.Read;
+        _paper.EndEditing(paper, actor);
         _paper.SetContent(paper, text, actor);
         _logs.Add(LogType.Chat, LogImpact.Low,
             $"{ToPrettyString(actor):player} filled a {kind} field on {ToPrettyString(paper):entity}: {value}");

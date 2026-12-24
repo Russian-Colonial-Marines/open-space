@@ -1,0 +1,358 @@
+- type: entity
+  parent: ClothingUniformBase
+  id: RMCJumpsuitBlueWorkwear
+  name: blue workwear
+  description: A pair of brown work pants and a dark blue work shirt.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/blue_workwear.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: CMJumpsuitLiaisonCharcoal
+  name: liaison's charcoal suit
+  description: A stiff charcoal business suit worn by Weston-Yamada personnel.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/liaison_charcoal.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/liaison_charcoal.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: CMJumpsuitLiaisonBlack
+  name: black suit pants
+  description: A pair of black slacks paired with a white shirt.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/corporate_black.rsi
+
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: RMCJacketCorporateBlack
+  name: black suit jacket
+  description: A black suit jacket.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Corporate/corporate_black_jacket.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Corporate/corporate_black_jacket.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: RMCHeadCapWestonYamadaDark
+  name: Weston-Yamada cap
+  description: A dark cap with the Weston-Yamada Wings logo.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/PMC/hybrisa_cap.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: RMCHeadBeretWeYa
+  name: Weston-Yamada beret
+  description: A stylish beret displaying Weston-Yamada corporate pride.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/PMC/weya_beret.rsi
+
+- type: entity
+  parent: ClothingMaskBase
+  id: RMCMaskScarfBlack
+  name: black tactical wrap
+  description: A black tactical wrap.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/black.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/black.rsi
+
+- type: entity
+  parent: ClothingMaskBase
+  id: RMCMaskCoifPMC
+  name: Ве-Я бронированный ко́йф ЧВК
+  description: A reinforced We-Ya coif for concealing an operator's face.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/coif.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/coif.rsi
+    slots: [mask]
+
+- type: entity
+  parent: ClothingHandsBase
+  id: RMCHandsBlack
+  name: black gloves
+  description: A simple pair of black gloves.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/black.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/black.rsi
+
+- type: entity
+  parent: ClothingHandsBase
+  id: RMCHandsVeteran
+  name: armored gloves
+  description: Kevlon-fiber gloves with heavy armor and insulation.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/veteran.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/veteran.rsi
+  - type: Insulated
+
+- type: entity
+  parent: RMCHandsVeteran
+  id: RMCHandsVeteranPMC
+  name: Ве-Я бронированные перчатки ЧВК
+  description: We-Ya PMC armored gloves with protective and dielectric insulation.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/pmc.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/pmc.rsi
+    slots: [gloves]
+
+- type: entity
+  parent: ClothingShoesBase
+  id: RMCShoesLaceup
+  name: lace-up shoes
+  description: Stylish, polished lace-up shoes.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Shoes/laceup.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Shoes/laceup.rsi
+
+- type: entity
+  parent: ClothingShoesMilitaryBase
+  id: RMCBootsSPPBlack
+  name: military combat boots
+  description: Black military combat boots.
+  components:
+  - type: Sprite
+    sprite: Clothing/Shoes/Boots/combatboots.rsi
+  - type: Clothing
+    sprite: Clothing/Shoes/Boots/combatboots.rsi
+
+- type: entity
+  parent: ClothingShoesMilitaryBase
+  id: RMCBootsPMC
+  name: polished PMC shoes
+  description: Protective polished shoes woven with defensive fiber.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Shoes/Boots/jackboots.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Shoes/Boots/jackboots.rsi
+
+- type: entity
+  parent: ClothingEyesBase
+  id: RMCSunglasses
+  name: sunglasses
+  description: Generic off-brand sunglasses.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/sunglasses.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/sunglasses.rsi
+
+- type: entity
+  parent: RMCSunglasses
+  id: RMCHippieGlassesSunrise
+  name: StarTex-Sightwear sunrise rounded shades
+  description: Sunrise-colored rounded sunglasses.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/Hippie/hippie_sunrise.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/Hippie/hippie_sunrise.rsi
+
+- type: entity
+  parent: ClothingEyesBase
+  id: RMCGlassesSmartGunSight
+  name: Ве-Я головной прицел смартгана
+  description: A head-mounted sight and headset for the We-Ya smartgun system.
+  suffix: Ве-Я
+  components:
+  - type: Item
+    storedRotation: 0
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/ml66a_sight.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Eyes/Glasses/m42_scoutsight.rsi
+    slots: [eyes]
+
+- type: entity
+  parent: ClothingUniformBase
+  id: RMCJumpsuitVeteranPMC
+  name: PMC fatigues
+  description: White Weston-Yamada PMC fatigues.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/standard.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/standard.rsi
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMC
+  id: RMCJumpsuitVeteranPMCMedic
+  suffix: Medic
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/standard.rsi
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMC
+  id: RMCJumpsuitVeteranPMCGunner
+  name: Ве-Я форма смартганнера ЧВК
+  description: We-Ya PMC tactical fatigues for a smartgun operator.
+  suffix: Ве-Я
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMC
+  id: RMCJumpsuitVeteranPMCLeader
+  name: PMC command fatigues
+  description: White Weston-Yamada PMC command fatigues.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/officer.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/officer.rsi
+
+- type: entity
+  parent: ClothingOuterArmorBase
+  id: CMArmorM4PMC
+  name: Ве-Я бронежилет ЧВК M4
+  description: A We-Ya PMC M4-pattern armor vest.
+  suffix: Ве-Я
+  components:
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/pmc.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/pmc.rsi
+    slots: [outerClothing]
+  - type: Armor
+    coverage:
+    - Torso
+    modifiers:
+      coefficients:
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.65
+        Heat: 0.75
+        Cold: 0.75
+        Caustic: 0.75
+
+- type: entity
+  parent: CMArmorM4PMC
+  id: CMArmorM4PMCLight
+  name: Легкий бронежилет ЧВК Ве-Я M4
+  description: A light We-Ya PMC M4-pattern armor vest.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/sniper.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/sniper.rsi
+    slots: [outerClothing]
+
+- type: entity
+  parent: CMArmorM4PMC
+  id: CMArmorM4PMCLeader
+  name: Бронежилет лидера ЧВК Ве-Я M4
+  description: An upgraded We-Ya PMC M4-pattern armor vest for leaders.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/heavy.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/heavy.rsi
+    slots: [outerClothing]
+
+- type: entity
+  parent: CMArmorM4PMC
+  id: CMArmorM4PMCSmartGunHarness
+  name: Ве-Я бронежилет смартганнера
+  description: An upgraded We-Ya PMC armor vest with a smartgun harness.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/pmc.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/pmc.rsi
+    slots: [outerClothing]
+
+
+- type: entity
+  parent: ClothingHeadHelmetBasic
+  id: ArmorHelmetPMC
+  name: Ве-Я тактическая кепка ЧВК
+  description: A protective We-Ya PMC tactical cap.
+  suffix: Ве-Я
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/PMC/cap.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/PMC/cap.rsi
+    slots: [head]
+
+- type: entity
+  parent: ArmorHelmetPMC
+  id: RMCArmorHelmetPMCTactical
+  name: Ве-Я тактический шлем ЧВК
+  description: A We-Ya PMC tactical helmet.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/PMC/helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/PMC/helmet.rsi
+    slots: [head]
+
+- type: entity
+  parent: RMCArmorHelmetPMCTactical
+  id: ArmorHelmetPMCGunner
+  name: Ве-Я шлем смартганнера ЧВК
+  description: A We-Ya PMC helmet with a reinforced frontal shield for smartgunner operations.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/PMC/heavy.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/PMC/heavy.rsi
+    slots: [head]
+
+- type: entity
+  parent: ArmorHelmetPMC
+  id: ArmorHelmetPMCOfficer
+  name: Ве-Я берет лидера ЧВК
+  description: A We-Ya PMC beret worn by squad leaders.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/PMC/officer.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/PMC/officer.rsi
+    slots: [head]
+

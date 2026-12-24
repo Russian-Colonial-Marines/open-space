@@ -480,13 +480,17 @@ namespace Content.Shared.Preferences
             if (species == Species)
                 return new(this) { Species = species };
 
-            var speciesPrototype = IoCManager.Resolve<IPrototypeManager>().Index<SpeciesPrototype>(species);
-            return new(this)
+            var prototypes = IoCManager.Resolve<IPrototypeManager>();
+            var speciesPrototype = prototypes.Index<SpeciesPrototype>(species);
+            var profile = new HumanoidCharacterProfile(this)
             {
                 Species = species,
                 Scale = speciesPrototype.DefaultScale,
+                Sex = speciesPrototype.MapLegacyProfileSex(Sex),
                 Customization = CustomizationWithoutSpeciesName(),
             };
+            profile._traitPreferences.IntersectWith(profile.GetValidTraits(_traitPreferences, prototypes));
+            return profile;
             // Arcane-Edit-End
         }
 
@@ -625,7 +629,10 @@ namespace Content.Shared.Preferences
 
             var list = new HashSet<ProtoId<TraitPrototype>>(_traitPreferences) { traitId };
 
-            if (traitCategory == null || traitCategory.MaxTraitPoints < 0)
+            // Arcane-Edit-Start
+            var limit = traitCategory?.GetMaxTraitPoints(Species);
+            if (traitCategory == null || limit is null or < 0)
+            // Arcane-Edit-End
             {
                 return new(this)
                 {
@@ -646,7 +653,7 @@ namespace Content.Shared.Preferences
                 count += otherProto.Cost;
             }
 
-            if (count > traitCategory.MaxTraitPoints && traitProto.Cost != 0)
+            if (count > limit && traitProto.Cost != 0) // Arcane-Edit: traitCategory.MaxTraitPoints > limit
             {
                 return new(this);
             }
@@ -737,6 +744,7 @@ namespace Content.Shared.Preferences
             };
 
             // Arcane-Edit-Start: validate the saved sex before selecting a default voice
+            sex = speciesPrototype.MapLegacyProfileSex(sex);
             if (!speciesPrototype.Sexes.Contains(sex))
                 sex = speciesPrototype.Sexes[0];
 
@@ -856,7 +864,7 @@ namespace Content.Shared.Preferences
             */ // Open-Space-Edit-End
             Sex = sex;
             Voice = voice;
-            TtsVoice = ValidatedTtsVoice(prototypeManager, sex); // Arcane
+            TtsVoice = ValidatedTtsVoice(prototypeManager, sex, sponsorPrototypes); // Arcane-Edit: validate sponsor access
             JobAlternateTitles = ValidatedAltTitles(session, collection, prototypeManager, configManager); // Arcane
             Gender = gender;
             Appearance = appearance;
@@ -911,7 +919,10 @@ namespace Content.Shared.Preferences
             var groups = new Dictionary<string, int>();
             var result = new List<ProtoId<TraitPrototype>>();
 
-            foreach (var trait in traits)
+            // Arcane-Edit-Start
+            // Apply credits before spending points, preserving selection order among paid traits.
+            foreach (var trait in traits.OrderByDescending(id => protoManager.TryIndex(id, out var proto) && proto.Cost < 0))
+            // Arcane-Edit-End
             {
                 if (!protoManager.TryIndex(trait, out var traitProto))
                     continue;
@@ -931,7 +942,10 @@ namespace Content.Shared.Preferences
                 existing += traitProto.Cost;
 
                 // Too expensive.
-                if (existing > category.MaxTraitPoints)
+                // Arcane-Edit-Start
+                var limit = category.GetMaxTraitPoints(Species);
+                if (limit is >= 0 && existing > limit)
+                // Arcane-Edit-End
                     continue;
 
                 groups[category.ID] = existing;

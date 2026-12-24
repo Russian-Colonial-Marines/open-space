@@ -114,6 +114,14 @@ public sealed class BaseControlsSheetlet : Sheetlet<Stylesheet>
             E().Class(BaseStyleClass.BackgroundPanelOpenLeft).Panel(modulatedPanelOpenLeft),
             E().Class(BaseStyleClass.BackgroundPanelOpenRight).Panel(modulatedPanelOpenRight),
             E<PanelContainer>().Class(OptionButton.StyleClassOptionsBackground).Panel(panelDarker),
+            E<ListContainerButton>().Class(ContainerButton.StyleClassButton).PseudoNormal()
+                .Prop(ListContainerButton.StylePropertyRowColor, sheet.ButtonPalette.Element),
+            E<ListContainerButton>().Class(ContainerButton.StyleClassButton).PseudoHovered()
+                .Prop(ListContainerButton.StylePropertyRowColor, sheet.ButtonPalette.HoveredElement),
+            E<ListContainerButton>().Class(ContainerButton.StyleClassButton).PseudoPressed()
+                .Prop(ListContainerButton.StylePropertyRowColor, sheet.ButtonPalette.PressedElement),
+            E<ListContainerButton>().Class(ContainerButton.StyleClassButton).PseudoDisabled()
+                .Prop(ListContainerButton.StylePropertyRowColor, sheet.ButtonPalette.DisabledElement),
             E<ItemList>()
                 .Prop(ItemList.StylePropertyBackground, itemListBackground)
                 .Prop(ItemList.StylePropertyItemBackground, itemListItem)

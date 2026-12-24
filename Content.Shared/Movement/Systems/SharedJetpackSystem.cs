@@ -34,6 +34,7 @@ public abstract partial class SharedJetpackSystem : EntitySystem
         SubscribeLocalEvent<JetpackUserComponent, RefreshWeightlessModifiersEvent>(OnJetpackUserWeightlessMovement);
         SubscribeLocalEvent<JetpackUserComponent, CanWeightlessMoveEvent>(OnJetpackUserCanWeightless);
         SubscribeLocalEvent<JetpackUserComponent, EntParentChangedMessage>(OnJetpackUserEntParentChanged);
+        SubscribeLocalEvent<JetpackUserComponent, WeightlessnessChangedEvent>(OnJetpackUserWeightlessnessChanged); // Arcane
         SubscribeLocalEvent<JetpackComponent, EntGotInsertedIntoContainerMessage>(OnJetpackMoved);
 
         SubscribeLocalEvent<GravityChangedEvent>(OnJetpackUserGravityChanged);
@@ -63,6 +64,11 @@ public abstract partial class SharedJetpackSystem : EntitySystem
 
     private void OnMapInit(EntityUid uid, JetpackComponent component, MapInitEvent args)
     {
+        // Arcane-Start
+        if (HasComp<CyberThrustersComponent>(uid))
+            return;
+        // Arcane-End
+
         _actionContainer.EnsureAction(uid, ref component.ToggleActionEntity, component.ToggleAction);
         Dirty(uid, component);
     }
@@ -73,6 +79,11 @@ public abstract partial class SharedJetpackSystem : EntitySystem
         var query = EntityQueryEnumerator<JetpackUserComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var user, out var transform))
         {
+            // Arcane-Start: Implant movement follows the wearer's effective weightlessness.
+            if (HasComp<CyberThrustersComponent>(user.Jetpack))
+                continue;
+            // Arcane-End
+
             if (transform.GridUid == gridUid && ev.HasGravity &&
                 _jetpackQuery.TryGetComponent(user.Jetpack, out var jetpack))
             {
@@ -101,6 +112,11 @@ public abstract partial class SharedJetpackSystem : EntitySystem
 
     private void OnJetpackUserEntParentChanged(EntityUid uid, JetpackUserComponent component, ref EntParentChangedMessage args)
     {
+        // Arcane-Start
+        if (HasComp<CyberThrustersComponent>(component.Jetpack))
+            return;
+        // Arcane-End
+
         if (TryComp<JetpackComponent>(component.Jetpack, out var jetpack) &&
             !CanEnableOnGrid(args.Transform.GridUid))
         {
@@ -109,6 +125,18 @@ public abstract partial class SharedJetpackSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("jetpack-to-grid"), uid, uid);
         }
     }
+
+    // Arcane-Start
+    private void OnJetpackUserWeightlessnessChanged(Entity<JetpackUserComponent> ent, ref WeightlessnessChangedEvent args)
+    {
+        if (args.Weightless || !HasComp<CyberThrustersComponent>(ent.Comp.Jetpack) ||
+            !_jetpackQuery.TryGetComponent(ent.Comp.Jetpack, out var jetpack))
+            return;
+
+        SetEnabled(ent.Comp.Jetpack, jetpack, false, ent);
+        _popup.PopupEntity(Loc.GetString("jetpack-to-grid"), ent, ent);
+    }
+    // Arcane-End
 
     private void SetupUser(EntityUid user, EntityUid jetpackUid, JetpackComponent component)
     {
@@ -171,6 +199,11 @@ public abstract partial class SharedJetpackSystem : EntitySystem
 
     private void OnJetpackGetAction(EntityUid uid, JetpackComponent component, GetItemActionsEvent args)
     {
+        // Arcane-Start
+        if (HasComp<CyberThrustersComponent>(uid))
+            return;
+        // Arcane-End
+
         args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
     }
 

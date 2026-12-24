@@ -1,0 +1,17 @@
+<Document>
+# Forensic field scanner
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ForensicScanner" Caption=""/>
+</Box>
+
+## How it works
+Take it from the detective’s briefcase and use it on an object, stain or sealed evidence bag. A survey shows trace categories, not DNA, fingerprint codes or a printable analysis. Open a sealed bag before collecting the trace from the item.
+
+## Example
+The handle shows fingerprints: use a fingerprint lift, not a reference pad.
+
+## Related equipment
+[textlink="Fingerprint lift" link="ArcaneForensicsFingerprintLift"]; [textlink="Evidence bag" link="ArcaneForensicsEvidenceBag"]; [textlink="Forensic microscope" link="ArcaneForensicsMicroscope"].
+</Document>

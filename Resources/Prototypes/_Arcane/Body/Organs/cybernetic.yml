@@ -1,0 +1,144 @@
+- type: entity
+  parent: [SolutionStomach]
+  id: SolutionCyberneticStomach
+  categories:
+  - HideSpawnMenu
+  components:
+  - type: Solution
+    id: stomach
+    solution:
+      maxVol: 50
+
+- type: entity
+  parent: [ OrganBaseStomach, OrganCyberneticInternal, OrganCyberneticMetabolizer ]
+  id: BasicCyberneticStomach
+  name: basic cybernetic stomach
+  description: A simple synthetic stomach that digests food more slowly than an organic stomach.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: stomach-c
+  - type: InternalChildOrgan
+    intCap: 7
+    integrity: 7
+    integrityThresholds:
+      Normal: 7
+      Damaged: 4
+      Destroyed: 0
+  - type: SolutionManager
+    solutions:
+    - SolutionCyberneticStomach
+  - type: Metabolizer
+    updateInterval: 1.4285714
+
+- type: entity
+  parent: [BasicCyberneticStomach]
+  id: UpgradedCyberneticStomach
+  name: upgraded cybernetic stomach
+  description: A synthetic stomach that digests food faster than an organic stomach.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: stomach-c-u
+  - type: InternalChildOrgan
+    intCap: 21
+    integrity: 21
+    integrityThresholds:
+      Normal: 21
+      Damaged: 10
+      Destroyed: 0
+  - type: Metabolizer
+    updateInterval: 0.7142857
+
+- type: entity
+  parent: [BasicCyberneticStomach]
+  id: AdvancedCyberneticStomach
+  name: advanced cybernetic stomach
+  description: A robust synthetic stomach that digests food twice as fast as an organic stomach.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: stomach-c-u2
+  - type: InternalChildOrgan
+    intCap: 28
+    integrity: 28
+    integrityThresholds:
+      Normal: 28
+      Damaged: 14
+      Destroyed: 0
+  - type: Metabolizer
+    updateInterval: 0.5
+
+- type: entity
+  parent: [ OrganBaseLiver, OrganCyberneticInternal, OrganCyberneticMetabolizer ]
+  id: AdvancedCyberneticLiver
+  name: advanced cybernetic liver
+  description: A robust synthetic liver that filters small doses of poison and neutralizes alcohol poisoning.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: liver-c-u2
+  - type: InternalChildOrgan
+    intCap: 24
+    integrity: 24
+    integrityThresholds:
+      Normal: 24
+      Damaged: 10
+      Destroyed: 0
+  - type: CyberneticLiver
+
+- type: entity
+  parent: [ OrganBaseHeart, OrganCyberneticInternal, OrganCyberneticMetabolizer ]
+  id: AdvancedCyberneticHeart
+  name: advanced cybernetic heart
+  description: A synthetic heart that rapidly replenishes lost blood, suppresses bleeding and briefly restores mobility in critical condition.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: heart-c-u2-on
+  - type: InternalChildOrgan
+    intCap: 24
+    integrity: 24
+    integrityThresholds:
+      Normal: 24
+      Damaged: 7
+      Destroyed: 0
+  - type: CyberneticHeart
+  - type: Metabolizer
+    maxReagents: 3
+
+- type: entity
+  parent: [ OrganBaseEyes, OrganCyberneticInternal ]
+  id: GlowCyberneticEyes
+  name: high luminosity cybernetic eyes
+  description: Synthetic eyes with built-in lights tinted to match the implants.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: eyes_cyber_glow
+  - type: InternalChildOrgan
+    intCap: 6
+    integrity: 6
+    integrityThresholds:
+      Normal: 6
+      Damaged: 3
+      Destroyed: 0
+  - type: VisualOrganMarkings
+    markingData:
+      group: None
+  - type: GlowCyberneticEyes
+
+- type: entity
+  parent: [ActionToggleLight]
+  id: ActionToggleCyberneticEyes
+  name: Toggle eye lights
+  description: Turn the lights in your cybernetic eyes on or off.
+  components:
+  - type: Action
+    temporary: true

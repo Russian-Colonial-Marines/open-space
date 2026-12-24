@@ -2,6 +2,7 @@
 using Content.Goobstation.Common.CCVar;
 // </Trauma>
 using System.Linq;
+using Content.Server.Antag; // Arcane
 using Content.Server.GameTicking;
 using Content.Server.RoundEnd;
 using Content.Server.StationEvents.Components;
@@ -23,6 +24,7 @@ public sealed partial class EventManagerSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
     [Dependency] private ServerGameTicker _gameTicker = default!;
+    [Dependency] private ServerAntagSelectionSystem _antagSelection = default!; // Arcane
     [Dependency] private RoundEndSystem _roundEnd = default!;
 
     public bool EventsEnabled { get; private set; }
@@ -54,14 +56,15 @@ public sealed partial class EventManagerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Randomly runs an event from provided EntityTableSelector.
+    /// Selects an eligible event from the table and adds its rule to the round. <!-- Arcane-Edit: Runs an event > Adds its rule. -->
     /// </summary>
-    public void RunRandomEvent(EntityTableSelector limitedEventsTable)
+    /// <returns>Whether a game rule was added.</returns> <!-- Arcane -->
+    public bool RunRandomEvent(EntityTableSelector limitedEventsTable) // Arcane-Edit: void > bool
     {
         if (!TryBuildLimitedEvents(limitedEventsTable, out var limitedEvents))
         {
             Log.Warning("Provided event table could not build dict!");
-            return;
+            return false; // Arcane-Edit: return; > return false;
         }
 
         // This picks the event. Arguably we should be doing this with GetSpawns but that would be a massive amount of YAML slop.
@@ -70,16 +73,16 @@ public sealed partial class EventManagerSystem : EntitySystem
         if (FindEvent(limitedEvents) is not { } randomLimitedEvent)
         {
             Log.Warning("The selected random event is null!");
-            return;
+            return false; // Arcane-Edit: return; > return false;
         }
 
         if (!ProtoMan.Resolve(randomLimitedEvent, out _))
         {
             Log.Warning("A requested event is not available!");
-            return;
+            return false; // Arcane-Edit: return; > return false;
         }
 
-        _gameTicker.AddGameRule(randomLimitedEvent);
+        return _gameTicker.AddGameRule(randomLimitedEvent) is not null; // Arcane-Edit: Ignore AddGameRule result > Return whether a rule was added.
     }
 
     /// <summary>
@@ -313,7 +316,6 @@ public sealed partial class EventManagerSystem : EntitySystem
     }
 
 
-    // TODO: WRITE A TEST TO ENSURE THAT IF A EVENT HAS MAX OCCURRENCES, THAT IT WILL PROPERLY CANCEL ONLY WHEN THEY'RE HIT
     private bool CanRun(EntityPrototype prototype, StationEventComponent stationEvent, int playerCount, TimeSpan currentTime,
         float reoccurrenceMult = 1f) // Trauma
     {
@@ -329,26 +331,41 @@ public sealed partial class EventManagerSystem : EntitySystem
             return false;
         // Arcane-End
 
-        // Slightly slower if we don't care about MaxOccurrences, but that's not a huge issue in the context of the event scheduler.
         var count = 0;
         var lastRun = TimeSpan.Zero;
-        var ruleQuery = EntityQueryEnumerator<GameRuleComponent, MetaDataComponent>();
-        while (ruleQuery.MoveNext(out var rule, out var meta))
+        var repeatGhostAntags = stationEvent.Duration == null && stationEvent.RepeatAfterGhostAntagsGone; // Arcane
+        foreach (var rule in _gameTicker.GetStationEventHistory(prototype.ID)) // Arcane-Edit: Live entity query > Round history.
         {
-            if (meta.EntityPrototype?.Name != prototype.ID)
-                continue;
+            // Arcane-Edit-Start: Always block pending duplicates; ordinary rules remain exclusive until ended.
+            if (rule.LifeStage == GameRuleLifeStage.Added ||
+                rule.LifeStage == GameRuleLifeStage.Started && !repeatGhostAntags)
+                return false;
+            // Arcane-Edit-End
 
             count++;
-            if (lastRun < rule.ActivatedAt)
-                lastRun = rule.ActivatedAt;
+            // Arcane-Edit-Start
+            if (lastRun < rule.StartTime)
+                lastRun = rule.StartTime;
+            // Arcane-Edit-End
         }
 
         if (stationEvent.MaxOccurrences.HasValue && count >= stationEvent.MaxOccurrences.Value)
             return false;
 
-        if (lastRun != TimeSpan.Zero && currentTime.TotalMinutes <
+        if (count != 0 && currentTime.TotalMinutes < // Arcane-Edit: lastRun != TimeSpan.Zero > count != 0
             stationEvent.ReoccurrenceDelay * reoccurrenceMult / EventSpeedup + lastRun.TotalMinutes) // Trauma - use mult and speedup
             return false;
+
+        // Arcane-Start: Retaining a rule for the round summary is not a pending ghost role.
+        if (repeatGhostAntags && count != 0)
+        {
+            foreach (var rule in _gameTicker.GetStationEventHistory(prototype.ID))
+            {
+                if (rule.LifeStage == GameRuleLifeStage.Started && !_antagSelection.CanRepeatGhostRoleEvent(rule.Uid))
+                    return false;
+            }
+        }
+        // Arcane-End
 
         return !_roundEnd.IsRoundEndRequested() || stationEvent.OccursDuringRoundEnd || _roundEnd.CanCallOrRecall();
     }

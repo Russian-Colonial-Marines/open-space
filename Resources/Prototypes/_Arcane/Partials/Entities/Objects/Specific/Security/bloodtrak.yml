@@ -1,0 +1,9 @@
+- type: entity
+  id: BloodTrak
+  description: Tracks someone briefly using an analyzed blood sample. Analysis does not make an old trace fresh again.
+  components:
+  - type: Bloodtrak
+    requiresAnalyzedSample: true
+  - type: GuideHelp
+    guides:
+    - ArcaneBloodTrakGuide

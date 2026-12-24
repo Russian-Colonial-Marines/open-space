@@ -27,7 +27,7 @@ public sealed partial class ServerGameTicker
 
     private void GetStatusResponse(JsonNode jObject)
     {
-        var preset = CurrentPreset ?? Preset;
+        var preset = PublicPreset; // Arcane-Edit: Use the active round disguise until the round ends
 
         // This method is raised from another thread, so this better be thread safe!
         lock (_statusShellLock)
@@ -35,16 +35,12 @@ public sealed partial class ServerGameTicker
             jObject["name"] = _baseServer.ServerName;
             jObject["map"] = _gameMapManager.GetSelectedMap()?.MapName;
             jObject["round_id"] = RoundId;
-            jObject["players"] = Cfg.GetCVar(CCVars.AdminsCountInReportedPlayerCount)
-                // Arcane-Edit-Start: Use main-thread snapshots; never raise content events on the status HTTP thread.
-                ? ReportedPlayerCount
-                : ReportedNonAdminPlayerCount;
-            // Arcane-Edit-End
+            jObject["players"] = PublicPlayerCount; // Arcane-Edit: Use the same main-thread snapshot as the round UI.
             jObject["soft_max_players"] = Cfg.GetCVar(CCVars.SoftMaxPlayers);
             jObject["panic_bunker"] = Cfg.GetCVar(CCVars.PanicBunkerEnabled);
             jObject["run_level"] = (int) RunLevel;
             if (preset != null)
-                jObject["preset"] = (Decoy == null) ? Loc.GetString(preset.ModeTitle) : Loc.GetString(Decoy.ModeTitle);
+                jObject["preset"] = Loc.GetString(preset.ModeTitle); // Arcane-Edit: Translate the selected public preset
             if (RunLevel >= GameRunLevel.InRound)
             {
                 jObject["round_start_time"] = _roundStartDateTime.ToString("o");

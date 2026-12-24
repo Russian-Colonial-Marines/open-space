@@ -1,0 +1,11 @@
+- type: jobAlternateTitle
+  id: GeneticistGeneEngineer
+  name: job-name-alt-geneticist-1
+
+- type: jobAlternateTitle
+  id: GeneticistDnaSpecialist
+  name: job-name-alt-geneticist-2
+
+- type: jobAlternateTitle
+  id: GeneticistBiogeneticist
+  name: job-name-alt-geneticist-3

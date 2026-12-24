@@ -13,7 +13,15 @@
         </BoxContainer>
 
         <ScrollContainer VerticalExpand="True" Margin="5">
-            <GridContainer Name="VoicesGrid" Columns="3" HorizontalExpand="True"/>
+            <BoxContainer Orientation="Vertical" SeparationOverride="12" HorizontalExpand="True">
+                <PanelContainer Name="SponsorVoicesSection" Visible="False">
+                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+                        <Label Name="SponsorVoicesTitle" Text="{Loc 'tts-voice-sponsor-title'}"/>
+                        <GridContainer Name="SponsorVoicesGrid" Columns="3" HorizontalExpand="True"/>
+                    </BoxContainer>
+                </PanelContainer>
+                <GridContainer Name="VoicesGrid" Columns="3" HorizontalExpand="True"/>
+            </BoxContainer>
         </ScrollContainer>
     </BoxContainer>
 </Control>

@@ -248,27 +248,32 @@ public sealed partial class GhostRoleSystem : EntitySystem
             }
 
             var foundWinner = false;
-            var deciderPrototype = ProtoMan.Index(ghostRole.RaffleConfig.Decider);
-
-            // use the ghost role's chosen winner picker to find a winner
-            deciderPrototype.Decider.PickWinner(
-                raffle.CurrentMembers.AsEnumerable(),
-                session =>
-                {
-                    var success = TryTakeover(session, raffle.Identifier);
-                    foundWinner |= success;
-                    return success;
-                }
-            );
+            // Arcane-Edit-Start: Retire an expired raffle even when winner selection fails.
+            try
+            {
+                var deciderPrototype = ProtoMan.Index(ghostRole.RaffleConfig.Decider);
+                deciderPrototype.Decider.PickWinner(
+                    raffle.CurrentMembers.AsEnumerable(),
+                    session =>
+                    {
+                        var success = TryTakeover(session, raffle.Identifier);
+                        foundWinner |= success;
+                        return success;
+                    }
+                );
+            }
+            finally
+            {
+                if (!raffle.Deleted)
+                    RemoveRaffleAndUpdateEui(entityUid, raffle);
+            }
+            // Arcane-Edit-End
 
             if (!foundWinner)
             {
                 Log.Error($"Ghost role raffle for {entityUid} ({ghostRole.RoleName}) finished without " + // Trauma - changed to error
                             $"{ghostRole.RaffleConfig?.Decider} finding a winner");
             }
-
-            // raffle over
-            RemoveRaffleAndUpdateEui(entityUid, raffle);
         }
     }
 
@@ -835,36 +840,59 @@ public sealed partial class GhostRoleSystem : EntitySystem
             return;
         }
 
-        if (string.IsNullOrEmpty(component.Prototype))
-            throw new NullReferenceException("Prototype string cannot be null or empty!");
-
-        if (!_transform.TryGetMapOrGridCoordinates(uid, out var spawnCoordinates))
-            return;
-
-        var mob = Spawn(component.Prototype, spawnCoordinates.Value);
-
-        var spawnedEvent = new GhostRoleSpawnerUsedEvent(uid, mob);
-        RaiseLocalEvent(mob, ref spawnedEvent, true); // Goob Edit: Broadcast
-
-        if (ghostRole.MakeSentient)
-            _mindSystem.MakeSentient(mob, ghostRole.AllowMovement, ghostRole.AllowSpeech);
-
-        EnsureComp<MindContainerComponent>(mob);
-
-        GhostRoleInternalCreateMindAndTransfer(args.Player, uid, mob, ghostRole);
-
-        if (++component.CurrentTakeovers < component.AvailableTakeovers)
+        // Arcane-Edit-Start: Retire a failed spawner without deleting an already assigned body.
+        EntityUid? spawnedMob = null;
+        try
         {
+            if (string.IsNullOrEmpty(component.Prototype))
+                throw new NullReferenceException("Prototype string cannot be null or empty!");
+
+            if (!_transform.TryGetMapOrGridCoordinates(uid, out var spawnCoordinates))
+                return;
+
+            var mob = Spawn(component.Prototype, spawnCoordinates.Value);
+            spawnedMob = mob;
+
+            var spawnedEvent = new GhostRoleSpawnerUsedEvent(uid, mob);
+            RaiseLocalEvent(mob, ref spawnedEvent, true); // Goob Edit: Broadcast
+
+            if (ghostRole.MakeSentient)
+                _mindSystem.MakeSentient(mob, ghostRole.AllowMovement, ghostRole.AllowSpeech);
+
+            EnsureComp<MindContainerComponent>(mob);
+            GhostRoleInternalCreateMindAndTransfer(args.Player, uid, mob, ghostRole);
+
+            if (++component.CurrentTakeovers < component.AvailableTakeovers)
+            {
+                args.TookRole = true;
+                return;
+            }
+
+            ghostRole.Taken = true;
+
+            if (component.DeleteOnSpawn)
+                QueueDel(uid);
+
             args.TookRole = true;
-            return;
         }
+        catch
+        {
+            ghostRole.Taken = true;
 
-        ghostRole.Taken = true;
+            // A transfer can fail after attaching a mind or a session.
+            if (spawnedMob is { } mob &&
+                !TerminatingOrDeleted(mob) &&
+                args.Player.AttachedEntity != mob &&
+                !HasComp<ActorComponent>(mob) &&
+                (!TryComp(mob, out MindContainerComponent? mind) || !mind.HasMind))
+            {
+                QueueDel(mob);
+            }
 
-        if (component.DeleteOnSpawn)
-            QueueDel(uid);
-
-        args.TookRole = true;
+            UnregisterGhostRole((uid, ghostRole));
+            throw;
+        }
+        // Arcane-Edit-End
     }
 
     public bool CanTakeGhost(EntityUid uid, GhostRoleComponent? component = null) // Trauma - made public

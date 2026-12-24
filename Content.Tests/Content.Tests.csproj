@@ -28,10 +28,42 @@
     <ProjectReference Include="..\Content.Arcane.Client\Content.Arcane.Client.csproj" /> <!-- Arcane -->
   </ItemGroup>
 
+  <!-- Arcane-Start: Embed detective resources for fast tests -->
+  <ItemGroup>
+    <EmbeddedResource Include="../Resources/Prototypes/Loadouts/LoadoutGroups/loadout_groups.yml" LogicalName="DetectiveReview.LoadoutGroups.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Partials/Loadouts/LoadoutGroups/remaining-content.yml" LogicalName="DetectiveReview.Trinkets.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/Loadouts/RoleLoadouts/role_loadouts.yml" LogicalName="DetectiveReview.RoleLoadouts.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Loadouts/Miscellaneous/trinkets.yml" LogicalName="DetectiveReview.Loadouts.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/Guidebook/security.yml" LogicalName="DetectiveReview.Security.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Partials/Guidebook/forensics.yml" LogicalName="DetectiveReview.Forensics.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Guidebook/detective_board.yml" LogicalName="DetectiveReview.Board.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Guidebook/evidence_handling.yml" LogicalName="DetectiveReview.Evidence.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Guidebook/forensics_items.yml" LogicalName="DetectiveReview.Items.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Guidebook/photography.yml" LogicalName="DetectiveReview.Photography.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Research/Nodes/security.yml" LogicalName="DetectiveReview.SecurityResearch.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Recipes/Lathes/security.yml" LogicalName="DetectiveReview.ForensicRecipes.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/Recipes/Lathes/Packs/security.yml" LogicalName="DetectiveReview.SecurityPacks.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/Entities/Structures/Machines/lathe.yml" LogicalName="DetectiveReview.Lathes.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Partials/Entities/Structures/Machines/lathe.yml" LogicalName="DetectiveReview.LatheExtensions.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Goobstation/Entities/Structures/Machines/lathe.yml" LogicalName="DetectiveReview.GoobLathes.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Partials/Goobstation/Entities/Structures/Machines/lathe.yml" LogicalName="DetectiveReview.GoobLatheExtensions.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Arcane/Catalog/Fills/Items/forensic_instruments.yml" LogicalName="DetectiveReview.ForensicCatalog.yml" />
+    <EmbeddedResource Include="../Resources/ServerInfo/_Arcane/Guidebook/Security/**/*.xml" LogicalName="DetectiveReview.en-US.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Resources/ServerInfo/_Arcane/Guidebook/ru-RU/_Arcane/Guidebook/Security/**/*.xml" LogicalName="DetectiveReview.ru-RU.%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Arcane-End -->
+
   <!-- Arcane-Start: Embed the real desk bell prototype family for fast tests -->
   <ItemGroup>
     <EmbeddedResource Include="../Resources/Prototypes/Entities/Objects/base_item.yml" LogicalName="RingsPrototypes.BaseItem.yml" />
     <EmbeddedResource Include="../Resources/Prototypes/Entities/Objects/Misc/desk_bell.yml" LogicalName="RingsPrototypes.DeskBell.yml" />
+  </ItemGroup>
+  <!-- Arcane-End -->
+
+  <!-- Arcane-Start: Embed PDA provisioning data for lightweight NanoMax tests -->
+  <ItemGroup>
+    <EmbeddedResource Include="../Resources/Prototypes/Entities/Objects/Devices/pda.yml" LogicalName="NanoMaxPrototypes.CorePda.yml" />
+    <EmbeddedResource Include="../Resources/Prototypes/_Goobstation/Entities/Objects/Devices/pda.yml" LogicalName="NanoMaxPrototypes.GoobPda.yml" />
   </ItemGroup>
   <!-- Arcane-End -->
 

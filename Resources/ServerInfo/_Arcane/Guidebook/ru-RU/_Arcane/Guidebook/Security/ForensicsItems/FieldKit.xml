@@ -1,0 +1,17 @@
+<Document>
+# Полевой набор криминалиста
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicFieldKit" Caption=""/>
+</Box>
+
+## Как работает
+Набор содержит по две плёнки, полоски для волокон и тампона. Ищите в чемодане или в заказе лаборатории. Расходники можно допечатать по отдельности. Сам набор ничего не считывает.
+
+## Пример
+Выберите плёнку для ручки и тампон для пятна, не меняйте инструменты местами.
+
+## Что используется вместе
+[textlink="Плёнка для отпечатков" link="ArcaneForensicsFingerprintLift"]; [textlink="Сборщик волокон" link="ArcaneForensicsFiberCollector"]; [textlink="Тампон для крови" link="ArcaneForensicsBloodSwab"]; [textlink="Снабжение детектива и печать расходников" link="ArcaneForensicsForensicSupplies"].
+</Document>

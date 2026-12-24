@@ -169,6 +169,12 @@ public sealed partial class PracticeExperienceTest
             _modifiers.SetAntagBonuses(b, new() { [Shooting] = 1 });
             var art = _knowledge.EnsureKnowledge(_knowledge.GetContainer(a)!.Value, Capoeira, 3)!.Value;
             _knowledge.ChangeMartialArts(_knowledge.GetContainer(a)!.Value, a, art);
+            EntProtoId boxing = "MartialArtBoxing";
+            var dormant = _knowledge.EnsureKnowledge(_knowledge.GetContainer(a)!.Value, boxing)!.Value;
+            dormant.Comp.Experience = 1;
+            var brainB = _knowledge.GetContainer(b)!.Value;
+            _knowledge.EnsureKnowledge(brainB, boxing, 1);
+            _knowledge.ChangeMartialArts(brainB, b, null);
             var chipA = Install(a, "SkillChipFirstAidT2");
             var chipB = Install(b, "SkillChipShootingT2");
             var dockA = Dock(a);
@@ -197,7 +203,9 @@ public sealed partial class PracticeExperienceTest
                     Assert.That(Dock(b), Is.EqualTo(dockB));
                     Assert.That(SComp<OrganChipContainerComponent>(Dock(a)).Container.ContainedEntities, Does.Contain(chipA));
                     Assert.That(SComp<OrganChipContainerComponent>(Dock(b)).Container.ContainedEntities, Does.Contain(chipB));
-                    Assert.That(_knowledge.GetContainer(pass == 0 ? b : a)!.Value.Comp.ActiveMartialArt, Is.Not.Null);
+                    var selected = _knowledge.GetActiveMartialArt(pass == 0 ? b : a);
+                    Assert.That(selected, Is.EqualTo(Skill(pass == 0 ? b : a, Capoeira).Owner));
+                    Assert.That(_knowledge.GetActiveMartialArt(pass == 0 ? a : b), Is.Null);
                 });
             }
             _minds.TransferTo(mindA, null, createGhost: false);

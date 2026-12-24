@@ -16,3 +16,7 @@ ui-options-actions-bar-layout-reset-tooltip = Вернуть панель дей
 ui-options-hud-theme-ninja = Ниндзя
 
 arcane-keybind-conflict-heading = Также назначено на:
+
+ui-options-hud-theme-detective = Детективная
+ui-options-sponsor-message-color = Цвет подписки для своих сообщений
+ui-options-sponsor-message-color-tooltip = Окрашивать свои сообщения в OOC и имя в AHelp цветом подписки. Ранг подписки всегда остаётся цветным.

@@ -36,6 +36,14 @@ public sealed partial class MarkingsGroupPrototype : IPrototype, IInheritingProt
     [DataField]
     [AlwaysPushInheritance]
     public Dictionary<Enum, MarkingsAppearance> Appearances = new();
+
+    // Arcane-Start
+    /// <summary>
+    /// Restore the default when deselecting a custom marking in a required single-choice layer.
+    /// </summary>
+    [DataField]
+    public bool RestoreDefaultOnDeselect;
+    // Arcane-End
 }
 
 [DataDefinition]

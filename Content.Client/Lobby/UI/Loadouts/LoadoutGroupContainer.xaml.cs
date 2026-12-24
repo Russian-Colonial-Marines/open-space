@@ -45,6 +45,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
         var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
         RestrictionsContainer.RemoveAllChildren();
 
+        /* // Arcane-Edit-Start: Moved below the loadout list to account for hidden options.
         if (_groupProto.MinLimit > 0)
         {
             RestrictionsContainer.AddChild(new Label()
@@ -53,6 +54,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
                 Margin = new Thickness(5, 0, 5, 5),
             });
         }
+        */ // Arcane-Edit-End
 
         if (_groupProto.MaxLimit > 0)
         {
@@ -174,6 +176,19 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
                 // </Trauma>
             }
         }
+
+        // Arcane-Edit-Start: Show the minimum only when the group has visible loadouts.
+        if (_groupProto.MinLimit > 0 && LoadoutsContainer.ChildCount > 0)
+        {
+            var minimumRestriction = new Label
+            {
+                Text = Loc.GetString("loadouts-min-limit", ("count", _groupProto.MinLimit)),
+                Margin = new Thickness(5, 0, 5, 5),
+            };
+            RestrictionsContainer.AddChild(minimumRestriction);
+            minimumRestriction.SetPositionFirst();
+        }
+        // Arcane-Edit-End
     }
 
     private ToggleLoadoutButton CreateToggleButton(KeyValuePair<string, List<LoadoutPrototype>> kvp, LoadoutContainer firstElement, SubLoadoutContainer subContainer)

@@ -1867,6 +1867,7 @@
   parent: BaseChickenLegendary
   id: BaseChickenDragon
   components:
+  - type: RotationVisuals # Arcane
   - type: MobState
     allowedStates:
     - Alive
@@ -1890,6 +1891,16 @@
     - MobDragonRooster
   - type: Sprite
     sprite: _Trauma/Mobs/Ranch/chicken-dragon.rsi
+  # Arcane-Start: The dragon and coral artwork has no separate fallen sprites.
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: chick
+      Critical:
+        Base: chick
+      Dead:
+        Base: chick
+  # Arcane-End
 
 - type: entity
   parent: [ BaseChickenDragon, BaseMobHenRanch ]
@@ -1898,6 +1909,16 @@
   components:
   - type: Sprite
     sprite: _Trauma/Mobs/Ranch/chicken-dragon.rsi
+  # Arcane-Start: The dragon and coral artwork has no separate fallen sprites.
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: hen
+      Critical:
+        Base: hen
+      Dead:
+        Base: hen
+  # Arcane-End
 
 - type: entity
   parent: [ BaseChickenDragon, BaseMobRangedRoosterRanch ]
@@ -1906,6 +1927,16 @@
   components:
   - type: Sprite
     sprite: _Trauma/Mobs/Ranch/chicken-dragon.rsi
+  # Arcane-Start: The dragon and coral artwork has no separate fallen sprites.
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rooster
+      Critical:
+        Base: rooster
+      Dead:
+        Base: rooster
+  # Arcane-End
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 1
   - type: BasicEntityAmmoProvider
@@ -1927,6 +1958,7 @@
   parent: BaseChickenLegendary
   id: BaseChickenCoral
   components:
+  - type: RotationVisuals # Arcane
   - type: MobState
     allowedStates:
     - Alive
@@ -1947,6 +1979,16 @@
     - MobCoralRooster
   - type: Sprite
     sprite: _Trauma/Mobs/Ranch/chicken-coral.rsi
+  # Arcane-Start: The dragon and coral artwork has no separate fallen sprites.
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: chick
+      Critical:
+        Base: chick
+      Dead:
+        Base: chick
+  # Arcane-End
 
 - type: entity
   parent: [ BaseChickenCoral, BaseMobHenRanch ]
@@ -1955,6 +1997,16 @@
   components:
   - type: Sprite
     sprite: _Trauma/Mobs/Ranch/chicken-coral.rsi
+  # Arcane-Start: The dragon and coral artwork has no separate fallen sprites.
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: hen
+      Critical:
+        Base: hen
+      Dead:
+        Base: hen
+  # Arcane-End
 
 - type: entity
   parent: [ BaseChickenCoral, BaseMobRoosterRanch ]
@@ -1963,3 +2015,13 @@
   components:
   - type: Sprite
     sprite: _Trauma/Mobs/Ranch/chicken-coral.rsi
+  # Arcane-Start: The dragon and coral artwork has no separate fallen sprites.
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rooster
+      Critical:
+        Base: rooster
+      Dead:
+        Base: rooster
+  # Arcane-End

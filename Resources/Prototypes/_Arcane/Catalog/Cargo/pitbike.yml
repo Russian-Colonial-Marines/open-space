@@ -1,0 +1,9 @@
+- type: cargoProduct
+  id: ArcanePitbikeCargo
+  icon:
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: vehicle
+  product: ArcanePitbikeShippingCrate
+  cost: 10000
+  category: cargoproduct-category-name-fun
+  group: market

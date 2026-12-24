@@ -169,6 +169,7 @@ namespace Content.Client.Viewport
             }
 
             InvalidateViewport();
+            _sceneScreenshots.Clear(); // Arcane
             _sharpnessShader?.Dispose();
             _sharpnessShader = null;
         }
@@ -211,6 +212,7 @@ namespace Content.Client.Viewport
             DebugTools.AssertNotNull(_viewport);
 
             _viewport!.Render();
+            CaptureQueuedScenes(_viewport); // Arcane
 
             if (_queuedScreenshots.Count != 0)
             {

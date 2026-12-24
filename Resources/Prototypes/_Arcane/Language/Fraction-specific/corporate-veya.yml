@@ -1,0 +1,31 @@
+- type: language
+  id: CorporateVeya
+  speech:
+    color: "#ffce00"
+    fontId: NotoSansSC
+    boldFontId: NotoSansSCBold
+  obfuscation:
+    !type:SyllableObfuscation
+    minSyllables: 1
+    maxSyllables: 5
+    replacement:
+    - 合同
+    - 公社
+    - 社員
+    - 部門
+    - 指令
+    - 通知
+    - 承認
+    - 業務
+    - 管理
+    - 文書
+    - 規約
+    - 情報
+    - コーポ
+    - ベヤ
+    - ア
+    - イ
+    - ウ
+    - エ
+    - オ
+    - カ

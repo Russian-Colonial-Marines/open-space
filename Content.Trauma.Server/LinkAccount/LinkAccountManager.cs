@@ -17,8 +17,13 @@ public sealed partial class LinkAccountManager : ILinkAccountManager
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private UserDbDataManager _userDb = default!;
+    // Arcane-Start
+    [Dependency] private ILogManager _logManager = default!;
+    private ISawmill _sawmill = default!;
+    // Arcane-End
 
     private readonly Dictionary<NetUserId, TimeSpan> _lastRequest = new();
+    private readonly Dictionary<NetUserId, Guid> _latestRequestedCode = new(); // Arcane
     private readonly TimeSpan _minimumWait = TimeSpan.FromSeconds(0.5);
     private readonly Dictionary<NetUserId, SharedRMCPatronFull> _connected = new();
     private readonly List<SharedRMCPatron> _allPatrons = [];
@@ -73,6 +78,10 @@ public sealed partial class LinkAccountManager : ILinkAccountManager
     private void ClientDisconnected(ICommonSession player)
     {
         _connected.Remove(player.UserId);
+        // Arcane-Start
+        _lastRequest.Remove(player.UserId);
+        _latestRequestedCode.Remove(player.UserId);
+        // Arcane-End
     }
 
     private void SendPatronStatus(ICommonSession player)
@@ -83,7 +92,8 @@ public sealed partial class LinkAccountManager : ILinkAccountManager
         SendPatrons(player);
     }
 
-    private void OnRequest(LinkAccountRequestMsg message)
+    // Arcane-Edit-Start: await DB persistence and handle errors on explicit code rotation
+    private async void OnRequest(LinkAccountRequestMsg message)
     {
         var user = message.MsgChannel.UserId;
         var time = _timing.RealTime;
@@ -95,12 +105,23 @@ public sealed partial class LinkAccountManager : ILinkAccountManager
 
         _lastRequest[user] = time;
 
-        var code = Guid.NewGuid();
-        _db.SetLinkingCode(user, code);
+        try
+        {
+            var code = Guid.NewGuid();
+            _latestRequestedCode[user] = code;
+            await _db.SetLinkingCode(user, code);
+            if (_latestRequestedCode.GetValueOrDefault(user) != code || !message.MsgChannel.IsConnected)
+                return;
 
-        var response = new LinkAccountCodeMsg { Code = code };
-        _net.ServerSendMessage(response, message.MsgChannel);
+            var response = new LinkAccountCodeMsg { Code = code };
+            _net.ServerSendMessage(response, message.MsgChannel);
+        }
+        catch (Exception ex)
+        {
+            _sawmill.Error($"Error rotating Discord linking code for {user}: {ex}");
+        }
     }
+    // Arcane-Edit-End
 
     private void OnClearGhostColor(RMCClearGhostColorMsg message)
     {
@@ -233,6 +254,7 @@ public sealed partial class LinkAccountManager : ILinkAccountManager
 
     void IPostInjectInit.PostInject()
     {
+        _sawmill = _logManager.GetSawmill("linkaccount"); // Arcane
         _net.RegisterNetMessage<LinkAccountRequestMsg>(OnRequest);
         _net.RegisterNetMessage<LinkAccountCodeMsg>();
         _net.RegisterNetMessage<LinkAccountStatusMsg>();

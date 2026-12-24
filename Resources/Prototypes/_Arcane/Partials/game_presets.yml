@@ -1,3 +1,7 @@
 - type: gamePreset
   id: Deathmatch
   showInVote: false
+
+- type: gamePreset
+  id: Secret
+  showInVote: false

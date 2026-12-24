@@ -1,0 +1,17 @@
+<Document>
+# Detective’s briefcase
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneBriefcaseDetective" Caption=""/>
+</Box>
+
+## How it works
+Take the briefcase from the detective’s locker and open it like any storage item. It holds a camera, markers, bags, tape and tools for collecting traces. The recorder is separate.
+
+## Example
+At the scene, take out a marker and the camera. Mark and photograph the evidence before picking it up.
+
+## Related equipment
+[textlink="Detective supplies and printing" link="ArcaneForensicsForensicSupplies"]; [textlink="Forensic field kit" link="ArcaneForensicsFieldKit"]; [textlink="Evidence bag box" link="ArcaneForensicsEvidenceBagBox"].
+</Document>

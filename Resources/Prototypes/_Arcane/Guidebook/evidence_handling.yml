@@ -1,0 +1,29 @@
+- type: guideEntry
+  id: ArcaneEvidenceHandlingGuide
+  name: guide-entry-arcane-evidence-handling
+  text: /ServerInfo/_Arcane/Guidebook/Security/EvidenceHandling.xml
+
+- type: guideEntry
+  id: ArcaneForensicEquipmentGuide
+  name: guide-entry-arcane-forensic-equipment
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicEquipment.xml
+
+- type: guideEntry
+  id: ArcaneDetectiveWalkthrough
+  name: guide-entry-arcane-detective-walkthrough
+  text: /ServerInfo/_Arcane/Guidebook/Security/DetectiveWalkthrough.xml
+
+- type: guideEntry
+  id: ArcaneDetectiveBugGuide
+  name: guide-entry-arcane-detective-bug
+  text: /ServerInfo/_Arcane/Guidebook/Security/DetectiveBug.xml
+
+- type: guideEntry
+  id: ArcaneBloodTrakGuide
+  name: guide-entry-arcane-bloodtrak
+  text: /ServerInfo/_Arcane/Guidebook/Security/BloodTrak.xml
+
+- type: guideEntry
+  id: ArcaneForensicControlGuide
+  name: guide-entry-arcane-forensic-control
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicControl.xml

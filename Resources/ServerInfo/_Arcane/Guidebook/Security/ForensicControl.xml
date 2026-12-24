@@ -1,0 +1,33 @@
+<Document>
+# Identify and compare fingerprints
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneFingerprintLift" Caption="Lift: trace from an object"/>
+  <GuideEntityEmbed Entity="ForensicPad" Caption="Pad: reference from a person"/>
+  <GuideEntityEmbed Entity="ArcaneForensicMicroscope" Caption="Microscope: compare results"/>
+</Box>
+
+## 1. Collect and analyze the trace from the scene
+For example, there is a fingerprint on a door handle. Hold a fingerprint lift and left-click the handle. Take the used lift to a powered, anchored microscope, put it in the tray and press “Analyze sample”. Alternatively, use an advanced forensic scanner on the used lift outside an evidence bag. A normal scanner survey is not enough: it shows only which kinds of traces are present.
+
+## 2. Read the station-record result
+Open the completed analysis and expand “Fingerprints”. The instrument looks up traces when you have Security or Detective access and you and the instrument are on the same station. The raw code in the report is for a particular hand; do not compare it character by character with the crew record.
+
+- Full trace: the instrument checks both hand codes in the station records. An exact match links the trace to a record, not to the time of contact or to guilt.
+- Partial trace: only the visible part can be compared. A list of 2–8 compatible records is a set of leads, not an identification. No list does not mean nobody matches.
+- No station-record match: the trace is still evidence. For example, a mechanical hand can leave a code belonging to the prosthesis rather than the wearer.
+
+## 3. Compare a known person directly
+Use this when you have someone to compare, especially if the database did not resolve the trace. Hold a clean forensic pad and left-click the person; if gloves prevent sampling, wait until the hand is accessible. Hold the used pad in your active hand and select the completed lift analysis in the instrument history. Press “Compare reference”. The pad is single-use and stays in your hand; only the lift goes in the tray.
+
+If the button is missing, check that you selected a completed analysis with fingerprints, not a blood or fiber report or a field survey.
+
+## How to read the reference comparison
+- Complete match: a full trace matches the reference. It does not tell you when the print was left.
+- Compatible fragment: the visible part fits; neither the rest of the trace nor the identity is established.
+- No match: the available trace does not match that reference. It does not prove that the person never touched the object.
+
+[textlink="Prints, gloves and prostheses" link="ArcaneForensicsTraceComparison"]
+
+[textlink="Back to working with evidence" link="Forensics"]
+</Document>

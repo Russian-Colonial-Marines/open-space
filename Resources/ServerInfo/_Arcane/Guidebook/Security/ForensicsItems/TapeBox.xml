@@ -1,0 +1,17 @@
+<Document>
+# Tape recorder box
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="BoxTapeRecorder" Caption=""/>
+</Box>
+
+## How it works
+The box in the detective’s locker holds a recorder and up to four cassettes. It cannot record: take out the recorder and insert a cassette. Separate labelled recordings from blanks.
+
+## Example
+Take the box to an interview to carry blanks and preserve completed tapes.
+
+## Related equipment
+[textlink="Tape recorder" link="ArcaneForensicsTapeRecorder"]; [textlink="Cassette" link="ArcaneForensicsCassette"].
+</Document>

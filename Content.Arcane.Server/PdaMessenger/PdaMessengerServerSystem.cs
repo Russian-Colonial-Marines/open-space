@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Arcane.Server.NanoGallery;
 using Content.Arcane.Shared.PdaMessenger;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
@@ -7,6 +8,7 @@ using Content.Server.Station.Systems;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.GameTicking;
 using Content.Shared.Power;
+using Content.Trauma.Common.CCVar;
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
 
@@ -32,12 +34,15 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
     private int _maxMessageLength;
     private int _historyCap;
     private int _nextMessageId;
+    private DateTime? _stationDate;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<PdaMediaRetentionQueryEvent>(OnRetainStationMedia);
+        SubscribeLocalEvent<PdaMessengerTypingRelayEvent>(OnTypingRelay);
         SubscribeLocalEvent<PdaMessengerServerComponent, PowerChangedEvent>(OnPowerChanged, after: [typeof(SingletonDeviceNetServerSystem)]);
         SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetServerConnectedEvent>(OnConnected);
         SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetServerDisconnectedEvent>(OnDisconnected);
@@ -45,33 +50,60 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
         SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerRegisterPayload>>(OnRegister);
         SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerUnregisterPayload>>(OnUnregister);
         SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerSendPayload>>(OnSend);
+        SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerForwardPayload>>(OnForward);
         SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerHistoryRequestPayload>>(OnHistoryRequest);
+
+        SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerGroupPayload>>(OnCreateGroup);
+        SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerAddGroupMembersPayload>>(OnAddGroupMembers);
+        SubscribeLocalEvent<PdaMessengerServerComponent, DeviceNetworkPacketEvent<PdaMessengerMutationPayload>>(OnMutation);
 
         Subs.CVar(_config, ArcanePdaMessengerCVars.Enabled, value => _enabled = value, true);
         Subs.CVar(_config, ArcanePdaMessengerCVars.MaxMessageLength, value => _maxMessageLength = value, true);
         Subs.CVar(_config, ArcanePdaMessengerCVars.HistoryCap, value => _historyCap = Math.Max(1, value), true);
+
+        // Same station calendar as PdaSystem and NanoGallery; not a client's local clock.
+        Subs.CVar(_config, TraumaCVars.YearOffset, years => _stationDate = DateTime.Today.AddYears(years), true);
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
+        _typing.Clear();
+        _expiredTyping.Clear();
+        _nextTypingPoll = TimeSpan.Zero;
         _nextMessageId = 0;
+        _nextGroupId = 0;
+        var histories = AllEntityQuery<PdaMessengerStationHistoryComponent>();
+        while (histories.MoveNext(out _, out var history))
+        {
+            history.Conversations.Clear();
+            history.GroupHistoryStarts.Clear();
+            history.UserConversations.Clear();
+        }
+    }
+
+    private void OnRetainStationMedia(ref PdaMediaRetentionQueryEvent query)
+    {
+        var histories = AllEntityQuery<PdaMessengerStationHistoryComponent>();
+        while (query.HasCandidates && histories.MoveNext(out _, out var history))
+        {
+            foreach (var thread in history.Conversations.Values)
+            foreach (var post in thread.Messages)
+                query.Retain(post.ImageId);
+        }
     }
 
     private void OnPowerChanged(Entity<PdaMessengerServerComponent> ent, ref PowerChangedEvent args)
     {
         if (!args.Powered)
-        {
             ClearDirectory(ent);
-            NotifyStationServerChanged(ent);
-        }
-        else if (_singletonServer.IsActiveServer(ent))
-        {
-            NotifyStationServerChanged(ent);
-        }
+
+        // An inactive primary can reclaim the relay when it regains power.
+        NotifyStationServerChanged(ent);
     }
 
     private void OnConnected(Entity<PdaMessengerServerComponent> ent, ref DeviceNetServerConnectedEvent args)
     {
+        BindStationHistory(ent);
         NotifyStationServerChanged(ent);
     }
 
@@ -89,7 +121,7 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
 
     private void OnRegister(Entity<PdaMessengerServerComponent> ent, ref DeviceNetworkPacketEvent<PdaMessengerRegisterPayload> args)
     {
-        if (!CanHandlePackets(ent))
+        if (!TryPreparePacketHandling(ent))
             return;
 
         var user = args.Data.User;
@@ -101,6 +133,7 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
 
         ent.Comp.Directory[user.UserId] = new PdaMessengerDirectoryEntry(
             args.SenderAddress,
+            args.Sender.Owner,
             user,
             _timing.CurTime,
             args.Data.Listed);
@@ -152,7 +185,7 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
 
     private void OnUnregister(Entity<PdaMessengerServerComponent> ent, ref DeviceNetworkPacketEvent<PdaMessengerUnregisterPayload> args)
     {
-        if (!CanHandlePackets(ent))
+        if (!TryPreparePacketHandling(ent))
             return;
 
         if (!ent.Comp.Directory.TryGetValue(args.Data.UserId, out var existing) || existing.Address != args.SenderAddress)
@@ -168,39 +201,66 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
 
     private void OnSend(Entity<PdaMessengerServerComponent> ent, ref DeviceNetworkPacketEvent<PdaMessengerSendPayload> args)
     {
-        if (!CanHandlePackets(ent))
+        if (!TryPreparePacketHandling(ent))
             return;
 
         var data = args.Data;
         var text = data.Text.Trim();
-
-        // Sender details are authoritative from the directory so a PDA can only send as its mounted card.
-        if (data.SenderId == data.RecipientId
-            || !ent.Comp.Directory.TryGetValue(data.SenderId, out var sender)
-            || sender.Address != args.SenderAddress
-            || !ent.Comp.Directory.TryGetValue(data.RecipientId, out var recipient)
-            || text.Length == 0
-            || text.Length > _maxMessageLength)
-        {
+        if (data.SenderId == data.RecipientId ||
+            !ent.Comp.Directory.TryGetValue(data.SenderId, out var sender) ||
+            sender.Loader != args.Sender.Owner || sender.Address != args.SenderAddress ||
+            text.Length == 0 && data.ImageId == null || text.Length > _maxMessageLength)
             return;
+
+        PdaMessengerConversation conversation;
+        if (data.RecipientId.StartsWith(PdaMessengerConversation.GroupPrefix, StringComparison.Ordinal))
+        {
+            if (!ent.Comp.Conversations.TryGetValue(data.RecipientId, out var group) || !group.IsGroup ||
+                !group.Participants.Exists(contact => contact.UserId == data.SenderId))
+                return;
+
+            conversation = group;
+        }
+        else
+        {
+            if (!ent.Comp.Directory.TryGetValue(data.RecipientId, out var recipient) ||
+                _cartridges.Blocks(recipient.Loader, data.RecipientId, data.SenderId) ||
+                _cartridges.Blocks(sender.Loader, data.SenderId, data.RecipientId))
+                return;
+
+            var id = PdaMessengerConversation.GetId(data.SenderId, data.RecipientId);
+            if ((!recipient.Listed || data.ReplyToId != null) && !ent.Comp.Conversations.ContainsKey(id))
+                return;
+
+            conversation = GetOrCreateConversation(ent, sender.Contact, recipient.Contact);
         }
 
-        var conversation = GetOrCreateConversation(ent, sender.Contact, recipient.Contact);
-        var message = new PdaMessengerMessage(_nextMessageId++, sender.Contact.UserId, text, _gameTicker.RoundDuration());
+        if (data.ReplyToId is { } reply &&
+            (reply < FirstVisibleMessageId(ent.Comp, conversation.Id, data.SenderId) ||
+             !conversation.Messages.Exists(post => post.Id == reply && post.GroupMembersAdded == null)))
+            return;
+
+        var message = new PdaMessengerMessage(_nextMessageId++, sender.Contact.UserId, text, _gameTicker.RoundDuration(),
+            data.ImageId, data.ReplyToId) { SentOn = _stationDate };
         if (!conversation.AddMessage(message, _historyCap))
             return;
 
-        Deliver(ent, conversation, message, recipient);
         Deliver(ent, conversation, message, sender);
+        foreach (var member in conversation.Participants)
+        {
+            if (member.UserId != data.SenderId && ent.Comp.Directory.TryGetValue(member.UserId, out var target))
+                Deliver(ent, conversation, message, target);
+        }
     }
 
     private void OnHistoryRequest(Entity<PdaMessengerServerComponent> ent, ref DeviceNetworkPacketEvent<PdaMessengerHistoryRequestPayload> args)
     {
-        if (!CanHandlePackets(ent))
+        if (!TryPreparePacketHandling(ent))
             return;
 
         var userId = args.Data.UserId;
-        if (!ent.Comp.Directory.TryGetValue(userId, out var user) || user.Address != args.SenderAddress)
+        if (!ent.Comp.Directory.TryGetValue(userId, out var user) ||
+            user.Loader != args.Sender.Owner || user.Address != args.SenderAddress)
             return;
 
         var knownMessageIds = args.Data.KnownMessageIds;
@@ -210,38 +270,51 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
         {
             foreach (var id in ids)
             {
-                if (!ent.Comp.Conversations.TryGetValue(id, out var conversation) || conversation.Messages.Count == 0)
+                if (!ent.Comp.Conversations.TryGetValue(id, out var conversation) ||
+                    !conversation.Participants.Exists(participant => participant.UserId == userId))
                     continue;
+
+                if (!args.Data.Revisions.TryGetValue(id, out var revision) || revision != conversation.Revision)
+                {
+                    conversations.Add(SnapshotFor(ent.Comp, conversation, userId));
+                    continue;
+                }
 
                 knownMessageIds.TryGetValue(id, out var known);
 
-                var deltaMessages = new List<PdaMessengerMessage>();
-                for (var i = 0; i < conversation.Messages.Count; i++)
+                var firstVisible = FirstVisibleMessageId(ent.Comp, conversation.Id, userId);
+                var delta = new List<PdaMessengerMessage>();
+                foreach (var msg in conversation.Messages)
                 {
-                    var msg = conversation.Messages[i];
-                    if (known == null || !known.Contains(msg.Id))
-                        deltaMessages.Add(msg);
+                    if (msg.Id >= firstVisible && known?.Contains(msg.Id) != true)
+                        delta.Add(VisibleQuote(msg, firstVisible));
                 }
 
-                if (deltaMessages.Count == 0)
-                    continue;
-
-                conversations.Add(new PdaMessengerConversation
-                {
-                    Id = conversation.Id,
-                    Participants = new List<PdaMessengerContact>(conversation.Participants),
-                    Messages = deltaMessages,
-                });
+                if (delta.Count > 0)
+                    conversations.Add(SnapshotFor(ent.Comp, conversation, userId, delta));
             }
         }
 
-        if (conversations.Count == 0)
+        // Revisions are scoped to this station on the card. Only group membership absence is a revocation.
+        List<string>? revoked = null;
+        foreach (var id in args.Data.Revisions.Keys)
+        {
+            if (!id.StartsWith(PdaMessengerConversation.GroupPrefix, StringComparison.Ordinal) ||
+                ent.Comp.Conversations.TryGetValue(id, out var group) && group.IsGroup &&
+                group.Participants.Exists(participant => participant.UserId == userId))
+                continue;
+
+            (revoked ??= new List<string>()).Add(id);
+        }
+
+        if (conversations.Count == 0 && revoked == null)
             return;
 
         var reply = new PdaMessengerHistoryPayload
         {
             UserId = userId,
             Conversations = conversations,
+            RevokedGroupIds = revoked,
             CountUnread = args.Data.CountUnread,
         };
         _deviceNetwork.SendPacket(ent.Owner, args.SenderAddress, ref reply);
@@ -258,7 +331,10 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
             RecipientId = recipient.Contact.UserId,
             ConversationId = conversation.Id,
             Participants = new List<PdaMessengerContact>(conversation.Participants),
-            Message = message,
+            Message = VisibleQuote(message, FirstVisibleMessageId(ent.Comp, conversation.Id, recipient.Contact.UserId)),
+            Revision = conversation.Revision,
+            Title = conversation.Title,
+            CreatorId = conversation.CreatorId,
         };
         _deviceNetwork.SendPacket(ent.Owner, recipient.Address, ref payload);
     }
@@ -355,8 +431,23 @@ public sealed partial class PdaMessengerServerSystem : EntitySystem
             _cartridges.NotifyStationServerChanged(station);
     }
 
-    private bool CanHandlePackets(Entity<PdaMessengerServerComponent> ent)
+    private bool BindStationHistory(Entity<PdaMessengerServerComponent> ent)
     {
-        return _enabled && _singletonServer.IsActiveServer(ent) && _power.IsPowered(ent);
+        if (_station.GetOwningStation(ent.Owner) is not { } station)
+            return false;
+
+        var history = EnsureComp<PdaMessengerStationHistoryComponent>(station);
+        if (ReferenceEquals(ent.Comp.Conversations, history.Conversations))
+            return true;
+
+        // Directory addresses are relay-local. In particular, do not carry them along if the device changes stations.
+        ClearDirectory(ent);
+        ent.Comp.Conversations = history.Conversations;
+        ent.Comp.GroupHistoryStarts = history.GroupHistoryStarts;
+        ent.Comp.UserConversations = history.UserConversations;
+        return true;
     }
+
+    private bool TryPreparePacketHandling(Entity<PdaMessengerServerComponent> ent)
+        => _enabled && _singletonServer.IsActiveServer(ent) && _power.IsPowered(ent) && BindStationHistory(ent);
 }

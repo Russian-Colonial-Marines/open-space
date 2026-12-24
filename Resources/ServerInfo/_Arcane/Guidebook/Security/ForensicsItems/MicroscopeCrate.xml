@@ -1,0 +1,17 @@
+<Document>
+# Cargo order: standalone microscope
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneCrateForensicMicroscope" Caption=""/>
+</Box>
+
+## How it works
+Order the standalone microscope in Cargo’s Security category for 1200 credits. This is one flatpack, without field kits. Unpack it with a multitool and install within reach of power.
+
+## Example
+If only the microscope is missing, order it without the laboratory resupply kit.
+
+## Related equipment
+[textlink="Forensic microscope flatpack" link="ArcaneForensicsMicroscopeFlatpack"]; [textlink="Forensic microscope" link="ArcaneForensicsMicroscope"]; [textlink="Cargo order: forensic laboratory" link="ArcaneForensicsLabCrate"].
+</Document>

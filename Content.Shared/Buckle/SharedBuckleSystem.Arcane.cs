@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Movement.Events;
 
 namespace Content.Shared.Buckle;
 
@@ -34,3 +35,9 @@ public abstract partial class SharedBuckleSystem
         Dirty(strap);
     }
 }
+
+/// <summary>
+/// Lets a strap with the static movement block disabled veto its rider's current movement permission.
+/// </summary>
+[ByRefEvent]
+public readonly record struct StrapRiderMoveAttemptEvent(UpdateCanMoveEvent Movement);

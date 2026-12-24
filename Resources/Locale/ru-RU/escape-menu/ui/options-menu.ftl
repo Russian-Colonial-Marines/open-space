@@ -349,11 +349,18 @@ ui-options-admin-overlay-ghost-fade-distance = Расстояние от кур�
 ui-options-admin-overlay-ghost-hide-distance = Расстояние от курсора до скрытия админ оверлея.
 ui-options-admin-strip-overlay-title = Оверлей обыска
 ui-options-admin-strip-overlay-setting = Показывать админ-вид обыска по умолчанию
-arcane-ui-options-lighting-shader-quality-strong = Сильный
 
 ui-options-function-swap-hands-reverse = Поменять руки (другое направление)
 
 ui-options-general-discord = Discord
+
+# Arcane-Start
 arcane-ui-options-lighting-shader-quality = Качество шейдера освещения:
 arcane-ui-options-lighting-shader-quality-none = Выкл.
 arcane-ui-options-lighting-shader-quality-silly = Шуточное
+arcane-ui-options-lighting-shader-quality-strong = Сильный
+arcane-ui-options-lighting-halo-samples = Количество выборок ореолов освещения:
+arcane-ui-options-lighting-halo-samples-16 = 16 (Резкие / Макс. FPS)
+arcane-ui-options-lighting-halo-samples-32 = 32 (Средние)
+arcane-ui-options-lighting-halo-samples-64 = 64 (Плавные)
+# Arcane-End

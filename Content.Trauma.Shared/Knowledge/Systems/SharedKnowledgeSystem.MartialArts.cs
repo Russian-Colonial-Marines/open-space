@@ -175,11 +175,10 @@ public abstract partial class SharedKnowledgeSystem
 
     // Arcane-Start
     /// <summary>
-    /// An art kept solely for its progress cannot be selected until it is learned or granted again.
+    /// An art with no effective levels cannot be selected, even if its knowledge unit exists.
     /// </summary>
     public bool IsDormantMartialArt(Entity<KnowledgeComponent> unit)
-        => unit.Comp.Experience > 0 && unit.Comp.LearnedLevel == 0 && unit.Comp.EquipmentLevel <= 0 &&
-           unit.Comp.TemporaryLevel <= 0 && unit.Comp.RoleBonus <= 0 && unit.Comp.AntagBonus <= 0 && _artQuery.HasComp(unit);
+        => unit.Comp.NetLevel == KnowledgeComponent.MinSkillLevel && _artQuery.HasComp(unit);
 
     public void RefreshRetainedMartialArt(Entity<KnowledgeContainerComponent> brain, Entity<KnowledgeComponent> unit, bool wasDormant = false)
     {

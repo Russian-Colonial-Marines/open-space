@@ -8,6 +8,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Content.Arcane.Common.Disease.Components; // Arcane
 
 namespace Content.Goobstation.Shared.Disease.Systems;
 
@@ -356,6 +357,11 @@ public abstract partial class SharedDiseaseSystem : EntitySystem
     /// </summary>
     public bool TryInfect(Entity<DiseaseCarrierComponent?> ent, EntityUid disease, bool force = false)
     {
+        // Arcane-Start
+        if (HasComp<DiseaseImmuneComponent>(ent))
+            return false;
+        // Arcane-End
+
         if (force)
             ent.Comp ??= EnsureComp<DiseaseCarrierComponent>(ent);
 

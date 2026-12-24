@@ -1,0 +1,17 @@
+<Document>
+# Evidence bag
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneEvidenceBag" Caption=""/>
+</Box>
+
+## How it works
+Take a bag from the box or print one at the security techfab. Put it within reach and use the evidence in your active hand on it; the bag seals automatically. Holds one item up to Large, but not another bag, storage container or scanner. Attach a separate paper label through the context menu. To recover the original, hold the bag and press Z or choose Tear open; the bag is destroyed.
+
+## Example
+Seal the crowbar and add a sheet reading “Case 12, marker 2, cargo airlock, 12:16.”
+
+## Related equipment
+[textlink="Evidence bag box" link="ArcaneForensicsEvidenceBagBox"]; [textlink="Forensic field scanner" link="ArcaneForensicsFieldScanner"]; [textlink="Forensic field kit" link="ArcaneForensicsFieldKit"]; [textlink="Filing cabinet" link="ArcaneForensicsFilingCabinet"].
+</Document>

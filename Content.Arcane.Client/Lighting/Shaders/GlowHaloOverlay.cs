@@ -72,6 +72,8 @@ public sealed partial class GlowHaloOverlay : Overlay
     private readonly HaloDepthPass _hoverLayers;
     private IRenderTexture? _hoverTarget;
     private bool _strong;
+    private int _rayCount = 32;
+    private float _haloBoost = 1.0f;
 
     private readonly OverlayResourceCache<ViewportGlow> _viewports = new();
     private readonly HashSet<ViewportGlow> _activeViewports = new();
@@ -109,10 +111,10 @@ public sealed partial class GlowHaloOverlay : Overlay
         _spriteQuery = _entities.GetEntityQuery<SpriteComponent>();
         _ghostQuery = _entities.GetEntityQuery<GhostComponent>();
 
-        _unshadedHalo = _prototypes.Index(UnshadedHaloShader).Instance();
-        _lightHalo = _prototypes.Index(LightHaloShader).Instance();
-        _unshadedSpriteHalo = _prototypes.Index(UnshadedSpriteHaloShader).Instance();
-        _lightSpriteHalo = _prototypes.Index(LightSpriteHaloShader).Instance();
+        _unshadedHalo = _prototypes.Index(UnshadedHaloShader).Instance().Duplicate();
+        _lightHalo = _prototypes.Index(LightHaloShader).Instance().Duplicate();
+        _unshadedSpriteHalo = _prototypes.Index(UnshadedSpriteHaloShader).Instance().Duplicate();
+        _lightSpriteHalo = _prototypes.Index(LightSpriteHaloShader).Instance().Duplicate();
         _hoverLayers = new HaloDepthPass<HoverPass>(this, 0);
 
         _passes =
@@ -140,6 +142,7 @@ public sealed partial class GlowHaloOverlay : Overlay
             OverlayManager.AddOverlay(pass);
 
         _cfg.OnValueChanged(ArcaneCCVars.LightingShaderQuality, OnQualityChanged, true);
+        _cfg.OnValueChanged(ArcaneCCVars.LightingHaloSamples, OnHaloSamplesChanged, true);
     }
 
     private void OnQualityChanged(int quality)
@@ -150,6 +153,41 @@ public sealed partial class GlowHaloOverlay : Overlay
             RestoreLayers();
             _layers.Clear();
         }
+    }
+
+    private void OnHaloSamplesChanged(int samples)
+    {
+        // Приводим к ближайшему допустимому значению: 16, 32 или 64 выборки
+        var clamped = samples switch
+        {
+            <= 24 => 16, // 8 лучей x 2 кольца (резкий лучистый свет, в 9 раз быстрее оригинала)
+            <= 48 => 32, // 16 лучей x 2 кольца (сбалансированный, в 4.5 раза быстрее)
+            _ => 64,     // 32 луча x 2 кольца (максимум плавности, в 2.25 раза быстрее)
+        };
+
+        _rayCount = clamped / 2;
+        _haloBoost = clamped switch
+        {
+            16 => 1.45f, // Компенсация яркости при 16 выборках
+            32 => 1.20f, // Компенсация яркости при 32 выборках
+            _ => 1.00f,  // Базовая яркость при 64 выборках
+        };
+
+        ApplyHaloParams(_unshadedHalo);
+        ApplyHaloParams(_lightHalo);
+        ApplyHaloParams(_unshadedSpriteHalo);
+        ApplyHaloParams(_lightSpriteHalo);
+
+        foreach (var shader in _lampPool)
+            ApplyHaloParams(shader);
+        foreach (var shader in _glowPool)
+            ApplyHaloParams(shader);
+    }
+
+    private void ApplyHaloParams(ShaderInstance shader)
+    {
+        shader.SetParameter("ray_count", _rayCount);
+        shader.SetParameter("halo_boost", _haloBoost);
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -351,7 +389,11 @@ public sealed partial class GlowHaloOverlay : Overlay
         var pool = key.Lamp ? _lampPool : _glowPool;
         var index = key.Lamp ? _lampsUsed++ : _glowsUsed++;
         if (index == pool.Count)
-            pool.Add((key.Lamp ? _lightSpriteHalo : _unshadedSpriteHalo).Duplicate());
+        {
+            var created = (key.Lamp ? _lightSpriteHalo : _unshadedSpriteHalo).Duplicate();
+            ApplyHaloParams(created);
+            pool.Add(created);
+        }
 
         shader = pool[index];
         shader.SetParameter("frame_size", key.FrameSize);
@@ -359,6 +401,7 @@ public sealed partial class GlowHaloOverlay : Overlay
         _active.Add(key, shader);
         return shader;
     }
+
 
     private void PruneLayerCache(TimeSpan now)
     {
@@ -668,6 +711,11 @@ public sealed partial class GlowHaloOverlay : Overlay
     {
         RestoreLayers();
         _cfg.UnsubValueChanged(ArcaneCCVars.LightingShaderQuality, OnQualityChanged);
+        _cfg.UnsubValueChanged(ArcaneCCVars.LightingHaloSamples, OnHaloSamplesChanged);
+        _unshadedHalo.Dispose();
+        _lightHalo.Dispose();
+        _unshadedSpriteHalo.Dispose();
+        _lightSpriteHalo.Dispose();
         foreach (var shader in _lampPool)
             shader.Dispose();
         foreach (var shader in _glowPool)

@@ -1,0 +1,19 @@
+<Document>
+# Detective listening bug
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBug" Caption=""/>
+</Box>
+
+## How it works
+With Security access, hold a receiver in the active hand and click the bug first. Pick it up, turn it on in hand and put it down. It listens within three tiles and respects sound barriers; it will not listen while held or stored.
+
+After the 2500-point Security Equipment research, the bug, ordinary tape recorder and detective receiver can be printed at Research or Security fabricators and the protolathe.
+
+## Example
+Set the linked, powered-on bug in the room and start recording separately on the receiver.
+
+## Related equipment
+[textlink="Detective receiver" link="ArcaneForensicsListeningReceiver"]; [textlink="Linking the bug and receiver" link="ArcaneDetectiveBugGuide"].
+</Document>

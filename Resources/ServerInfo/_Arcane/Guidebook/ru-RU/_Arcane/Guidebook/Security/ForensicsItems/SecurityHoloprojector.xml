@@ -1,0 +1,17 @@
+<Document>
+# Голопроектор СБ
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="HoloprojectorSecurity" Caption=""/>
+</Box>
+
+## Как работает
+Достаньте проектор из чемоданчика детектива. Держа его в руке, примените к свободной клетке, чтобы поставить голографическую преграду. Преграда непрочная, а установка тратит заряд.
+
+## Пример
+Перекройте проход к разлитой крови, пока снимаете образец.
+
+## Что используется вместе
+[textlink="Чемоданчик детектива" link="ArcaneForensicsBriefcase"]; [textlink="Полицейская лента" link="ArcaneForensicsPoliceTape"]; [textlink="Нумерованные маркеры" link="ArcaneForensicsEvidenceMarkers"].
+</Document>

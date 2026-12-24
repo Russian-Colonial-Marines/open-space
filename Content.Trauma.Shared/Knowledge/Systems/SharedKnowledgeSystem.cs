@@ -402,6 +402,7 @@ public abstract partial class SharedKnowledgeSystem : CommonKnowledgeSystem
     {
         // Arcane-Edit-Start
         var previous = ent.Comp.LearnedLevel;
+        var wasDormant = IsDormantMartialArt(ent);
         while (ent.Comp.LearnedLevel < cap && ent.Comp.Experience >= ent.Comp.ExperienceCost)
         // Arcane-Edit-End
         {
@@ -419,7 +420,11 @@ public abstract partial class SharedKnowledgeSystem : CommonKnowledgeSystem
 
         // Arcane-Edit-Start
         if (previous != ent.Comp.LearnedLevel)
+        {
             SkillPopup(Loc.GetString("knowledge-level-up-popup", ("knowledge", Name(ent)), ("mastery", ent.Comp.LearnedLevel)), target);
+            if (GetContainer(target) is { } brain)
+                RefreshRetainedMartialArt(brain, ent, wasDormant);
+        }
         // Arcane-Edit-End
     }
 
@@ -473,8 +478,10 @@ public abstract partial class SharedKnowledgeSystem : CommonKnowledgeSystem
         {
             if (existing.Comp.LearnedLevel < level)
             {
+                var wasDormant = IsDormantMartialArt(existing); // Arcane
                 existing.Comp.LearnedLevel = Math.Clamp(level, KnowledgeComponent.MinSkillLevel, existing.Comp.MaxLevel); // Arcane-Edit: existing.Comp.LearnedLevel = level; > existing.Comp.LearnedLevel = Math.Clamp(level, KnowledgeComponent.MinSkillLevel, existing.Comp.MaxLevel);
                 Dirty(existing, existing.Comp);
+                RefreshRetainedMartialArt(ent, existing, wasDormant); // Arcane
                 // Arcane-Start
                 if (_langQuery.HasComp(existing) && ent.Comp.Holder is { } speaker)
                     RefreshBorgLanguages(speaker);
@@ -522,8 +529,10 @@ public abstract partial class SharedKnowledgeSystem : CommonKnowledgeSystem
 
         mastery += GetMastery(unit.Comp.LearnedLevel);
         var level = GetInverseMastery(mastery);
+        var wasDormant = IsDormantMartialArt(unit); // Arcane
         unit.Comp.LearnedLevel = Math.Clamp(level, KnowledgeComponent.MinSkillLevel, unit.Comp.MaxLevel); // Arcane-Edit: unit.Comp.LearnedLevel = Math.Min(level, 100); > unit.Comp.LearnedLevel = Math.Clamp(level, KnowledgeComponent.MinSkillLevel, unit.Comp.MaxLevel);
         Dirty(unit);
+        RefreshRetainedMartialArt(ent, unit, wasDormant); // Arcane
         return unit;
     }
 

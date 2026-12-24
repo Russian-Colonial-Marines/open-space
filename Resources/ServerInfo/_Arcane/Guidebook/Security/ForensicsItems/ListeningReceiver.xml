@@ -1,0 +1,19 @@
+<Document>
+# Detective receiver
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneDetectiveReceiver" Caption=""/>
+</Box>
+
+## How it works
+Link the receiver by using it on a bug. Examine with Shift+left-click. If there is a signal (within 18 tiles on the same map), open the receiver, check the cassette and select Record. It records around the bug rather than around itself.
+
+After the 2500-point Security Equipment research, the bug, ordinary tape recorder and detective receiver can be printed at Research or Security fabricators and the protolathe.
+
+## Example
+A received signal does not mean the cassette is recording.
+
+## Related equipment
+[textlink="Detective listening bug" link="ArcaneForensicsListeningBug"]; [textlink="Linking the bug and receiver" link="ArcaneDetectiveBugGuide"]; [textlink="Cassette" link="ArcaneForensicsCassette"].
+</Document>

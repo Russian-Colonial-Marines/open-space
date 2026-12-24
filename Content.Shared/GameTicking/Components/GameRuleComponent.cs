@@ -80,14 +80,21 @@ public record struct GameRule(TimeSpan StartTime, EntityUid Uid, GameRuleLifeSta
     public TimeSpan StartTime { get; private set; } = StartTime;
 
     /// <summary>
-    /// EntityUid for this GameRule, it's cheaper memory wise to store an int over the whole ass ProtoId, which is available through MetaDataComp lookup...
+    /// Used to look up the rule while its entity still exists. <!-- Arcane-Edit: Prototype from live metadata only > Live entity lookup. -->
     /// </summary>
     public readonly EntityUid Uid = Uid;
 
     /// <summary>
-    /// The time that this rule has started, or was added if it hasn't started yet!
+    /// A rule may end before it has started. <!-- Arcane-Edit: Addition or start time > Rule lifecycle stage. -->
     /// </summary>
     public GameRuleLifeStage LifeStage { get; private set; } = LifeStage;
+
+    // Arcane-Start
+    /// <summary>
+    /// The prototype of a started rule, retained after the entity is deleted.
+    /// </summary>
+    public EntProtoId? StartedPrototype { get; init; }
+    // Arcane-End
 
     /// <summary>
     /// Marks that this GameRule has been started.

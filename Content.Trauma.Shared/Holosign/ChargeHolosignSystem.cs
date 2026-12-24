@@ -16,6 +16,7 @@ namespace Content.Trauma.Shared.Holosign;
 public sealed partial class ChargeHolosignSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private INetManager _net = default!; // Arcane
     [Dependency] private SharedChargesSystem _charges = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -77,6 +78,19 @@ public sealed partial class ChargeHolosignSystem : EntitySystem
         _charges.AddCharges((ent, charges), added);
     }
 
+    // Arcane-Start: Forget signs deleted outside their projector's own recall path
+    [SubscribeLocalEvent]
+    private void OnPlacedSignTerminating(Entity<ChargeHolosignPlacedSignComponent> ent, ref EntityTerminatingEvent args)
+    {
+        var owner = ent.Comp.Projector;
+        if (TerminatingOrDeleted(owner) || !TryComp<ChargeHolosignProjectorComponent>(owner, out var projector))
+            return;
+
+        if (projector.Signs.Remove(ent.Owner))
+            Dirty(owner, projector);
+    }
+    // Arcane-End
+
     public bool TryPlaceSign(Entity<ChargeHolosignProjectorComponent, LimitedChargesComponent> ent, EntityCoordinates coords, EntityUid user)
     {
         if (!_charges.TryUseCharge((ent, ent.Comp2)))
@@ -86,6 +100,10 @@ public sealed partial class ChargeHolosignSystem : EntitySystem
         }
 
         var placed = PredictedSpawnAtPosition(ent.Comp1.SignProto, coords);
+        // Arcane-Start: Track owner on the authoritative sign only
+        if (_net.IsServer)
+            EnsureComp<ChargeHolosignPlacedSignComponent>(placed).Projector = ent.Owner;
+        // Arcane-End
         ent.Comp1.Signs.Add(placed);
         Dirty(ent, ent.Comp1);
         return true;

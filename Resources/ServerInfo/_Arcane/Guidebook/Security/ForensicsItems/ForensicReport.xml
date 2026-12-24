@@ -1,0 +1,17 @@
+<Document>
+# Forensic analysis report
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ForensicReportPaper" Caption=""/>
+</Box>
+
+## How it works
+Select a completed analysis in the microscope or advanced scanner and choose Print selected scan. A field survey only tells you what traces to collect; it cannot produce a full report. Read the printout from its board card; it does not replace the original or prove guilt on its own.
+
+## Example
+Pin the fiber report next to a photograph of where the sample was collected.
+
+## Related equipment
+[textlink="Forensic microscope" link="ArcaneForensicsMicroscope"]; [textlink="Advanced forensic scanner" link="ArcaneForensicsAdvancedScanner"]; [textlink="Evidence board" link="ArcaneDetectiveBoardGuide"].
+</Document>

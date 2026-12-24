@@ -1,0 +1,12 @@
+pda-messenger-ui-send-image = Отправка изображения
+pda-messenger-ui-image-caption = Подпись
+pda-messenger-ui-cancel = Отмена
+pda-messenger-ui-reply-to = Ответ: { $name }
+pda-messenger-ui-forward-search = Поиск получателей
+pda-messenger-ui-forward-no-recipients = Нет доступных получателей.
+pda-messenger-ui-forward-change-recipient = Сменить получателя
+pda-messenger-ui-forward-hide-author = Скрыть имя автора
+pda-messenger-ui-cancel-forward = Отменить пересылку
+pda-messenger-ui-forwarded = Переслано
+pda-messenger-ui-forwarded-with-author = Переслано · { $name }
+pda-messenger-ui-forward-failed = Не удалось переслать. Откройте исходное сообщение и выберите «Переслать» заново.

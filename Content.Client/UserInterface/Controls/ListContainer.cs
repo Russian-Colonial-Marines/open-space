@@ -386,17 +386,21 @@ public class ListContainer : Control
 
 public sealed class ListContainerButton : ContainerButton, IEntityControl
 {
+    public const string StylePropertyRowColor = "list-row-color"; // Arcane
+
     public readonly ListData Data;
 
     public readonly int Index;
     // public PanelContainer Background;
+
+    private readonly StyleBoxFlat _rowBox = new(Color.White); // Arcane
 
     public ListContainerButton(ListData data, int index)
     {
         AddStyleClass(StyleClassButton);
         Data = data;
         Index = index;
-        StyleBoxOverride = new StyleBoxFlat(Color.White);
+        StyleBoxOverride = _rowBox; // Arcane-Edit: Fixed white box > theme-tinted flat row box
         // AddChild(Background = new PanelContainer
         // {
         //     HorizontalExpand = true,
@@ -404,6 +408,14 @@ public sealed class ListContainerButton : ContainerButton, IEntityControl
         //     PanelOverride = new StyleBoxFlat {BackgroundColor = new Color(55, 55, 68)}
         // });
     }
+
+    // Arcane-Start
+    protected override void StylePropertiesChanged()
+    {
+        base.StylePropertiesChanged();
+        _rowBox.BackgroundColor = StylePropertyDefault(StylePropertyRowColor, Color.White);
+    }
+    // Arcane-End
 
     public EntityUid? UiEntity => (Data as EntityListData)?.Uid;
 }

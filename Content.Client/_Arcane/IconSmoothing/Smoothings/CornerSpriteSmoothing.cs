@@ -31,6 +31,12 @@ public partial class CornerSpriteSmoothing : ISpriteSmoothState
     [DataField]
     public ProtoId<ShaderPrototype>? Shader { get; set; }
 
+    /// <summary>
+    /// Optional atlas for the smoothing layers, independent of the sprite's base RSI.
+    /// </summary>
+    [DataField]
+    public ResPath? RsiPath { get; set; }
+
     public virtual void InitializeStates(Entity<SpriteComponent> entity, SpriteSystem sprite)
     {
         // TODO: This should use Direction some day...
@@ -51,7 +57,10 @@ public partial class CornerSpriteSmoothing : ISpriteSmoothState
     protected virtual void InitializeOffset(Entity<SpriteComponent> entity, SpriteSystem sprite, DirectionOffset offset)
     {
         var key = GetCornerLayerKey(offset);
-        sprite.LayerMapSet(entity.AsNullable(), key, sprite.AddRsiLayer(entity.AsNullable(), GetState(0, 0), index: Index));
+        var index = RsiPath is { } path
+            ? sprite.AddRsiLayer(entity.AsNullable(), GetState(0, 0), path, index: Index)
+            : sprite.AddRsiLayer(entity.AsNullable(), GetState(0, 0), index: Index);
+        sprite.LayerMapSet(entity.AsNullable(), key, index);
         sprite.LayerSetDirOffset(entity.AsNullable(), key, offset);
     }
 

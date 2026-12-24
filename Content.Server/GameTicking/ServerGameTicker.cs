@@ -109,6 +109,11 @@ namespace Content.Server.GameTicking
             base.Update(frameTime);
             UpdateRoundFlow(frameTime);
             UpdateGameRules();
+
+            // Arcane-Start: Queue changes can update the public count without an admission.
+            if (_lastBroadcastPlayerCount != PublicPlayerCount)
+                UpdateInfoText();
+            // Arcane-End
         }
 
         public static int GetRoundId(IEntitySystemManager esm)

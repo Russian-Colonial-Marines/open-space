@@ -1,7 +1,6 @@
 job-name-alt-assistant-2 = посетитель
-job-name-alt-botanist-3 = Фермер
-job-name-alt-seccadet-4 = кадет СБ
-job-name-alt-borg-3 = Робот
+job-name-alt-botanist-3 = фермер
+job-name-alt-borg-3 = робот
 
 job-alt-title-reminder = Мы не рекомендуем вам использовать звание [color=#33ccff]"{ $altTitle }"[/color] в качестве предлога для того, чтобы отказываться от вашей основной работы (ваша должность - [color=#ffffff]{ $jobName }[/color]).
 job-name-alt-medical-1 = хирург
@@ -146,7 +145,7 @@ job-name-alt-brigmedic-4 = медик брига
 job-name-alt-seccadet-1 = стажёр СБ
 job-name-alt-seccadet-2 = рекрут СБ
 job-name-alt-seccadet-3 = новобранец СБ
-job-name-alt-seccadet-5 = младший сотрудник СБ
+job-name-alt-seccadet-4 = младший сотрудник СБ
 job-name-alt-iaa-1 = инспектор ЦК
 job-name-alt-iaa-2 = ревизор ЦК
 job-name-alt-iaa-3 = представитель внутренних дел
@@ -193,3 +192,16 @@ job-name-alt-stationai-4 = бортовый ИИ
 job-name-alt-borg-1 = киборг
 job-name-alt-borg-2 = андроид
 job-name-alt-borg-4 = юнит
+job-name-alt-geneticist-1 = генный инженер
+job-name-alt-geneticist-2 = специалист по ДНК
+job-name-alt-geneticist-3 = биогенетик
+job-name-alt-tram-driver-1 = оператор трамвая
+job-name-alt-tram-driver-2 = кондуктор трамвая
+job-name-alt-tram-driver-3 = машинист трамвая
+job-name-alt-rancher-1 = зоотехник
+job-name-alt-rancher-2 = ветеринар
+job-name-alt-rancher-3 = пастух
+job-name-alt-rancher-4 = скотовод
+job-name-alt-d-class-1 = раб класса D
+job-name-alt-d-class-2 = персонал класса D
+job-name-alt-d-class-3 = расходник класса D

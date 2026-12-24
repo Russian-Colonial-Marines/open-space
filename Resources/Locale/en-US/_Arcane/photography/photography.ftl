@@ -1,0 +1,22 @@
+scene-photo-view = View photograph
+scene-photo-title = Photograph
+scene-photo-paper-no-image = This print has no scene image.
+scene-photo-credit = The image is not authenticated.
+scene-photo-paper-fallback = The image could not be saved. You still get a paper print.
+scene-photo-log-view = View photograph
+scene-photo-log-title = Admin logs: photograph
+scene-photo-log-missing = The photograph is unavailable. Try again if logs are busy.
+scene-photo-log-timeout = The photograph could not be loaded in time.
+scene-photo-log-retry = Retry
+
+scene-photo-stamp = Stamp: { $stamp }
+scene-photo-inscription = Title: { $caption }
+scene-photo-caption-title = Sign photograph
+scene-photo-caption-hint = Write a title. After you confirm, you cannot rename or stamp the photograph.
+scene-photo-caption-placeholder = Photograph title
+scene-photo-caption-confirm = Sign
+scene-photo-caption-cancel = Cancel
+scene-photo-caption-invalid = Enter a title of 1–{ $max } characters on one line.
+scene-photo-caption-written = You sign the photograph.
+scene-photo-inscription-locked = This photograph has already been signed or stamped.
+scene-photo-stamped = You stamp the photograph.

@@ -3,6 +3,7 @@
   name: job-name-intern
   description: job-description-intern
   playTimeTracker: JobMedicalIntern
+  allowPlaytimeUnlock: false # Arcane
   requirements:
     - !type:DepartmentTimeRequirement
       department: Medical

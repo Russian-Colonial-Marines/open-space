@@ -20,6 +20,7 @@ public interface ISharedSponsorsManager
     // Server
     public bool TryGetServerPrototypes(NetUserId userId, [NotNullWhen(true)] out List<string>? prototypes);
     public bool TryGetServerOocColor(NetUserId userId, [NotNullWhen(true)] out Color? color);
+    public string GetServerChatPrefix(NetUserId userId) => string.Empty;
     public int GetServerExtraCharSlots(NetUserId userId);
     public bool HaveServerPriorityJoin(NetUserId userId);
 

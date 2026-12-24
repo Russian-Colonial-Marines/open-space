@@ -3,6 +3,7 @@
   name: job-name-cadet
   description: job-description-cadet
   playTimeTracker: JobSecurityCadet
+  allowPlaytimeUnlock: false # Arcane
   requirements:
     - !type:OverallPlaytimeRequirement
       time: 10h

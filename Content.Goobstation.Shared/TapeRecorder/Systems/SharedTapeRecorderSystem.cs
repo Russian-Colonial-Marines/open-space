@@ -30,6 +30,7 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     protected const string SlotName = "cassette_tape";
+    protected const int MaxTapeEntries = 256; // Arcane
 
     /// <summary>
     /// Process active tape recorder modes
@@ -90,22 +91,32 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
         if (!TryGetTapeCassette(ent, out var tape))
             return false;
 
-        var currentTime = tape.Comp.CurrentPosition + frameTime;
-
-        //'Flushed' in this context is a mark indicating the message was not added between the last update and this update
-        //Remove any flushed messages in the segment we just recorded over (ie old messages)
-        tape.Comp.RecordedData.RemoveAll(x => x.Timestamp > tape.Comp.CurrentPosition && x.Timestamp <= currentTime);
-
-        tape.Comp.RecordedData.AddRange(tape.Comp.Buffer);
-
-        tape.Comp.Buffer.Clear();
-
-        //Update the tape's current time
-        tape.Comp.CurrentPosition = (float) Math.Min(currentTime, tape.Comp.MaxCapacity.TotalSeconds);
+        // Arcane-Edit-Start: Commit buffered messages through the same overwrite path on a tick and on stop
+        var duration = tape.Comp.Buffer.Count > 0 ? Math.Max(frameTime, (float) Timing.TickPeriod.TotalSeconds) : frameTime;
+        var currentTime = RecordingSegmentEnd(tape.Comp, duration);
+        CommitRecordingSegment(tape.Comp, currentTime);
+        tape.Comp.CurrentPosition = currentTime;
+        // Arcane-Edit-End
 
         //If we have reached the end of the tape - stop
         return tape.Comp.CurrentPosition < tape.Comp.MaxCapacity.TotalSeconds;
     }
+
+    // Arcane-Start
+    protected static float RecordingSegmentEnd(TapeCassetteComponent tape, float duration)
+        => (float) Math.Min(tape.CurrentPosition + duration, tape.MaxCapacity.TotalSeconds);
+
+    protected static bool InRecordingSegment(TapeCassetteRecordedMessage entry, float start, float end)
+        => entry.Timestamp >= start && entry.Timestamp < end;
+
+    private static void CommitRecordingSegment(TapeCassetteComponent tape, float end)
+    {
+        var start = tape.CurrentPosition;
+        tape.RecordedData.RemoveAll(entry => InRecordingSegment(entry, start, end));
+        tape.RecordedData.AddRange(tape.Buffer);
+        tape.Buffer.Clear();
+    }
+    // Arcane-End
 
     /// <summary>
     /// Update the tape position and play any messages with timestamps between the previous and new position
@@ -301,7 +312,8 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
         var corruption = Loc.GetString("tape-recorder-message-corruption");
 
         var corruptedMessage = new StringBuilder();
-        foreach (var character in entry.Message)
+        var message = entry.CueText is { } cue ? Loc.GetString(cue) : entry.Message; // Arcane
+        foreach (var character in message) // Arcane-Edit: entry.Message > message
         {
             if (_random.Prob(tape.CorruptionChance))
                 corruptedMessage.Append(corruption);
@@ -311,6 +323,7 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
 
         entry.Name = Loc.GetString("tape-recorder-voice-unintelligible");
         entry.Message = corruptedMessage.ToString();
+        entry.CueText = null; // Arcane
     }
 
     /// <summary>
@@ -318,7 +331,7 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
     /// </summary>
     /// <param name="ent">The tape recorder to update</param>
     /// <param name="mode">The new mode</param>
-    private void SetMode(Entity<TapeRecorderComponent> ent, TapeRecorderMode mode)
+    protected void SetMode(Entity<TapeRecorderComponent> ent, TapeRecorderMode mode) // Arcane-Edit: private > protected
     {
         if (mode == ent.Comp.Mode || TerminatingOrDeleted(ent))
             return;
@@ -335,6 +348,20 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
 
             EnsureComp<ActiveTapeRecorderComponent>(ent);
         }
+
+        // Arcane-Start
+        if (ent.Comp.Mode == TapeRecorderMode.Recording && TryGetTapeCassette(ent, out var tape))
+        {
+            if (tape.Comp.Buffer.Count > 0)
+            {
+                var end = RecordingSegmentEnd(tape.Comp, (float) Timing.TickPeriod.TotalSeconds);
+                CommitRecordingSegment(tape.Comp, end);
+                tape.Comp.CurrentPosition = end;
+            }
+
+            Dirty(tape);
+        }
+        // Arcane-End
 
         var sound = ent.Comp.Mode switch
         {
@@ -378,7 +405,7 @@ public abstract partial class SharedTapeRecorderSystem : EntitySystem
         var hasData = false;
         var currentTime = 0f;
         var maxTime = 0f;
-        var cassetteName = "Unnamed";
+        var cassetteName = string.Empty; // Arcane-Edit: "Unnamed" > string.Empty
         var cooldown = comp.PrintCooldown;
 
         if (hasCassette)

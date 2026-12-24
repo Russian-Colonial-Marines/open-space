@@ -1,0 +1,17 @@
+- type: entity
+  id: AnomalyCoreGravity
+  components:
+  - type: Tag
+    tags:
+    - ForceableFollow
+    - AnomalyCoreGravity
+    - GravityAnomalyCore
+
+- type: entity
+  id: AnomalyCoreGravityInert
+  components:
+  - type: Tag
+    tags:
+    - ForceableFollow
+    - AnomalyCore
+    - GravityAnomalyCore

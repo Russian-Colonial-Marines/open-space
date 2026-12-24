@@ -1,0 +1,65 @@
+<Document>
+# Practice case: the crate by cargo
+A cargo technician says someone opened a service crate near the cargo airlock at 12:14. There is a stain by the airlock and there may be traces on the handle. Preserve the scene, collect and analyze the evidence, then distinguish your observations from your conclusions. The times, numbers, and names below are examples.
+
+[textlink="Equipment catalog: what to take and where to find it" link="ArcaneForensicEquipmentGuide"]
+
+## 1. Bring your kit and mark the perimeter
+<Box>
+  <GuideEntityEmbed Entity="ArcaneBriefcaseDetective" Caption="Detective briefcase"/>
+  <GuideEntityEmbed Entity="ArcanePoliceTapeRoll" Caption="Police tape"/>
+  <GuideEntityEmbed Entity="RubberStampDetective" Caption="Detective stamp"/>
+</Box>
+Take the briefcase from the detective locker. Check for the camera, scanner, field kit, evidence bags, spare paper and numbered markers. Decide which side of the airlock you will work from.
+
+Use police tape from your active hand on a closed airlock. It does not go on the floor, and it blocks ordinary opening until someone tears it down. Use any rubber stamp on the attached tape if you want to mark it. The stripes take the stamp color and examining the airlock shows the stamp name. Anyone can tear down the tape by hand. The strip can be reused, but the old stamp is gone. A missing seal does not tell you who removed it.
+
+## 2. Photograph first, then survey
+<Box>
+  <GuideEntityEmbed Entity="TravelCamera" Caption="Travel camera"/>
+  <GuideEntityEmbed Entity="ForensicScanner" Caption="Field survey"/>
+</Box>
+Set marker 1 by the stain and marker 2 by the crate. Before anyone moves them, use the camera from your active hand and keep the print. Write when and where you took it. A photograph does not include the HUD, but it does not authenticate what the photographer saw.
+
+Use the ordinary scanner on the stain and the crate handle. Suppose the handle shows fingerprints and fibers and the floor shows blood or DNA. These are categories, not identifiers, and the survey does not print a full report. A sealed bag can still be surveyed for categories without breaking its seal.
+
+## 3. Collect samples and preserve the original
+<Box>
+  <GuideEntityEmbed Entity="ArcaneFingerprintLift" Caption="Fingerprint lift"/>
+  <GuideEntityEmbed Entity="ArcaneFiberCollector" Caption="Fiber collector"/>
+  <GuideEntityEmbed Entity="ArcaneBloodSwab" Caption="Blood swab"/>
+</Box>
+Use the lift and collector on the handle, then use a swab on the stain. Remain still until each collection completes. If there is no suitable trace or the action is interrupted, check that the collector remains unused. Suppose samples 4 and 5 share one source number: they represent two types of trace from one handle. Sample 6 has a different source. Taking another sample from the handle does not prove a separate contact.
+
+If the original can be carried, bag it after sampling. One bag fits one eligible item. Attach a paper label using the bag's context menu. For example: “Case 12-C, marker 2, crate handle, 12:16.” If the item is already sealed, you must open its bag to collect a sample; use a new bag to seal it again. [textlink="Bagging and storing the original" link="Forensics"].
+
+## 4. Analyze samples and check matches
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicMicroscope" Caption="Microscope"/>
+  <GuideEntityEmbed Entity="ArcaneAdvancedForensicScanner" Caption="Advanced scanner"/>
+  <GuideEntityEmbed Entity="ForensicReportPaper" Caption="Forensic report"/>
+</Box>
+Power the office microscope. Insert a physical sample, open the window, and select Analyze sample. Check the tray number, wait for the result, and withdraw the sample. Repeat for samples 4, 5, and 6. The advanced R&amp;D scanner can also analyze a separate sample, but not the original object or its sealed bag. The ordinary scanner cannot perform full analysis.
+
+Select report No. 4 and expand “Fingerprints”. With Security or Detective access on the same station, the instrument compares full traces to station records. A partial trace can suggest candidates but cannot identify a person. If there is no exact match and you have a person to check, hold a used reference pad in your active hand and choose “Compare reference”. [textlink="How to compare fingerprints" link="ArcaneForensicControlGuide"].
+
+A dark fiber can match several items of clothing. An analyzed fresh blood sample may provide a lead for BloodTrak; reanalyzing old blood does not make it fresh.
+
+Check the time, shared source, and sample number in the history. Use Print selected on the records you need. Clearing the history after confirming does not affect the paper reports or the physical samples.
+
+## 5. Build the case and separate evidence from conclusions
+<Box>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBoard" Caption="Evidence board"/>
+  <GuideEntityEmbed Entity="CassetteTape" Caption="Witness recording"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveCase" Caption="Case folder"/>
+</Box>
+Create a board case called “12-C: the cargo crate.” Attach the photograph, your reports, and the witness statement. If you recorded a statement, stop the recorder, eject the cassette and attach it to read the transcript. Use a blank sheet from the board's stock for your own note.
+
+Move the cards and connect the photograph to reports from the same source. Double-click to open evidence; Shift and left-click shows the full card title. Right-click a card or thread for its actions. Rename cards if their order or purpose is unclear.
+
+A good closing note might say: “The handle at marker 2 carried a fiber and a partial print from the same source. The print is compatible with the reference, not an identification. The witness's reported time is recorded separately.” Do not label somebody guilty based on one compatible fragment or fiber.
+
+Pass the folder to a colleague. It is read-only in hand; an open case can be edited on a wall-mounted board. To finish the investigation, choose Seal case and confirm. Sealing permanently prevents editing the materials. Store the sealed physical original separately in a filing cabinet and keep its identifying number and storage location with the case.
+
+[textlink="All board controls" link="ArcaneDetectiveBoardGuide"] · [textlink="Photographs as evidence" link="ArcaneForensicsPrintedPhotograph"]
+</Document>

@@ -75,6 +75,38 @@
         {
             "name": "tail",
             "directions": 4
+        },
+        {
+            "name": "l_leg_digi",
+            "directions": 4
+        },
+        {
+            "name": "r_leg_digi",
+            "directions": 4
+        },
+        {
+            "name": "l_foot_digi",
+            "directions": 4
+        },
+        {
+            "name": "r_foot_digi",
+            "directions": 4
+        },
+        {
+            "name": "l_foot_digi_straight",
+            "directions": 4
+        },
+        {
+            "name": "r_foot_digi_straight",
+            "directions": 4
+        },
+        {
+            "name": "l_foot_digi_base",
+            "directions": 4
+        },
+        {
+            "name": "r_foot_digi_base",
+            "directions": 4
         }
     ]
 }

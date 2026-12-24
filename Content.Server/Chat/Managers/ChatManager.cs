@@ -312,12 +312,36 @@ internal sealed partial class ChatManager : IChatManager
             wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message", ("patronColor", "#aa00ff"),("playerName", player.Name), ("message", FormattedMessage.EscapeText(message))); // RMC - Patreon
         }
 
-        // Arcane-Start: sponsor OOC colour
+        // Arcane-Edit-Start
         if (_sponsorsManager != null && _sponsorsManager.TryGetServerOocColor(player.UserId, out var oocColor))
         {
-            wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message", ("patronColor", oocColor), ("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
+            if (colorOverride == null &&
+                _netConfigManager.GetClientCVar(player.Channel, CCVars.ShowOocPatronColor))
+            {
+                colorOverride = oocColor;
+            }
+
+            wrappedMessage = Loc.GetString("chat-manager-send-ooc-wrap-message",
+                ("playerName", FormattedMessage.EscapeText(player.Name)),
+                ("message", FormattedMessage.EscapeText(message)));
         }
-        // Arcane-End
+
+        var rank = _sponsorsManager?.GetServerChatPrefix(player.UserId) ?? string.Empty;
+        if (_adminManager.GetAdminData(player) is { Stealth: false, Title: { Length: > 0 } title })
+        {
+            rank = Loc.GetString("arcane-chat-rank-prefix",
+                ("rank", FormattedMessage.EscapeText(title)),
+                ("color", (colorOverride ?? ChatChannel.OOC.TextColor()).ToHex()));
+        }
+
+        if (!string.IsNullOrEmpty(rank))
+        {
+            wrappedMessage = Loc.GetString("arcane-chat-ooc-ranked-message",
+                ("rank", rank),
+                ("playerName", FormattedMessage.EscapeText(player.Name)),
+                ("message", FormattedMessage.EscapeText(message)));
+        }
+        // Arcane-Edit-End
 
         //TODO: player.Name color, this will need to change the structure of the MsgChatMessage
         ChatMessageToAll(ChatChannel.OOC, message, wrappedMessage, EntityUid.Invalid, hideChat: false, recordReplay: true, colorOverride: colorOverride, author: player.UserId);

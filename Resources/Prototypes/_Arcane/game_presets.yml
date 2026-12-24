@@ -1,0 +1,59 @@
+- type: gamePreset
+  id: TheGhost
+  alias:
+    - calm
+    - calmdynamic
+  name: sleeper-title
+  description: sleeper-description
+  showInVote: true
+  repeatWeightMultiplier: 0.65
+  rules:
+    - SubGamemodesCalmRule
+    - BasicStationEventSchedulerNoAntag
+    - BasicRoundstartVariation
+    - RareIonStormScheduler
+    - SpaceTrafficControlFriendlyEventScheduler
+    - ArcaneCalmSecurityEventScheduler
+
+- type: gamePreset
+  id: SecretPlusLow
+  alias:
+    - secretpluslow
+    - secretpluscalm
+    - turbulence
+  name: secretplus-low-title
+  description: secretplus-low-description
+  showInVote: true
+  repeatWeightMultiplier: 0.35
+  rules:
+    - SecretPlusLow
+    - BasicRoundstartVariation
+    - MeteorSwarmMildScheduler
+
+- type: gamePreset
+  id: SecretPlusMid
+  alias:
+    - secretplusmid
+    - secretplus
+    - entropy
+  name: secretplus-mid-title
+  description: secretplus-mid-description
+  showInVote: true
+  minPlayers: 40
+  repeatWeightMultiplier: 0.4
+  rules:
+    - SecretPlusMid
+    - BasicRoundstartVariation
+    - MeteorSwarmScheduler
+
+- type: gamePreset
+  id: SecretPlusHigh
+  alias:
+    - secretplushigh
+  name: secretplus-high-title
+  description: secretplus-high-description
+  showInVote: false
+  minPlayers: 70
+  rules:
+    - SecretPlusHigh
+    - MeteorSwarmScheduler

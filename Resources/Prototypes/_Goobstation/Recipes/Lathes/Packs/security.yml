@@ -60,6 +60,7 @@
   recipes:
   - SecurityCyberneticEyes
   - BluespaceGroundingImplanter # Arcane
+  - ExileImplanter # Arcane
 
 - type: latheRecipePack
   id: RestraintTechnology

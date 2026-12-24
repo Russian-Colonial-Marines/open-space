@@ -1,0 +1,10 @@
+- type: entity
+  id: ForensicScanner
+  components:
+  - type: ForensicScanner
+    useLegacyAnalysis: false
+  - type: ArcaneForensicHistory
+  - type: UserInterface
+    interfaces:
+      enum.ForensicScannerUiKey.Key:
+        type: ArcaneForensicHistoryBoundUserInterface

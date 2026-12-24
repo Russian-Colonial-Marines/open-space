@@ -12,6 +12,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Arcane.Common.DiscordRoles; // Arcane
 
 namespace Content.Client.Players.PlayTimeTracking;
 
@@ -30,6 +31,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     private readonly List<string> _jobWhitelists = new();
 
     private ISawmill _sawmill = default!;
+    private IJobPlaytimeUnlock? _jobUnlock; // Arcane
 
     public event Action? Updated;
 
@@ -43,6 +45,10 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         _net.RegisterNetMessage<MsgJobWhitelist>(RxJobWhitelist);
 
         _client.RunLevelChanged += ClientOnRunLevelChanged;
+        // Arcane-Start
+        if (IoCManager.Instance!.TryResolveType(out _jobUnlock))
+            _jobUnlock.RolesUpdated += () => Updated?.Invoke();
+        // Arcane-End
     }
 
     private void ClientOnRunLevelChanged(object? sender, RunLevelChangedEventArgs e)
@@ -124,7 +130,10 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         {
             foreach (var proto in jobs)
             {
-                if (!IsAllowed(_prototypes.Index(proto), profile, out reason, ignoreUpperPlaytimeLimits)) // Arcane-Edit: propagate reinforcement timer policy
+                // Arcane-Edit-Start: Ghost roles use their existing job timer rules, not the station-job exemption.
+                if (!IsAllowed(_prototypes.Index(proto), profile, out reason, ignoreUpperPlaytimeLimits,
+                        applyJobPlaytimeUnlock: false))
+                // Arcane-Edit-End
                     return false;
             }
         }
@@ -135,12 +144,14 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     /// <summary>
     /// Check the job prototype against the current player, for requirements and bans
     /// </summary>
+    /// <param name="applyJobPlaytimeUnlock">Whether this check is for station job selection.<!-- Arcane --></param>
     public bool IsAllowed(
         JobPrototype job,
         HumanoidCharacterProfile? profile,
         // Arcane-Edit-Start
         [NotNullWhen(false)] out FormattedMessage? reason,
-        bool ignoreUpperPlaytimeLimits = false)
+        bool ignoreUpperPlaytimeLimits = false,
+        bool applyJobPlaytimeUnlock = true)
         // Arcane-Edit-End
     {
         // Check the player's bans
@@ -156,7 +167,11 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
         // Check other role requirements
         var reqs = _entManager.System<SharedRoleSystem>().GetRoleRequirements(job);
-        if (!CheckRoleRequirements(reqs, profile, out reason, ignoreUpperPlaytimeLimits)) // Arcane-Edit: apply reinforcement timer policy
+        // Arcane-Start
+        var ignoreJobPlaytime = applyJobPlaytimeUnlock && job.AllowPlaytimeUnlock && _playerManager.LocalSession is { } session &&
+            _jobUnlock?.HasJobPlaytimeUnlock(session) == true;
+        // Arcane-End
+        if (!CheckRoleRequirements(reqs, profile, out reason, ignoreUpperPlaytimeLimits, ignoreJobPlaytime)) // Arcane-Edit: apply job timer policy
             return false;
 
         return true;
@@ -190,7 +205,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     }
 
     // This must be private so code paths can't accidentally skip requirement overrides. Call this through IsAllowed()
-    private bool CheckRoleRequirements(HashSet<JobRequirement>? requirements, HumanoidCharacterProfile? profile, [NotNullWhen(false)] out FormattedMessage? reason, bool ignoreUpperPlaytimeLimits = false) // Arcane-Edit: optional upper timer exemption
+    private bool CheckRoleRequirements(HashSet<JobRequirement>? requirements, HumanoidCharacterProfile? profile, [NotNullWhen(false)] out FormattedMessage? reason, bool ignoreUpperPlaytimeLimits = false, bool ignoreJobPlaytime = false) // Arcane-Edit: optional job timer exemptions
     {
         reason = null;
 
@@ -201,7 +216,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         foreach (var requirement in requirements)
         {
             // Arcane-Start
-            if (ignoreUpperPlaytimeLimits && requirement.IsUpperPlaytimeLimit)
+            if (requirement.ShouldSkipPlaytime(ignoreUpperPlaytimeLimits, ignoreJobPlaytime))
                 continue;
             // Arcane-End
             if (requirement.Check(_entManager, _prototypes, profile, _roles, out var jobReason))

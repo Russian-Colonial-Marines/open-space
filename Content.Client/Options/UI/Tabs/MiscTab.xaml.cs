@@ -1,6 +1,5 @@
 // <Trauma>
 using Content.Goobstation.Common.CCVar;
-using Content.Trauma.Common.LinkAccount;
 // </Trauma>
 using System.Linq;
 using Content.Client.UserInterface.Screens;
@@ -36,7 +35,9 @@ public sealed partial class MiscTab : Control
     private static string HudThemeId(string? value) => string.IsNullOrEmpty(value) ? DefaultHudThemeId : value;
     // Arcane-End
     // <Trauma>
+    /* // Arcane-Edit-Start
     [Dependency] private ILinkAccountManager _linkAccount = default!;
+    */ // Arcane-Edit-End
     //[Dependency] private IPlayerManager _playerManager = default!; // no longer used
     // </Trauma>
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -69,9 +70,7 @@ public sealed partial class MiscTab : Control
             .ToList();
         // Arcane-End
 
-        // Channel can be null in replays so.
-        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
-        ShowOocPatronColor.Visible = _linkAccount.IsPatron(); // Trauma - use rmc patron system
+        ShowOocPatronColor.Visible = true; // Arcane-Edit: Patreon-only > always available
 
         // Arcane-Start: use the same default as DynamicLocalizationManager.
         LanguageOption = Control.AddOptionDropDown(CVars.LocCultureName, DropDownLanguage, cultureEntries,
@@ -116,7 +115,10 @@ public sealed partial class MiscTab : Control
         GeneralDiscordLabel.Text = Loc.GetString("ui-options-general-discord");
         DiscordRich.Text = Loc.GetString("ui-options-discordrich");
         GeneralSpeechLabel.Text = Loc.GetString("ui-options-general-speech");
-        ShowOocPatronColor.Text = Loc.GetString("ui-options-show-ooc-patron-color");
+        // Arcane-Edit-Start
+        ShowOocPatronColor.Text = Loc.GetString("ui-options-sponsor-message-color");
+        ShowOocPatronColor.ToolTip = Loc.GetString("ui-options-sponsor-message-color-tooltip");
+        // Arcane-Edit-End
         ShowLoocAboveHeadCheckBox.Text = Loc.GetString("ui-options-show-looc-on-head");
         FancySpeechBubblesCheckBox.Text = Loc.GetString("ui-options-fancy-speech");
         FancyNameBackgroundsCheckBox.Text = Loc.GetString("ui-options-fancy-name-background");

@@ -153,16 +153,24 @@ public sealed partial class ServerPreferencesManager
 
         var changed = baseline.Presented.Traits.Select(trait => trait.TraitName).ToHashSet();
         changed.SymmetricExceptWith(proposed.TraitPreferences.Select(id => id.Id));
-        if (changed.Count == 0)
+        var speciesChanged = baseline.Presented.Species != proposed.Species.Id;
+        if (changed.Count == 0 && !speciesChanged)
             return null;
 
-        // Snapshot only the categories edited in this save. The database callback does not access live prototypes.
-        var categories = new Dictionary<string, int>();
+        // A concurrent edit can change the merged species. Snapshot the limits before the database callback.
+        var edited = new HashSet<string>();
         foreach (var id in changed)
         {
-            if (_prototypeManager.TryIndex<TraitPrototype>(id, out var trait)
-                && trait.Category is { } categoryId && _prototypeManager.TryIndex(categoryId, out var category) && category.MaxTraitPoints is { } limit)
-                categories[category.ID] = limit;
+            if (_prototypeManager.TryIndex<TraitPrototype>(id, out var trait) && trait.Category is { } categoryId)
+                edited.Add(categoryId.Id);
+        }
+
+        var categories = new Dictionary<string, (int? Default, Dictionary<string, int> Overrides)>();
+        foreach (var category in _prototypeManager.EnumeratePrototypes<TraitCategoryPrototype>())
+        {
+            var overrides = category.MaxTraitPointsBySpecies;
+            if (edited.Contains(category.ID) || speciesChanged && overrides.Count > 0)
+                categories[category.ID] = (category.MaxTraitPoints, overrides.ToDictionary(pair => pair.Key.Id, pair => pair.Value));
         }
         if (categories.Count == 0)
             return null;
@@ -183,7 +191,15 @@ public sealed partial class ServerPreferencesManager
                     totals[cost.Category] = totals.GetValueOrDefault(cost.Category) + cost.Points;
             }
 
-            return totals.All(total => total.Value <= categories[total.Key]);
+            foreach (var (id, total) in totals)
+            {
+                var (fallback, overrides) = categories[id];
+                var limit = overrides.TryGetValue(profile.Species, out var value) ? value : fallback;
+                if (limit is >= 0 && total > limit)
+                    return false;
+            }
+
+            return true;
         };
     }
 

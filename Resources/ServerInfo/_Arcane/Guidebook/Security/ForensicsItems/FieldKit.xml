@@ -1,0 +1,17 @@
+<Document>
+# Forensic field kit
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicFieldKit" Caption=""/>
+</Box>
+
+## How it works
+Contains two lifts, two fiber strips and two swabs. Find it in the briefcase or order the laboratory crate. Replacement collectors can be printed individually; the kit itself does not scan.
+
+## Example
+Use a lift on the handle and a swab on the stain; they are not interchangeable.
+
+## Related equipment
+[textlink="Fingerprint lift" link="ArcaneForensicsFingerprintLift"]; [textlink="Fiber collector" link="ArcaneForensicsFiberCollector"]; [textlink="Blood swab" link="ArcaneForensicsBloodSwab"]; [textlink="Detective supplies and printing" link="ArcaneForensicsForensicSupplies"].
+</Document>

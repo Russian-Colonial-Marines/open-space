@@ -31,6 +31,7 @@
   - type: ChildOrgan
     parents: [ Head ]
   - type: Cybernetics
+  - type: BrainImplant
   - type: AntiDrop
   - type: Item
     size: Tiny
@@ -69,6 +70,161 @@
   - type: ChildOrgan
     parents: [ Head ]
   - type: Cybernetics
+  - type: BrainImplant
   - type: CnsRebooter
   - type: Item
     size: Tiny
+
+- type: entity
+  parent: [BaseAugment]
+  id: ReviverAugment
+  name: reviver implant
+  description: This implant will attempt to revive and heal you if you lose consciousness. For the faint of heart!
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    state: reviver_implant
+  - type: Organ
+    category: ArcaneReviver
+  - type: ChildOrgan
+    parents:
+    - Torso
+  - type: Cybernetics
+  - type: Item
+    size: Small
+  - type: ReviverImplant
+    heal:
+      Airloss: 5
+      Brute: 2
+      Burn: 2
+      Toxin: 1
+    healCost:
+      Airloss: 0.5
+      Brute: 4
+      Burn: 4
+      Toxin: 4
+
+- type: entity
+  parent: [ReviverAugment]
+  id: BasicReviverAugment
+  name: basic reviver implant
+  description: A station-grade implant that slowly treats damage if the wearer loses consciousness and attempts resuscitation if they die.
+  components:
+  - type: ReviverImplant
+    healInterval: 4
+    reviveDelay: 12
+
+- type: entity
+  parent: [BaseAugment]
+  id: HerculeanSpineAugment
+  name: Herculean gravitronic spinal implant
+  description: A spinal implant that improves athletics, throws, unarmed blows and grabs. A gravity anomaly core can upgrade it to Atlas.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    state: herculean_implant
+  - type: Organ
+    category: ArcaneHerculeanSpine
+  - type: ChildOrgan
+    parents:
+    - Torso
+  - type: Cybernetics
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - HerculeanSpine
+  - type: HerculeanSpineImplant
+    effects:
+    - type: HerculeanSpine
+      unarmedDamageBonus: 4
+      grabEscapeMultiplier: 0.9
+    upgrade: AtlasSpineAugment
+    empDamage:
+      types:
+        Blunt: 20
+
+- type: entity
+  parent: [HerculeanSpineAugment]
+  id: UpgradedHerculeanSpineAugment
+  name: upgraded Herculean spinal implant
+  description: An upgraded spinal implant that gives a greater boost to athletics, throws, unarmed blows and grabs. A gravity anomaly core can upgrade it to Atlas.
+  components:
+  - type: HerculeanSpineImplant
+    effects:
+    - type: HerculeanSpine
+      athleticsMultiplier: 0.6
+      throwRangeBonus: 6
+      throwSpeedMultiplier: 2
+      unarmedDamageBonus: 6
+      grabEscapeMultiplier: 0.8
+
+- type: entity
+  parent: [HerculeanSpineAugment]
+  id: AtlasSpineAugment
+  name: Atlas gravitronic spinal implant
+  description: A gravity-core upgrade for the Herculean implant that lets the wearer walk on surfaces in zero gravity and greatly improves their athletics, throws, unarmed blows and grabs.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/arm_modules.rsi
+    state: herculean_implant_core
+  - type: Construction
+    graph: AtlasSpine
+    node: atlas
+  - type: Tag
+    tags: []
+  - type: HerculeanSpineImplant
+    effects:
+    - type: HerculeanSpine
+      athleticsMultiplier: 0.25
+      throwRangeBonus: 8
+      throwSpeedMultiplier: 4
+      unarmedDamageBonus: 8
+      grabEscapeMultiplier: 0.7
+      personalGravity: true
+    upgrade: null
+
+- type: entity
+  parent: [BaseAugment]
+  id: CyberThrustersAugment
+  name: implantable thrusters set
+  description: An implantable set of thruster ports. In zero gravity, it runs on ambient gas, plasma from the user's plasma vessel or gas from their internals tank. It has no stabilization system.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    state: thrusters_implant
+  - type: Organ
+    category: ArcaneCyberThrusters
+  - type: ChildOrgan
+    parents:
+    - Torso
+  - type: Appearance
+  - type: Cybernetics
+  - type: Jetpack
+    moleUsage: 0.006
+  - type: Item
+    size: Normal
+  - type: CyberThrusters
+
+- type: entity
+  parent: [BaseAction]
+  id: ActionToggleCyberThrusters
+  name: Toggle thrusters
+  description: Turn your implanted thrusters on or off.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Mobs/Species/Cybernetics/organs.rsi
+    layers:
+    - state: thrusters_implant
+      map:
+      - "enum.ActionVisuals.Icon"
+    - state: thrusters_implant
+      color: "#6EE7FF"
+      visible: false
+      map:
+      - "enum.ActionVisuals.IconToggled"
+  - type: Action
+    useDelay: 0.5
+    temporary: true
+  - type: InstantAction
+    event: !type:ToggleActionEvent

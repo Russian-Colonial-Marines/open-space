@@ -1,0 +1,4 @@
+- type: guideEntry
+  id: ArcaneDetectiveBoardGuide
+  name: guide-entry-arcane-detective-board
+  text: /ServerInfo/_Arcane/Guidebook/Security/DetectiveBoard.xml

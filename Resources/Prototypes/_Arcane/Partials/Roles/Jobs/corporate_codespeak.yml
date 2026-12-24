@@ -1,0 +1,161 @@
+- type: job
+  id: Captain
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: ChiefEngineer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: ChiefMedicalOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: HeadOfPersonnel
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: HeadOfSecurity
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: ResearchDirector
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: Quartermaster
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: Adjutant
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: CommandMaid
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: NanotrasenRepresentative
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: CentralCommandOfficial
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: OuterCommander
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: NavyOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: NavyCaptain
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: NavyOfficerUndercover
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: Diplomat
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: GovernmentMan
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2
+
+- type: job
+  id: HecuOperative
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: KnowledgeGrant
+      skills:
+        LanguageCorporateCodespeak: 2

@@ -10,6 +10,7 @@ using Content.Shared.Mind;
 using Robust.Server.Containers;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Content.Goobstation.Shared.ChronoLegionnaire.Components; // Arcane
 
 namespace Content.Trauma.Server.Xenomorphs.Infection;
 
@@ -78,6 +79,11 @@ public sealed partial class XenomorphInfectionSystem : EntitySystem
 
             if (_mobState.IsDead(infection.Infected.Value) || !_random.Prob(infection.GrowProb))
                 continue;
+
+            // Arcane-Start: Keep the final effects and the mind transfer together when stasis ends.
+            if (infection.GrowthStage + 1 == infection.MaxGrowthStage && HasComp<InsideStasisComponent>(infection.Infected.Value))
+                continue;
+            // Arcane-End
 
             infection.GrowthStage++;
             if (TryComp<XenomorphInfectedComponent>(infection.Infected.Value, out var xenomorphInfected))

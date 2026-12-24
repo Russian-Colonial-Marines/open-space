@@ -1,3 +1,3 @@
-job-name-spacepol = Офицер Космопола
-job-name-rancher = Животновод
-job-name-d-class = Сотрудник класса D
+job-name-spacepol = офицер Космопола
+job-name-rancher = животновод
+job-name-d-class = сотрудник класса D

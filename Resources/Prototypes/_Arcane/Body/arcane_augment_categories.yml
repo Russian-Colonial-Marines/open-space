@@ -1,8 +1,23 @@
 - type: organCategory
   id: ArcaneBreathingTube
+  surgeryImplantName: arcane-surgery-chart-device-tube
 
 - type: organCategory
   id: ArcaneAntiDrop
+  surgeryImplantName: arcane-surgery-chart-device-grip
 
 - type: organCategory
   id: ArcaneCnsRebooter
+  surgeryImplantName: arcane-surgery-chart-device-cns
+
+- type: organCategory
+  id: ArcaneReviver
+  surgeryImplantName: arcane-surgery-chart-device-reviver
+
+- type: organCategory
+  id: ArcaneHerculeanSpine
+  surgeryImplantName: arcane-surgery-chart-device-spine
+
+- type: organCategory
+  id: ArcaneCyberThrusters
+  surgeryImplantName: arcane-surgery-chart-device-thrusters

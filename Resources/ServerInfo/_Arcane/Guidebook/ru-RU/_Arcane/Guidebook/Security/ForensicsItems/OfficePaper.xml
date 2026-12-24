@@ -1,0 +1,17 @@
+<Document>
+# Бумага для дела
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="PaperOffice" Caption=""/>
+</Box>
+
+## Как работает
+Вставьте чистый поддерживаемый лист, чтобы пополнить запас для заметок. Готовые документы прикрепляются как улики, а не расходуются на заметки. Папки и бумага есть в снабжении детектива.
+
+## Пример
+Оставьте чистый лист для новой заметки и прикрепите распечатку отдельной карточкой.
+
+## Что используется вместе
+[textlink="Доска расследований" link="ArcaneDetectiveBoardGuide"]; [textlink="Папка дела" link="ArcaneForensicsCaseFolder"]; [textlink="Распечатки и готовые документы" link="ArcaneForensicsNanoTaskPrintout"].
+</Document>

@@ -1,0 +1,5 @@
+- type: entity
+  id: ChangelingRuleRoundstart
+  components:
+  - type: GameRule
+    minPlayers: 15

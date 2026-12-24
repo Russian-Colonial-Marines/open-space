@@ -3,3 +3,20 @@
   components:
   - type: GameRule
     minPlayers: !Remove
+
+- type: entity
+  id: Honkops
+  components:
+  - type: AntagSelection
+    antags: !Clear
+    - !type:FixedAntagCount
+      proto: HonkopsCommander
+    - !type:FixedAntagCount
+      proto: HonkopsMedic
+    - !type:LinearAntagCount
+      proto: HonkopsOperative
+      playerRatio: 16
+      range:
+        min: 1
+        # The selector requires a bound; this exceeds any possible playerCount / 16.
+        max: 134217728

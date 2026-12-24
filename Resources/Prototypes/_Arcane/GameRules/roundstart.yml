@@ -8,3 +8,5 @@
       prob: 0.5
     - id: Devil
       prob: 0.5
+    - id: SpyRule
+      prob: 0.05

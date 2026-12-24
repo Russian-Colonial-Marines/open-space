@@ -23,7 +23,9 @@ forensic-scanner-verb-message = Выполняется криминалисти�
 forensics-dna-unknown = неизвестная ДНК
 forensics-verb-text = Счистить улики
 forensics-verb-message = Счистить отпечатки пальцев и остатки ДНК с объекта!
-forensics-cleaning-user = Вы начинаете счищать улики с { $target }...
-forensics-cleaning-cannot-clean = Ничего нельзя счистить с { $target }!
+# Arcane-Edit-Start
+forensics-cleaning-user = Вы начинаете счищать улики с объекта «{ $target }»…
+forensics-cleaning-cannot-clean = На объекте «{ $target }» нечего счищать.
+# Arcane-Edit-End
 
 forensics-cleaning-others = { CAPITALIZE($user) } начинает стирать улики с объекта «{ $target }».

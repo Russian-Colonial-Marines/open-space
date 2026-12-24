@@ -65,7 +65,7 @@ public sealed partial class HoloCigarSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        _audio.Stop(holoCigarComponent.MusicEntity); // no music out of mouth duh
+        holoCigarComponent.MusicEntity = _audio.Stop(holoCigarComponent.MusicEntity); // Arcane-Edit: stop only > stop and clear the audio handle
 
         _audio.PlayPredicted(ent.Comp.DeathAudio, ent, ent, AudioParams.Default.WithVolume(3f));
     }
@@ -75,7 +75,7 @@ public sealed partial class HoloCigarSystem : EntitySystem
         if (!TryComp<HoloCigarComponent>(ent.Comp.HoloCigarEntity, out var holoCigarComponent))
             return;
 
-        _audio.Stop(holoCigarComponent.MusicEntity);
+        holoCigarComponent.MusicEntity = _audio.Stop(holoCigarComponent.MusicEntity); // Arcane-Edit: stop only > stop and clear the audio handle
     }
 
     private void OnMapInit(Entity<TheManWhoSoldTheWorldComponent> ent, ref MapInitEvent args)

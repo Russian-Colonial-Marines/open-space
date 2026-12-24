@@ -10,6 +10,7 @@ using Robust.Shared.Timing;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Content.Client._Arcane.LinkAccount; // Arcane
 
 namespace Content.Client.Launcher
 {
@@ -27,6 +28,11 @@ namespace Content.Client.Launcher
         private readonly IPrototypeManager _prototype;
         private readonly IConfigurationManager _cfg;
         private readonly IClipboardManager _clipboard;
+        // Arcane-Start: Discord account linking deny panel state
+        private readonly IUriOpener _uriOpener;
+        private string? _discordLinkCode;
+        private string? _discordInviteLink;
+        // Arcane-End
 
         public LauncherConnectingGui(LauncherConnecting state, IRobustRandom random,
             IPrototypeManager prototype, IConfigurationManager config, IClipboardManager clipboard)
@@ -36,6 +42,7 @@ namespace Content.Client.Launcher
             _prototype = prototype;
             _cfg = config;
             _clipboard = clipboard;
+            _uriOpener = IoCManager.Resolve<IUriOpener>(); // Arcane
 
             RobustXamlLoader.Load(this);
 
@@ -49,6 +56,10 @@ namespace Content.Client.Launcher
 
             CopyButton.OnPressed += CopyButtonPressed;
             CopyButtonDisconnected.OnPressed += CopyButtonDisconnectedPressed;
+            // Arcane-Start
+            DiscordAuthCopyCodeButton.OnPressed += DiscordAuthCopyCodeButtonPressed;
+            DiscordAuthOpenDiscordButton.OnPressed += DiscordAuthOpenDiscordButtonPressed;
+            // Arcane-End
             ExitButton.OnPressed += _ => _state.Exit();
 
             var addr = state.Address;
@@ -91,6 +102,19 @@ namespace Content.Client.Launcher
             CopyText(DisconnectReason.Text);
         }
 
+        // Arcane-Start
+        private void DiscordAuthCopyCodeButtonPressed(BaseButton.ButtonEventArgs args)
+        {
+            CopyText(_discordLinkCode);
+        }
+
+        private void DiscordAuthOpenDiscordButtonPressed(BaseButton.ButtonEventArgs args)
+        {
+            if (DiscordAuthConnectionDeny.NormalizeHttpUri(_discordInviteLink) is { } validUri)
+                _uriOpener.OpenUri(validUri);
+        }
+        // Arcane-End
+
         private void CopyText(string? text)
         {
             if (!string.IsNullOrEmpty(text))
@@ -104,6 +128,8 @@ namespace Content.Client.Launcher
             ConnectFailReason.SetMessage(reason == null
                 ? ""
                 : Loc.GetString("connecting-fail-reason", ("reason", reason)));
+
+            UpdateDiscordAuthPanel(null, reason); // Arcane
         }
 
         private void LastNetDisconnectedArgsChanged(NetDisconnectedArgs? args)
@@ -113,6 +139,8 @@ namespace Content.Client.Launcher
 
         private void HandleDisconnectReason(INetStructuredReason? reason)
         {
+            UpdateDiscordAuthPanel(reason); // Arcane
+
             if (reason == null)
             {
                 _waitTime = 0;
@@ -133,6 +161,37 @@ namespace Content.Client.Launcher
 
             }
         }
+
+        // Arcane-Start
+        private void UpdateDiscordAuthPanel(INetStructuredReason? reason)
+        {
+            UpdateDiscordAuthPanel(reason, reason?.Reason);
+        }
+
+        private void UpdateDiscordAuthPanel(INetStructuredReason? reason, string? fallbackReason)
+        {
+            var authDeny = DiscordAuthConnectionDeny.FromReason(reason, fallbackReason);
+            _discordLinkCode = authDeny.Code;
+            _discordInviteLink = DiscordAuthConnectionDeny.NormalizeHttpUri(authDeny.InviteLink);
+
+            DiscordAuthPanel.Visible = authDeny.Visible;
+            ConnectFailReason.Visible = !authDeny.Visible;
+            if (!authDeny.Visible)
+                return;
+
+            var infoText = authDeny.PlayerRoleRequired
+                ? Loc.GetString("connecting-discord-auth-role-info")
+                : string.IsNullOrEmpty(_discordLinkCode)
+                    ? Loc.GetString("discord-link-required-auth-required")
+                    : Loc.GetString("connecting-discord-auth-link-info");
+            DiscordAuthInfo.SetMessage(infoText);
+
+            DiscordAuthCode.Text = _discordLinkCode ?? string.Empty;
+            DiscordAuthCodeContainer.Visible = !string.IsNullOrEmpty(_discordLinkCode);
+            DiscordAuthCopyCodeButton.Visible = !string.IsNullOrEmpty(_discordLinkCode);
+            DiscordAuthOpenDiscordButton.Visible = !string.IsNullOrEmpty(_discordInviteLink);
+        }
+        // Arcane-End
 
         private void ChangeLoginTip()
         {

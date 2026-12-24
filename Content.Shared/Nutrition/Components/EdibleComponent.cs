@@ -21,6 +21,14 @@ public sealed partial class EdibleComponent : Component
     [DataField]
     public string Solution = "food";
 
+    // Arcane-Start
+    /// <summary>
+    /// Whether using the item in hand starts ingestion. Does not affect the context-menu verb.
+    /// </summary>
+    [DataField]
+    public bool UseInHand = true;
+    // Arcane-End
+
     /// <summary>
     /// Should this entity be deleted when our solution is emptied?
     /// </summary>

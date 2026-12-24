@@ -12,7 +12,7 @@ using Content.Shared.GameTicking.Rules;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Configuration;
-using Robust.Shared.Utility;
+using Content.Shared.Random.Helpers; // Arcane
 
 namespace Content.Server.GameTicking.Rules;
 
@@ -39,7 +39,7 @@ public sealed partial class SecretRuleSystem : GameRuleSystem<SecretRuleComponen
         if (!TryPickPreset(weights, out var preset))
         {
             Log.Error($"{ToPrettyString(ent.Owner)} failed to pick any preset. Removing rule.");
-            Del(ent);
+            QueueDel(ent); // Arcane-Edit: Del > QueueDel; the spawn caller still needs the metadata.
             return;
         }
 
@@ -82,55 +82,34 @@ public sealed partial class SecretRuleSystem : GameRuleSystem<SecretRuleComponen
 
     private bool TryPickPreset(ProtoId<WeightedRandomPrototype> weights, [NotNullWhen(true)] out GamePresetPrototype? preset)
     {
-        var options = ProtoMan.Index(weights).Weights.ShallowClone();
         var players = GameTicker.ReadyPlayerCountEffective(); // Trauma, used to be ReadyPlayerCount()
 
-        GamePresetPrototype? selectedPreset = null;
-        var sum = options.Values.Sum();
-        while (options.Count > 0)
+        // Arcane-Edit-Start
+        var eligible = new Dictionary<GamePresetPrototype, float>();
+        foreach (var (id, weight) in ProtoMan.Index(weights).Weights)
         {
-            var accumulated = 0f;
-            var rand = _random.NextFloat(sum);
-            string minReadyKeyCheck = ""; // Trauma
-            foreach (var (key, weight) in options)
-            {
-                // <Trauma>
-                accumulated += weight;
-                if (accumulated < rand)
-                {
-                    minReadyKeyCheck = key;
-                    continue;
-                }
-                // </Trauma>
+            if (!float.IsFinite(weight) || weight <= 0f)
+                continue;
 
-                if (!ProtoMan.TryIndex(key, out selectedPreset))
-                    Log.Error($"Invalid preset {selectedPreset} in secret rule weights: {weights}");
-
-                options.Remove(key);
-                sum -= weight;
-                break;
-            }
-            // <Trauma> Removes any presets that which the minimum players is not the ready count.
-            if (minReadyKeyCheck != null && selectedPreset != null &&
-                selectedPreset.MinPlayers < GameTicker.ReadyPlayerCountEffective())
+            if (!ProtoMan.TryIndex(id, out GamePresetPrototype? candidate))
             {
-                options.Remove(minReadyKeyCheck);
+                Log.Error($"Invalid preset {id} in secret rule weights: {weights}");
                 continue;
             }
-            // </Trauma>
 
-            if (CanPick(selectedPreset, players))
-            {
-                preset = selectedPreset;
-                return true;
-            }
-
-            if (selectedPreset != null)
-                Log.Info($"Excluding {selectedPreset.ID} from secret preset selection.");
+            if (CanPick(candidate, players))
+                eligible.Add(candidate, weight);
         }
 
-        preset = null;
-        return false;
+        if (eligible.Count == 0)
+        {
+            preset = null;
+            return false;
+        }
+
+        preset = _random.Pick(eligible);
+        return true;
+        // Arcane-Edit-End
     }
 
     public bool CanPickAny()
@@ -144,8 +123,11 @@ public sealed partial class SecretRuleSystem : GameRuleSystem<SecretRuleComponen
     /// </summary>
     public bool CanPickAny(ProtoId<WeightedRandomPrototype> weightedPresets)
     {
-        var ids = ProtoMan.Index(weightedPresets).Weights.Keys
-            .Select(x => new ProtoId<GamePresetPrototype>(x));
+        // Arcane-Edit-Start: Keep availability checks aligned with selectable weights.
+        var ids = ProtoMan.Index(weightedPresets).Weights
+            .Where(x => float.IsFinite(x.Value) && x.Value > 0f)
+            .Select(x => new ProtoId<GamePresetPrototype>(x.Key));
+        // Arcane-Edit-End
 
         return CanPickAny(ids);
     }

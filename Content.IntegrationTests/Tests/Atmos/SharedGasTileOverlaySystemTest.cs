@@ -42,13 +42,13 @@ public sealed partial class SharedGasTileOverlayTest : AtmosTest
         await CheckForInjectedGas(cOverlay, tileIndices, ThermalByte.TempMaximum);
 
         await InjectHotPlasma(ProcessEnt, tileIndices, mixture, ThermalByte.TempMinimum);
-        await InjectHotPlasma(ProcessEnt, tileIndices, mixture, ThermalByte.TempMinimum + (ThermalByte.TempDegreeResolution * 2) - 1); // Test the networking optimisation, this should not be networked yet
+        await InjectHotPlasma(ProcessEnt, tileIndices, mixture, ThermalByte.TempMinimum + (ThermalByte.TempDegreeResolution * 4) - 1); // Three encoded levels should not be networked. Arcane-Edit: * 2 - 1 > * 4 - 1
 
         await CheckForInjectedGas(cOverlay, tileIndices, ThermalByte.TempMinimum);
 
-        await InjectHotPlasma(ProcessEnt, tileIndices, mixture, ThermalByte.TempMinimum + (ThermalByte.TempDegreeResolution * 2)); // This should
+        await InjectHotPlasma(ProcessEnt, tileIndices, mixture, ThermalByte.TempMinimum + (ThermalByte.TempDegreeResolution * 4)); // Four encoded levels should be networked. Arcane-Edit: * 2 > * 4
 
-        await CheckForInjectedGas(cOverlay, tileIndices, ThermalByte.TempMinimum + (ThermalByte.TempDegreeResolution * 2));
+        await CheckForInjectedGas(cOverlay, tileIndices, ThermalByte.TempMinimum + (ThermalByte.TempDegreeResolution * 4)); // Arcane-Edit: * 2 > * 4
     }
 
     private async Task CheckForInjectedGas(GasTileOverlayComponent overlay, Vector2i indices, float expectedTemp)

@@ -1,0 +1,304 @@
+- type: environmentTheme
+  id: NewArcane
+  name: environment-theme-new-arcane
+  isDefault: true
+  allowsAlternateAirlockThemes: false
+  defaultAirlockTheme: NewArcaneAirlocks
+  sortOrder: 0
+  rules: []
+
+- type: environmentTheme
+  id: OldArcane
+  name: environment-theme-old-arcane
+  isDefault: false
+  allowsAlternateAirlockThemes: true
+  defaultAirlockTheme: OldArcaneAirlocks
+  sortOrder: 1
+  rules:
+  - sourceRsi: Structures/Doors/Airlocks/Standard/airlock-blastdoor.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Shutters/blastdoor.rsi
+  - sourceRsi: Structures/Doors/Airlocks/Standard/exo-blastdoor.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Shutters/xeno_blastdoor.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/card-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/card-door.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/gold-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/gold-door.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/paper-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/paper-door.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/plasma-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/plasma-door.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/silver-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/silver-door.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/web-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/web-door.rsi
+  - sourceRsi: Structures/Doors/MaterialDoors/wood-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/wood-door.rsi
+  - sourceRsi: _Arcane/Structures/Doors/MaterialDoors/bananium-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Materials/bananium-door.rsi
+  - sourceRsi: Structures/Doors/Misc/edge_door_hazard.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/edge_door_hazard.rsi
+  - sourceRsi: Structures/Doors/Misc/secret-door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/secret-door.rsi
+    secretDoor:
+      wallRsi: _Arcane/EnvironmentThemes/Old/Walls/solid.rsi
+      base: solid
+      legacyFrameOrder: true
+      mask:
+      - walls
+      - windows
+      - windows-reinf
+      - windows-tinted
+      - windows-plasma
+      - windows-plasma-reinf
+      - windows-uranium
+      - windows-uranium-reinf
+      - windows-exo
+      - windows-shuttle
+      - windows-plastitanium
+      - windows-regal
+      - walls-exo
+      - walls-shuttle
+      - walls-plastitanium
+      - walls-material
+      - marble
+      - grilles
+      - doors
+  - sourceRsi: _Trauma/Structures/Doors/reinforced_secret_door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/reinforced-secret-door.rsi
+    secretDoor:
+      wallRsi: _Arcane/EnvironmentThemes/Old/Walls/solid.rsi
+      base: reinf_over
+      legacyFrameOrder: true
+      mask:
+      - walls
+      - windows
+      - windows-reinf
+      - windows-tinted
+      - windows-plasma
+      - windows-plasma-reinf
+      - windows-uranium
+      - windows-uranium-reinf
+      - windows-exo
+      - windows-shuttle
+      - windows-plastitanium
+      - windows-regal
+      - walls-exo
+      - walls-shuttle
+      - walls-plastitanium
+      - walls-material
+      - marble
+      - grilles
+      - doors
+  - sourceRsi: Structures/Doors/Shutters/shutters-radiation.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Shutters/shutters-radiation.rsi
+  - sourceRsi: Structures/Doors/Shutters/shutters-window.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Shutters/shutters-window.rsi
+  - sourceRsi: Structures/Walls/solid-reinforced.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid.rsi
+    iconState: rgeneric
+    smoothing:
+      base: reinf_over
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/solid-rust.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid_rust.rsi
+    smoothing:
+      base: solid
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/solid-reinforced-rust.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid_rust.rsi
+    iconState: rgeneric
+    smoothing:
+      base: reinf_over
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/mining-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/mining_diagonal.rsi
+  - sourceRsi: Structures/Walls/exo.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/xeno.rsi
+    smoothing:
+      base: solid
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/exo-reinforced.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/xeno.rsi
+    iconState: rgeneric
+    smoothing:
+      base: reinf_over
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/exo-borg.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/xenoborg.rsi
+    smoothing:
+      base: xenoborg
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/exo-borg-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/xenoborg_diagonal.rsi
+  - sourceRsi: Structures/Walls/debugalt.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/debug.rsi
+    smoothing:
+      base: debug
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/cracks_directional_corner.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/cracks_directional.rsi
+  - sourceRsi: Structures/Windows/exo-resin.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/xeno_resin.rsi
+    smoothing:
+      base: xwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/exo-resin-borg.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/xenoborg.rsi
+    smoothing:
+      base: xenoborg
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Doors/Shutters/shutters.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Shutters/shutters.rsi
+  - sourceRsi: Structures/Walls/brick.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/brick.rsi
+  - sourceRsi: Structures/Walls/card.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/card.rsi
+  - sourceRsi: Structures/Walls/debug.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/debug.rsi
+  - sourceRsi: Structures/Walls/gold.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/gold.rsi
+  - sourceRsi: Structures/Walls/meat.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/meat.rsi
+  - sourceRsi: Structures/Walls/mining.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/mining.rsi
+  - sourceRsi: Structures/Walls/plasma.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/plasma.rsi
+  - sourceRsi: Structures/Walls/plastitanium-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/plastitanium-diagonal.rsi
+  - sourceRsi: Structures/Walls/plastitanium.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/plastitanium.rsi
+    smoothing:
+      base: plastitanium
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/reinforced-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid-diagonal.rsi
+  - sourceRsi: Structures/Walls/shuttle-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/shuttle-diagonal.rsi
+  - sourceRsi: Structures/Walls/shuttle.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/shuttle.rsi
+    smoothing:
+      base: state
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/silver.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/silver.rsi
+  - sourceRsi: Structures/Walls/solid-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid-diagonal.rsi
+  - sourceRsi: Structures/Walls/solid.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid.rsi
+    smoothing:
+      base: solid
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Walls/uranium.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/uranium.rsi
+  - sourceRsi: Structures/Walls/web.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/web.rsi
+  - sourceRsi: Structures/Walls/wood.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/wood.rsi
+  - sourceRsi: Structures/Windows/window-base-diagonal-reinf.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-base-diagonal-reinf.rsi
+  - sourceRsi: Structures/Windows/window-base-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-base-diagonal.rsi
+  - sourceRsi: Structures/Windows/window-base-reinf.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-base-reinf.rsi
+    smoothing:
+      base: rwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-base.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-base.rsi
+    smoothing:
+      base: window
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-diagonal-plasma-reinf.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-diagonal-plasma-reinf.rsi
+  - sourceRsi: Structures/Windows/window-diagonal-plasma.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-diagonal-plasma.rsi
+  - sourceRsi: Structures/Windows/window-diagonal-plastitanium.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-diagonal-plastitanium.rsi
+  - sourceRsi: Structures/Windows/window-diagonal-shuttle.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-diagonal-shuttle.rsi
+  - sourceRsi: Structures/Windows/window-diagonal-uranium-reinf.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-diagonal-uranium-reinf.rsi
+  - sourceRsi: Structures/Windows/window-diagonal-uranium.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-diagonal-uranium.rsi
+  - sourceRsi: Structures/Windows/window-plasma-reinf.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-plasma-reinf.rsi
+    smoothing:
+      base: rpwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-plasma.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-plasma.rsi
+    smoothing:
+      base: pwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-plastitanium.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-plastitanium.rsi
+    smoothing:
+      base: ptwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-shuttle.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-shuttle.rsi
+    smoothing:
+      base: swindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-tinted.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-tinted.rsi
+    smoothing:
+      base: twindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-uranium-reinf.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-uranium-reinf.rsi
+    smoothing:
+      base: ruwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: Structures/Windows/window-uranium.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/window-uranium.rsi
+    smoothing:
+      base: uwindow
+      legacyFrameOrder: true
+      mergeAltMask: true
+  - sourceRsi: _Arcane/Structures/Walls/diamond.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/diamond.rsi
+  - sourceRsi: _Arcane/Structures/Walls/plastic.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/plastic.rsi
+  - sourceRsi: _Trauma/Structures/Doors/secret_door.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/secret-door.rsi
+  - sourceRsi: _Trauma/Structures/Walls/grille.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/grille.rsi
+  - sourceRsi: _Trauma/Structures/Walls/solid.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/solid.rsi
+  - sourceRsi: _DV/CosmicCult/Tileset/cosmicwall.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/cosmicwall.rsi
+    smoothing:
+      base: cult
+      legacyFrameOrder: true
+      mergeAltMask: false
+  - sourceRsi: _DV/CosmicCult/Tileset/cosmicwindow_diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Windows/cosmicwindow_diagonal.rsi
+  - sourceRsi: Structures/Walls/grille.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/grille_smoothing.rsi
+  - sourceRsi: Structures/Walls/grille-diagonal.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Walls/grille-diagonal.rsi
+  - sourceRsi: Structures/Doors/Airlocks/Standard/airlock-blastdoor.rsi
+    targetRsi: _Arcane/EnvironmentThemes/Old/Doors/Shutters/xenoborg_blastdoor.rsi
+    prototypes:
+    - BlastDoorXenoborg

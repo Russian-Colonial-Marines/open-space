@@ -1,0 +1,17 @@
+<Document>
+# Коробка пакетов для улик
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneBoxEvidenceBag" Caption=""/>
+</Box>
+
+## Как работает
+В чемоданчике детектива и в лабораторном заказе Cargo есть коробка из пяти пустых пакетов. Откройте её как хранилище и достаньте пакет. Коробка принимает только пакеты; сами улики помещайте в отдельные пакеты, а не в коробку.
+
+## Пример
+Для двух предметов достаньте два пакета и подпишите их по отдельности.
+
+## Что используется вместе
+[textlink="Чемоданчик детектива" link="ArcaneForensicsBriefcase"]; [textlink="Пакет для улик" link="ArcaneForensicsEvidenceBag"]; [textlink="Снабжение детектива и печать расходников" link="ArcaneForensicsForensicSupplies"].
+</Document>

@@ -87,7 +87,7 @@ public abstract partial class SharedGasTankSystem : GasMaxPressureSystem<GasTank
 
     private void OnActionToggle(Entity<GasTankComponent> gasTank, ref ToggleActionEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || args.Action.Owner != gasTank.Comp.ToggleActionEntity) // Arcane-Edit: handled > handled or another action
             return;
 
         ToggleInternals(gasTank, user: args.Performer);

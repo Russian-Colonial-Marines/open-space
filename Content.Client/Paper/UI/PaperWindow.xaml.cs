@@ -48,6 +48,10 @@ namespace Content.Client.Paper.UI
         private bool _hasDraft;
         private bool _populating;
         private string? _pendingSave;
+        private PaperComponent.PaperBoundUserInterfaceState? _latestState;
+        private bool _saveConflict;
+        private bool? _editing;
+        internal uint DraftRevision { get; private set; }
         // Arcane-End
 
         private int _MaxInputLength = -1;
@@ -264,9 +268,10 @@ namespace Content.Client.Paper.UI
         /// </summary>
         public virtual void Populate(PaperComponent.PaperBoundUserInterfaceState state) // Arcane-Edit
         {
-            bool isEditing = state.Mode == PaperComponent.PaperAction.Write;
-            InputContainer.Visible = isEditing;
-            EditButtons.Visible = isEditing;
+            // Arcane-Edit-Start
+            _latestState = state;
+            UpdateEditVisibility(state);
+            // Arcane-Edit-End
 
             var msg = FormatPaperText(state); // Arcane-Edit: Owner-specific paper markup
 
@@ -276,6 +281,7 @@ namespace Content.Client.Paper.UI
             // Preserve local edits, including an empty draft, across prediction and other viewers.
             if (!_hasDraft)
             {
+                DraftRevision = state.ContentRevision;
                 _populating = true;
                 Input.TextRope = Rope.Leaf.Empty;
                 Input.CursorPosition = new TextEdit.CursorPos();
@@ -290,15 +296,13 @@ namespace Content.Client.Paper.UI
             }
             WrittenTextLabel.SetMessage(msg, AllowedMarkupTags, _writtenTextColor); // Arcane-Edit
 
-            WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
-            BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;
-
             StampDisplay.RemoveAllChildren();
             StampDisplay.RemoveStamps();
             foreach(var stamper in state.StampedBy)
             {
                 StampDisplay.AddStamp(CreateStampWidget(stamper)); // Arcane-Edit
             }
+            UpdateFillState(); // Arcane
         }
 
         // Arcane-Start
@@ -348,45 +352,98 @@ namespace Content.Client.Paper.UI
 
         private void RunOnSaved()
         {
-            _pendingSave = Rope.Collapse(Input.TextRope); // Arcane
-            // Arcane-Edit-Start
-            // Framework validation can discard the message without a reply. Keep retry available.
+            // Arcane-Start
+            if (SaveButton.Disabled)
+                return;
+            // Arcane-End
+
+            _pendingSave ??= Rope.Collapse(Input.TextRope); // Arcane-Edit: = > ??=
             _hasDraft = true;
-            // Arcane-Edit-End
-            OnSaved?.Invoke(Rope.Collapse(Input.TextRope));
+            UpdateFillState(); // Arcane
+            OnSaved?.Invoke(_pendingSave); // Arcane-Edit: Rope.Collapse(Input.TextRope) > _pendingSave
         }
 
         // Arcane-Start
-        public void ApplySaveResult(bool accepted)
+        internal void SetEditing(bool editing)
+        {
+            _editing = editing;
+            if (_latestState is { } state)
+                UpdateEditVisibility(state);
+        }
+
+        private void UpdateEditVisibility(PaperComponent.PaperBoundUserInterfaceState state)
+        {
+            var editing = (_editing ?? state.Mode == PaperComponent.PaperAction.Write) || HasSaveConflict();
+            InputContainer.Visible = editing;
+            EditButtons.Visible = editing;
+            WrittenTextLabel.Visible = !editing && state.Text.Length > 0;
+            BlankPaperIndicator.Visible = !editing && state.Text.Length == 0;
+        }
+
+        public void ApplySaveResult(bool accepted, uint revision, bool conflict)
         {
             if (_pendingSave == null)
                 return;
 
-            if (accepted && Rope.Collapse(Input.TextRope) == _pendingSave)
-                _hasDraft = false;
+            _saveConflict = conflict;
+            if (accepted)
+            {
+                DraftRevision = revision;
+                if (Rope.Collapse(Input.TextRope) == _pendingSave)
+                {
+                    _hasDraft = false;
+                    SetEditing(false);
+                }
+            }
             _pendingSave = null;
-            UpdateFillState();
-            if (!accepted)
-                FillStatus.Text = Loc.GetString("paper-ui-save-failed");
+
+            if (_latestState is { } state && state.ContentRevision >= revision)
+                Populate(state);
+            else
+            {
+                if (_latestState is { } previous)
+                    UpdateEditVisibility(previous);
+                UpdateFillState();
+            }
+
+            if (!accepted && !HasSaveConflict())
+                FillStatus.SetMessage(Loc.GetString("paper-ui-save-failed"));
         }
+        private bool HasSaveConflict()
+            => _hasDraft && _pendingSave == null &&
+                (_saveConflict || _latestState is { } state && state.ContentRevision > DraftRevision);
         // Arcane-End
 
         private void UpdateFillState()
         {
+            // Arcane-Start
+            if (HasSaveConflict())
+            {
+                SaveButton.Disabled = true;
+                FillStatus.SetMessage(Loc.GetString("paper-ui-save-conflict"));
+                return;
+            }
+            if (_pendingSave != null)
+            {
+                SaveButton.Disabled = false;
+                FillStatus.SetMessage(Loc.GetString("paper-ui-save-pending"));
+                return;
+            }
+            // Arcane-End
             if (MaxInputLength != -1)
             {
                 var inputLength = Input.TextLength;
 
-                FillStatus.Text = Loc.GetString("paper-ui-fill-level",
+                FillStatus.SetMessage(Loc.GetString("paper-ui-fill-level",
                     ("currentLength", inputLength),
-                    ("maxLength", MaxInputLength));
+                    ("maxLength", MaxInputLength))); // Arcane-Edit: Allow wrapping.
 
                 // Disable the save button if we've gone over the limit
                 SaveButton.Disabled = inputLength > MaxInputLength;
             }
             else
             {
-                FillStatus.Text = "";
+                FillStatus.SetMessage(string.Empty); // Arcane-Edit: Clear the wrapped status.
                 SaveButton.Disabled = false;
             }
         }

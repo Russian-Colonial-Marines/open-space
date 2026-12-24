@@ -278,6 +278,7 @@
   - type: StationEvent
     weight: 5
     duration: null
+    repeatAfterGhostAntagsGone: true # Arcane
     occursDuringRoundEnd: false
     earliestStart: 20
     reoccurrenceDelay: 20

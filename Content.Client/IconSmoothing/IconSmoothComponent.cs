@@ -34,6 +34,6 @@ public sealed partial class IconSmoothComponent : Component
     /// Array of <see cref="ISpriteSmoothState"/> which each apply custom smoothing for individual sprite layers.
     /// </summary>
     [DataField]
-    public ISpriteSmoothState[] States { get; private set; } = [];
+    public ISpriteSmoothState[] States { get; internal set; } = []; // Arcane-Edit: private set > internal set
 }
 // Arcane-Edit-End

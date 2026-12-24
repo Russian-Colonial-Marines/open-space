@@ -1,0 +1,17 @@
+<Document>
+# Заказ: криминалистическая лаборатория
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneCrateForensicLab" Caption=""/>
+</Box>
+
+## Как работает
+В карго в «Безопасности» есть заказ за 1800 кредитов: упаковка микроскопа, два полевых набора и коробка пакетов. Если расходники уже есть, отдельный заказ микроскопа дешевле.
+
+## Пример
+Закажите полный комплект, если в лаборатории нет прибора и заканчиваются носители.
+
+## Что используется вместе
+[textlink="Упаковка микроскопа" link="ArcaneForensicsMicroscopeFlatpack"]; [textlink="Заказ: отдельный микроскоп" link="ArcaneForensicsMicroscopeCrate"]; [textlink="Полевой набор криминалиста" link="ArcaneForensicsFieldKit"]; [textlink="Коробка пакетов для улик" link="ArcaneForensicsEvidenceBagBox"].
+</Document>

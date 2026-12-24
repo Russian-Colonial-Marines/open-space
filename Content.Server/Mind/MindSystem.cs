@@ -53,7 +53,7 @@ public sealed partial class MindSystem : SharedMindSystem
         if (EntityManager.ShuttingDown)
             return;
 
-        if (!TryGetMind(uid, out var mindId, out var mind, component))
+        if (component.Mind is not { } mindId || !TryComp<MindComponent>(mindId, out var mind)) // Arcane-Edit: Any mind > Mind owned by this container
             return;
 
         // If the player is currently visiting some other entity, simply attach to that entity.

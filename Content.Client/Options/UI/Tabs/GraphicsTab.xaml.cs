@@ -31,6 +31,7 @@ public sealed partial class GraphicsTab : Control
         QualityLabel.Text = Loc.GetString("ui-options-quality-label");
         DropDownLightingQuality.Title = Loc.GetString("ui-options-lighting-label");
         DropDownLightingShaderQuality.Title = Loc.GetString("arcane-ui-options-lighting-shader-quality");
+        DropDownLightingHaloSamples.Title = Loc.GetString("arcane-ui-options-lighting-halo-samples");
         DropDownParticleQuality.Title = Loc.GetString("ui-options-particles-label");
         ViewportLowResCheckBox.Text = Loc.GetString("ui-options-vp-low-res");
         ParallaxLowQualityCheckBox.Text = Loc.GetString("ui-options-parallax-low-quality");
@@ -63,7 +64,11 @@ public sealed partial class GraphicsTab : Control
         Control.AddOptionCheckBox(CCVars.AmbientOcclusion, AmbientOcclusionCheckBox);
         Control.AddOption(new OptionFullscreen(Control, _cfg, FullscreenCheckBox));
         Control.AddOption(new OptionLightingQuality(Control, _cfg, DropDownLightingQuality));
-        Control.AddOption(new OptionLightingShaderQuality(Control, _cfg, DropDownLightingShaderQuality)); // Arcane
+        Control.AddOption(new OptionLightingShaderQuality(Control, _cfg, DropDownLightingShaderQuality, UpdateHaloSamplesVisibility)); // Arcane
+        Control.AddOption(new OptionLightingHaloSamples(Control, _cfg, DropDownLightingHaloSamples));
+
+        DropDownLightingShaderQuality.Button.OnItemSelected += _ => UpdateHaloSamplesVisibility();
+
         Control.AddOption(new OptionParticleQuality(Control, _cfg, DropDownParticleQuality)); // Starfall: Particle quality.
 
         Control.AddOptionSlider(
@@ -134,6 +139,7 @@ public sealed partial class GraphicsTab : Control
         UpdateViewportWidthRange();
         UpdateViewportSettingsVisibility();
         UpdateMaxFpsEnabled();
+        UpdateHaloSamplesVisibility();
     }
 
     private void UpdateMaxFpsEnabled()
@@ -142,6 +148,12 @@ public sealed partial class GraphicsTab : Control
         MaxFpsInput.Disabled = vSync;
         MaxFpsDisplayRateButton.Disabled = vSync || _clyde.GetMainWindowMonitor() == null;
         MaxFpsContainer.Modulate = vSync ? Color.FromHex("#FFFFFF80") : Color.White;
+    }
+
+    private void UpdateHaloSamplesVisibility()
+    {
+        // Показываем выбор количества выборок только когда выбран режим Strong (id == 2) // Arcane
+        DropDownLightingHaloSamples.Visible = DropDownLightingShaderQuality.Button.SelectedId == 2;
     }
 
     private void SetMaxFpsToDisplayRate()
@@ -278,6 +290,85 @@ public sealed partial class GraphicsTab : Control
         }
     }
 
+        private sealed class OptionLightingHaloSamples : BaseOption
+    {
+        private const string CVarName = "light.halo.samples";
+        private const int SamplesLow = 16;
+        private const int SamplesMedium = 32;
+        private const int SamplesHigh = 64;
+        private const int SamplesDefault = SamplesHigh;
+
+        private readonly IConfigurationManager _cfg;
+        private readonly OptionDropDown _dropDown;
+
+        public OptionLightingHaloSamples(
+            OptionsTabControlRow controller,
+            IConfigurationManager cfg,
+            OptionDropDown dropDown) : base(controller)
+        {
+            _cfg = cfg;
+            _dropDown = dropDown;
+
+            var button = dropDown.Button;
+            button.AddItem(string.Empty, SamplesLow);
+            button.AddItem(string.Empty, SamplesMedium);
+            button.AddItem(string.Empty, SamplesHigh);
+            ReloadLocalization();
+            button.OnItemSelected += OnOptionSelected;
+        }
+
+        private void OnOptionSelected(OptionButton.ItemSelectedEventArgs args)
+        {
+            _dropDown.Button.SelectId(args.Id);
+            ValueChanged();
+        }
+
+        public override void ReloadLocalization()
+        {
+            var button = _dropDown.Button;
+            button.SetItemText(button.GetIdx(SamplesLow), Loc.GetString("arcane-ui-options-lighting-halo-samples-16"));
+            button.SetItemText(button.GetIdx(SamplesMedium), Loc.GetString("arcane-ui-options-lighting-halo-samples-32"));
+            button.SetItemText(button.GetIdx(SamplesHigh), Loc.GetString("arcane-ui-options-lighting-halo-samples-64"));
+        }
+
+        public override void LoadValue()
+        {
+            var value = _cfg.GetCVar<int>(CVarName);
+            var selected = NormalizeSamples(value); // Arcane-Edit: value switch > NormalizeSamples(value)
+            _dropDown.Button.SelectId(selected);
+        }
+
+        public override void SaveValue()
+        {
+            if (_dropDown.Button.SelectedId is SamplesLow or SamplesMedium or SamplesHigh)
+                _cfg.SetCVar(CVarName, _dropDown.Button.SelectedId);
+        }
+
+        public override void ResetToDefault()
+        {
+            _dropDown.Button.SelectId(SamplesDefault);
+        }
+
+        public override bool IsModified()
+        {
+            return _dropDown.Button.SelectedId != NormalizeSamples(_cfg.GetCVar<int>(CVarName)); // Arcane-Edit: compare with raw CVar > compare with normalized CVar
+        }
+
+        public override bool IsModifiedFromDefault()
+        {
+            return _dropDown.Button.SelectedId != SamplesDefault;
+        }
+
+        // Arcane-Start
+        private static int NormalizeSamples(int value) => value switch
+        {
+            <= 24 => SamplesLow,
+            <= 48 => SamplesMedium,
+            _ => SamplesHigh,
+        };
+        // Arcane-End
+    }
+
     // Arcane-Start
     private sealed class OptionLightingShaderQuality : BaseOption
     {
@@ -289,14 +380,17 @@ public sealed partial class GraphicsTab : Control
 
         private readonly IConfigurationManager _cfg;
         private readonly OptionDropDown _dropDown;
+        private readonly Action _onValueChanged;
 
         public OptionLightingShaderQuality(
             OptionsTabControlRow controller,
             IConfigurationManager cfg,
-            OptionDropDown dropDown) : base(controller)
+            OptionDropDown dropDown,
+            Action onValueChanged) : base(controller)
         {
             _cfg = cfg;
             _dropDown = dropDown;
+            _onValueChanged = onValueChanged;
 
             var button = dropDown.Button;
             button.AddItem(string.Empty, QualityNone);
@@ -324,6 +418,7 @@ public sealed partial class GraphicsTab : Control
         {
             var value = _cfg.GetCVar<int>(CVarName);
             _dropDown.Button.SelectId(value is >= QualityNone and <= QualityStrong ? value : QualityDefault);
+            _onValueChanged();
         }
 
         public override void SaveValue()
@@ -335,6 +430,7 @@ public sealed partial class GraphicsTab : Control
         public override void ResetToDefault()
         {
             _dropDown.Button.SelectId(QualityDefault);
+            _onValueChanged();
         }
 
         public override bool IsModified()

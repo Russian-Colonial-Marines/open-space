@@ -144,6 +144,11 @@
   id: MobGingerbreadAI
   parent: [ MobGingerbread, MobCombat ]
   components:
+  # Arcane-Start: Ghost role portraits need an explicit icon for body-layer species.
+  - type: Icon
+    sprite: Mobs/Species/Gingerbread/parts.rsi
+    state: full
+  # Arcane-End
   - type: GhostRole
     name: ghost-role-information-gingerbread-name
     description: ghost-role-information-gingerbread-description

@@ -3,7 +3,7 @@ using Robust.Shared.Toolshed;
 
 namespace Content.Server.Administration.Toolshed;
 
-[ToolshedCommand, AnyCommand]
+[ToolshedCommand, AdminCommand(AdminFlags.Admin)] // Arcane-Edit: AnyCommand > AdminCommand(AdminFlags.Admin)
 public sealed class MarkedCommand : ToolshedCommand
 {
     [CommandImplementation]

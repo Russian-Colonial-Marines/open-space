@@ -3,7 +3,7 @@
 namespace Content.Trauma.Common.StationEvents;
 
 /// <summary>
-/// Event raised on an event scheduler gamerule after it starts a random gamerule.
+/// Raised on the scheduler after it adds a rule to the round. <!-- Arcane-Edit: Rule starts > Scheduler adds a rule. -->
 /// </summary>
 [ByRefEvent]
 public record struct RuleScheduledEvent();

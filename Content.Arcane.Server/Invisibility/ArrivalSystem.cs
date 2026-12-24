@@ -24,7 +24,7 @@ public sealed partial class ArrivalSystem : EntitySystem
     private static readonly EntProtoId AppearEffect = "EffectTeleportationShort";
 
     private static readonly SoundSpecifier AppearSound =
-        new SoundPathSpecifier(new ResPath("/Audio/_Goobstation/Effects/Slasher/SlasherJauntAppear.ogg"));
+        new SoundPathSpecifier(new ResPath("/Audio/Effects/teleport_arrival.ogg"));
 
     public override void Initialize()
     {

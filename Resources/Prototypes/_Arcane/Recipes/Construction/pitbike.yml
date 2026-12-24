@@ -1,0 +1,7 @@
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbike
+  name: construction-name-arcane-pitbike
+  description: construction-desc-arcane-pitbike
+  graph: ArcanePitbike
+  targetNode: pitbike

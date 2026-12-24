@@ -1,0 +1,194 @@
+- type: guideEntry
+  id: ArcaneForensicsBriefcase
+  name: guide-entry-arcane-forensic-item-briefcase
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/Briefcase.xml
+
+- type: guideEntry
+  id: ArcaneForensicsEvidenceMarkers
+  name: guide-entry-arcane-forensic-item-evidence-markers
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/EvidenceMarkers.xml
+
+- type: guideEntry
+  id: ArcaneForensicsSecurityHoloprojector
+  name: guide-entry-arcane-forensic-item-security-holoprojector
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/SecurityHoloprojector.xml
+
+- type: guideEntry
+  id: ArcaneForensicsPoliceTape
+  name: guide-entry-arcane-forensic-item-police-tape
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/PoliceTape.xml
+
+- type: guideEntry
+  id: ArcaneForensicsPoliceTapeStrip
+  name: guide-entry-arcane-forensic-item-police-tape-strip
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/PoliceTapeStrip.xml
+
+- type: guideEntry
+  id: ArcaneForensicsDetectiveStamp
+  name: guide-entry-arcane-forensic-item-detective-stamp
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/DetectiveStamp.xml
+
+- type: guideEntry
+  id: ArcaneForensicsHandLabeler
+  name: guide-entry-arcane-forensic-item-hand-labeler
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/HandLabeler.xml
+
+- type: guideEntry
+  id: ArcaneForensicsFieldScanner
+  name: guide-entry-arcane-forensic-item-field-scanner
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/FieldScanner.xml
+
+- type: guideEntry
+  id: ArcaneForensicsFieldKit
+  name: guide-entry-arcane-forensic-item-field-kit
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/FieldKit.xml
+
+- type: guideEntry
+  id: ArcaneForensicsFingerprintLift
+  name: guide-entry-arcane-forensic-item-fingerprint-lift
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/FingerprintLift.xml
+
+- type: guideEntry
+  id: ArcaneForensicsFiberCollector
+  name: guide-entry-arcane-forensic-item-fiber-collector
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/FiberCollector.xml
+
+- type: guideEntry
+  id: ArcaneForensicsBloodSwab
+  name: guide-entry-arcane-forensic-item-blood-swab
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/BloodSwab.xml
+
+- type: guideEntry
+  id: ArcaneForensicsEvidenceBag
+  name: guide-entry-arcane-forensic-item-evidence-bag
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/EvidenceBag.xml
+
+- type: guideEntry
+  id: ArcaneForensicsEvidenceBagBox
+  name: guide-entry-arcane-forensic-item-evidence-bag-box
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/EvidenceBagBox.xml
+
+- type: guideEntry
+  id: ArcaneForensicsTraceComparison
+  name: guide-entry-arcane-forensic-item-trace-comparison
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/TraceComparison.xml
+
+- type: guideEntry
+  id: ArcaneForensicsMicroscope
+  name: guide-entry-arcane-forensic-item-microscope
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/Microscope.xml
+
+- type: guideEntry
+  id: ArcaneForensicsMicroscopeFlatpack
+  name: guide-entry-arcane-forensic-item-microscope-flatpack
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/MicroscopeFlatpack.xml
+
+- type: guideEntry
+  id: ArcaneForensicsAdvancedScanner
+  name: guide-entry-arcane-forensic-item-advanced-scanner
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/AdvancedScanner.xml
+
+- type: guideEntry
+  id: ArcaneForensicsForensicReport
+  name: guide-entry-arcane-forensic-item-forensic-report
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/ForensicReport.xml
+
+- type: guideEntry
+  id: ArcaneForensicsTraceSpoofer
+  name: guide-entry-arcane-forensic-item-trace-spoofer
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/TraceSpoofer.xml
+
+- type: guideEntry
+  id: ArcaneForensicsTapeRecorder
+  name: guide-entry-arcane-forensic-item-tape-recorder
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/TapeRecorder.xml
+
+- type: guideEntry
+  id: ArcaneForensicsTapeBox
+  name: guide-entry-arcane-forensic-item-tape-box
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/TapeBox.xml
+
+- type: guideEntry
+  id: ArcaneForensicsCassette
+  name: guide-entry-arcane-forensic-item-cassette
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/Cassette.xml
+
+- type: guideEntry
+  id: ArcaneForensicsListeningBug
+  name: guide-entry-arcane-forensic-item-listening-bug
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/ListeningBug.xml
+
+- type: guideEntry
+  id: ArcaneForensicsListeningReceiver
+  name: guide-entry-arcane-forensic-item-listening-receiver
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/ListeningReceiver.xml
+
+- type: guideEntry
+  id: ArcaneForensicsCaseFolder
+  name: guide-entry-arcane-forensic-item-case-folder
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/CaseFolder.xml
+
+- type: guideEntry
+  id: ArcaneForensicsFilingCabinet
+  name: guide-entry-arcane-forensic-item-filing-cabinet
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/FilingCabinet.xml
+
+- type: guideEntry
+  id: ArcaneForensicsPrintedPhotograph
+  name: guide-entry-arcane-forensic-item-printed-photograph
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/PrintedPhotograph.xml
+
+- type: guideEntry
+  id: ArcaneForensicsOfficePaper
+  name: guide-entry-arcane-forensic-item-office-paper
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/OfficePaper.xml
+
+- type: guideEntry
+  id: ArcaneForensicsNanoTaskPrintout
+  name: guide-entry-arcane-forensic-item-nano-task-printout
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/NanoTaskPrintout.xml
+
+- type: guideEntry
+  id: ArcaneForensicsCanvas
+  name: guide-entry-arcane-forensic-item-canvas
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/Canvas.xml
+
+- type: guideEntry
+  id: ArcaneForensicsCaseBook
+  name: guide-entry-arcane-forensic-item-case-book
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/CaseBook.xml
+
+- type: guideEntry
+  id: ArcaneForensicsPhotoAudit
+  name: guide-entry-arcane-forensic-item-photo-audit
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/PhotoAudit.xml
+
+- type: guideEntry
+  id: ArcaneForensicsForensicSupplies
+  name: guide-entry-arcane-forensic-item-forensic-supplies
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/ForensicSupplies.xml
+
+- type: guideEntry
+  id: ArcaneForensicsLabCrate
+  name: guide-entry-arcane-forensic-item-lab-crate
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/LabCrate.xml
+
+- type: guideEntry
+  id: ArcaneForensicsMicroscopeCrate
+  name: guide-entry-arcane-forensic-item-microscope-crate
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/MicroscopeCrate.xml
+
+- type: guideEntry
+  id: ArcaneForensicsDetectiveVendor
+  name: guide-entry-arcane-forensic-item-detective-vendor
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/DetectiveVendor.xml
+
+- type: guideEntry
+  id: ArcaneForensicsDetectiveHud
+  name: guide-entry-arcane-forensic-item-detective-hud
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/DetectiveHud.xml
+
+- type: guideEntry
+  id: ArcaneForensicsReferencePadBox
+  name: guide-entry-arcane-forensic-item-reference-pad-box
+  text: /ServerInfo/_Arcane/Guidebook/Security/ForensicsItems/ReferencePadBox.xml

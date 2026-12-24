@@ -1,4 +1,5 @@
 using Content.Shared.StationRecords.Components;
+using Content.Shared._Arcane.Forensics; // Arcane
 
 namespace Content.Shared.StationRecords.Systems;
 
@@ -30,7 +31,15 @@ public sealed partial class StationRecordsSystem
                 !someRecord.Species.Contains(filterLowerCaseValue, StringComparison.OrdinalIgnoreCase),
             // <Trauma> - skip them if null for clanker, || instead of &&
             StationRecordFilterType.Prints => someRecord.Fingerprint == null
-                || IsFilterWithSomeCodeValue(someRecord.Fingerprint, filterLowerCaseValue),
+            // </Trauma>
+                // Arcane-Edit-Start: record prefix alone > full hand code or record prefix
+                || !(HandFingerprint.IsValid(filterLowerCaseValue) &&
+                     !filterLowerCaseValue.Contains('?') &&
+                     (HandFingerprint.Matches(filterLowerCaseValue, HandFingerprint.OrganicCode(someRecord.Fingerprint, "left")) ||
+                      HandFingerprint.Matches(filterLowerCaseValue, HandFingerprint.OrganicCode(someRecord.Fingerprint, "right"))))
+                && IsFilterWithSomeCodeValue(someRecord.Fingerprint, filterLowerCaseValue),
+                // Arcane-Edit-End
+            // <Trauma>
             StationRecordFilterType.DNA => someRecord.DNA == null
                 || IsFilterWithSomeCodeValue(someRecord.DNA, filterLowerCaseValue),
             // </Trauma>

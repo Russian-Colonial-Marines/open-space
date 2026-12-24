@@ -105,11 +105,14 @@ public sealed partial class HumanoidProfileEditor
             }
 
             // Selection counter
-            if (category is { MaxTraitPoints: >= 0 })
+            // Arcane-Edit-Start
+            var limit = category?.GetMaxTraitPoints(Profile?.Species);
+            if (limit is >= 0)
+            // Arcane-Edit-End
             {
                 TraitsList.AddChild(new Label
                 {
-                    Text = Loc.GetString("humanoid-profile-editor-trait-count-hint", ("current", selectionCount), ("max", category.MaxTraitPoints)),
+                    Text = Loc.GetString("humanoid-profile-editor-trait-count-hint", ("current", selectionCount), ("max", limit.Value)), // Arcane-Edit: category.MaxTraitPoints > limit.Value
                     FontColorOverride = Color.Gray
                 });
             }
@@ -119,8 +122,7 @@ public sealed partial class HumanoidProfileEditor
                 if (selector == null)
                     continue;
 
-                if (category is { MaxTraitPoints: >= 0 } &&
-                    selector.Cost + selectionCount > category.MaxTraitPoints)
+                if (limit is >= 0 && selector.Cost + selectionCount > limit) // Arcane-Edit: category.MaxTraitPoints > limit
                 {
                     selector.Checkbox.Label.FontColorOverride = Color.Red;
                 }

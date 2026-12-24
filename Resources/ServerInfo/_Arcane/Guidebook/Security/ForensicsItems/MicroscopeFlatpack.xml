@@ -1,0 +1,17 @@
+<Document>
+# Forensic microscope flatpack
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicMicroscopeFlatpack" Caption=""/>
+</Box>
+
+## How it works
+The flatpack can be found in the detective’s locker. Cargo offers a single microscope or a laboratory resupply kit. Set it on a free floor tile and unpack it with a multitool before installing and powering the microscope.
+
+## Example
+Unpack by the laboratory table, move the instrument onto it and wrench it down.
+
+## Related equipment
+[textlink="Forensic microscope" link="ArcaneForensicsMicroscope"]; [textlink="Detective supplies and printing" link="ArcaneForensicsForensicSupplies"].
+</Document>

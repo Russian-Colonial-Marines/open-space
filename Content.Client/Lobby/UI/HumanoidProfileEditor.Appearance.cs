@@ -67,6 +67,10 @@ public sealed partial class HumanoidProfileEditor
         // add species sex options, default to just none if we are in bizzaro world and have no species
         if (_prototypeManager.Resolve(Profile.Species, out var speciesProto))
         {
+            var migrated = speciesProto.MapLegacyProfileSex(Profile.Sex);
+            if (Profile.Sex != migrated)
+                Profile = Profile.WithSex(migrated);
+
             foreach (var sex in speciesProto.Sexes)
             {
                 sexes.Add(sex);

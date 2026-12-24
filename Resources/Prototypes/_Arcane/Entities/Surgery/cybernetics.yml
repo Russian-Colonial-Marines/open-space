@@ -148,3 +148,123 @@
     parts: [ Head ]
   - type: SurgeryOrganCondition
     organ: ArcaneCnsRebooter
+
+- type: entity
+  parent: [SurgeryOpenCavityBase]
+  id: SurgeryOpenReviverCavity
+  name: Prepare cavity for reviver implant
+  components:
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganSlotCondition
+    organSlot: ArcaneReviver
+
+- type: entity
+  parent: [SurgeryInstallAugmentBase]
+  id: SurgeryInsertReviver
+  name: Insert reviver implant
+  components:
+  - type: Surgery
+    steps:
+    - SurgeryStepSawBones
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganSlotCondition
+    organSlot: ArcaneReviver
+  - type: SurgeryOrganCondition
+    organ: ArcaneReviver
+
+- type: entity
+  parent: [SurgeryRemoveAugmentBase]
+  id: SurgeryRemoveReviver
+  name: Remove reviver implant
+  components:
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganCondition
+    organ: ArcaneReviver
+
+- type: entity
+  parent: [SurgeryOpenCavityBase]
+  id: SurgeryOpenHerculeanSpineCavity
+  name: Prepare cavity for Herculean spinal implant
+  components:
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganSlotCondition
+    organSlot: ArcaneHerculeanSpine
+
+- type: entity
+  parent: [SurgeryInstallAugmentBase]
+  id: SurgeryInsertHerculeanSpine
+  name: Insert Herculean spinal implant
+  components:
+  - type: Surgery
+    steps:
+    - SurgeryStepSawBones
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganSlotCondition
+    organSlot: ArcaneHerculeanSpine
+  - type: SurgeryOrganCondition
+    organ: ArcaneHerculeanSpine
+
+- type: entity
+  parent: [SurgeryRemoveAugmentBase]
+  id: SurgeryRemoveHerculeanSpine
+  name: Remove Herculean spinal implant
+  components:
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganCondition
+    organ: ArcaneHerculeanSpine
+
+- type: entity
+  parent: [SurgeryOpenCavityBase]
+  id: SurgeryOpenCyberThrustersCavity
+  name: Prepare cavity for thrusters set
+  components:
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganSlotCondition
+    organSlot: ArcaneCyberThrusters
+
+- type: entity
+  parent: [SurgeryInstallAugmentBase]
+  id: SurgeryInsertCyberThrusters
+  name: Insert thrusters set
+  components:
+  - type: Surgery
+    steps:
+    - SurgeryStepSawBones
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganSlotCondition
+    organSlot: ArcaneCyberThrusters
+  - type: SurgeryOrganCondition
+    organ: ArcaneCyberThrusters
+
+- type: entity
+  parent: [SurgeryRemoveAugmentBase]
+  id: SurgeryRemoveCyberThrusters
+  name: Remove thrusters set
+  components:
+  - type: SurgeryPartCondition
+    parts:
+    - Torso
+  - type: SurgeryOrganCondition
+    organ: ArcaneCyberThrusters

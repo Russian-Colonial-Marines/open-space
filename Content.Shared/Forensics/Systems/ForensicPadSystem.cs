@@ -5,6 +5,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Popups;
+using Content.Shared.Mobs.Components; // Arcane
 
 namespace Content.Shared.Forensics.Systems;
 
@@ -43,12 +44,32 @@ public sealed partial class ForensicPadSystem : EntitySystem
 
         if (pad.Comp.Used)
         {
+            // Arcane-Start
+            if (pad.Comp.ControlFingerprintOnly)
+                args.DoContactInteraction = false;
+            // Arcane-End
             _popupSystem.PopupEntity(Loc.GetString("forensic-pad-already-used"), args.Target.Value, args.User);
             return;
         }
 
+        // Arcane-Start: In staged forensics a plain pad is a reference from a person, not a scene collector.
+        if (pad.Comp.ControlFingerprintOnly &&
+            (!HasComp<MobStateComponent>(args.Target) ||
+             !TryComp<FingerprintComponent>(args.Target, out var control) ||
+             string.IsNullOrEmpty(control.Fingerprint)))
+        {
+            args.DoContactInteraction = false;
+            _popupSystem.PopupEntity(Loc.GetString("arcane-forensic-control-person-only"), args.Target.Value, args.User);
+            return;
+        }
+        // Arcane-End
+
         if (!_forensics.CanAccessFingerprint(args.Target.Value, out var blocker))
         {
+            // Arcane-Start
+            if (pad.Comp.ControlFingerprintOnly)
+                args.DoContactInteraction = false;
+            // Arcane-End
             var message = blocker is { } item
                 ? Loc.GetString("forensic-pad-no-access-due", ("entity", Identity.Entity(item, EntityManager)))
                 : Loc.GetString("forensic-pad-no-access");
@@ -102,6 +123,16 @@ public sealed partial class ForensicPadSystem : EntitySystem
     {
         if (args.Handled || args.Cancelled)
             return;
+
+        // Arcane-Start: Another scan can finish first, or access can change during the delay.
+        if (pad.Comp.Used || pad.Comp.ControlFingerprintOnly &&
+            (args.Args.Target is not { } target ||
+             !HasComp<MobStateComponent>(target) ||
+             !TryComp<FingerprintComponent>(target, out var print) ||
+             string.IsNullOrEmpty(print.Fingerprint) || print.Fingerprint != args.Sample ||
+             !_forensics.CanAccessFingerprint(target, out _)))
+            return;
+        // Arcane-End
 
         if (args.Args.Target != null)
         {

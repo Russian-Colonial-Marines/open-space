@@ -1,5 +1,6 @@
 using Content.Shared.GridPreloader.Prototypes;
 using Content.Shared.Maps;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -12,6 +13,10 @@ namespace Content.Server.GameTicking.Rules.Components;
 [RegisterComponent, Access(typeof(LoadMapRuleSystem))]
 public sealed partial class LoadMapRuleComponent : Component
 {
+    /// <summary>The map created by this rule during preload, if loading succeeded.</summary>
+    [ViewVariables]
+    public MapId? LoadedMap; // Arcane
+
     /// <summary>
     /// A <see cref="GameMapPrototype"/> to load on a new map.
     /// </summary>

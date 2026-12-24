@@ -2,6 +2,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Map;
+using Content.Shared.Vapor; // Arcane
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -27,14 +28,26 @@ public partial class SharedGunSystem
             ent.Comp.Shots--;
         }
 
-        // <Trauma>
-        // Replaced 20 year old shitcode with this so it actually consumes reagents when firing
-        // Yes, it was just two lines all this time. No need to go through 5 different server systems
-        if (_solution.TryGetSolution(ent.Owner, ent.Comp.SolutionId, out var solution, out _))
+        // Arcane-Edit-Start: Transfer one dose per liquid projectile without changing fuel-only consumption.
+        if (_solution.TryGetSolution(ent.Owner, ent.Comp.SolutionId, out var source))
         {
-            _solution.RemoveEachReagent(solution.Value, ent.Comp.FireCost);
+            for (var i = args.Ammo.Count - shots; i < args.Ammo.Count; i++)
+            {
+                if (args.Ammo[i].Entity is not { } shot || !_solution.TryGetSolution(shot, "vapor", out var vapor))
+                {
+                    _solution.RemoveEachReagent(source.Value, ent.Comp.FireCost);
+                    break;
+                }
+
+                if (!_solution.TryTransferSolution(vapor.Value, source.Value.Comp.Solution, ent.Comp.FireCost))
+                    continue;
+
+                _solution.UpdateChemicals(source.Value);
+                if (TryComp<AppearanceComponent>(shot, out var appearance))
+                    Appearance.SetData(shot, VaporVisuals.Color, vapor.Value.Comp.Solution.GetColor(ProtoMan).WithAlpha(1f), appearance);
+            }
         }
-        // </Trauma>
+        // Arcane-Edit-End
 
         UpdateSolutionShots(ent);
         UpdateSolutionAppearance(ent);

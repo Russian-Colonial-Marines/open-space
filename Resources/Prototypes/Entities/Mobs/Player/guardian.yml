@@ -162,6 +162,10 @@
     - type: HTN
       rootTask:
         task: SimpleHumanoidHostileCompound
+    # Arcane-Start
+    - type: ZombieImmune
+    - type: DiseaseImmune
+    # Arcane-End
 
 # From Wizard deck of cards
 - type: entity
@@ -277,6 +281,10 @@
           Blunt: 5
     - type: Loadout
       prototypes: [ HoloClownGear ]
+    # Arcane-Start
+    - type: ZombieImmune
+    - type: DiseaseImmune
+    # Arcane-End
     - type: RandomMetadata
       nameSegments:
       - NamesClown

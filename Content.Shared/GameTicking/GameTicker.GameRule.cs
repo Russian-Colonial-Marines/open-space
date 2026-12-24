@@ -132,6 +132,13 @@ public abstract partial class GameTicker
         return ruleEntity != null && StartGameRule(ruleEntity.Value.AsNullable()); // Worst shit I've ever seen in C#
     }
 
+    // Arcane-Start
+    protected virtual bool CanActivateGameRule(Entity<GameRuleComponent> rule)
+    {
+        return true;
+    }
+    // Arcane-End
+
     /// <summary>
     /// Game rules can be 'started' separately from being added. 'Starting' them usually
     /// happens at round start while they can be added and removed before then.
@@ -146,6 +153,14 @@ public abstract partial class GameTicker
         // can't start an already active rule
         if (ActiveRuleQuery.HasComp(rule))
             return false;
+
+        // Arcane-Start: Recheck both before scheduling a delay and when it expires.
+        if (!CanActivateGameRule((rule.Owner, rule.Comp)))
+        {
+            RemComp<DelayedStartRuleComponent>(rule);
+            return false;
+        }
+        // Arcane-End
 
         // TODO: Don't want to refactor this now, but this seems unnecessary and like it's hiding bugs...
         // If this rule has a delay, check if the delay was already applied. If it was, then start the rule now.
@@ -175,6 +190,7 @@ public abstract partial class GameTicker
         if (_net.IsClient)
             return;
 
+        EntProtoId? prototype = MetaData(uid).EntityPrototype?.ID; // Arcane
         // Very likely to be a recently added rule, so we start from the top!
         for (var i = AllRoundGameRules.Count - 1; i >= 0; i--)
         {
@@ -185,12 +201,17 @@ public abstract partial class GameTicker
             if (!rule.StartRule(GetRoundTime()))
                 Log.Error($"Rule {ToPrettyString(uid)} tried to be started, but was already started!");
 
-            AllRoundGameRules[i] = rule;
+            AllRoundGameRules[i] = rule with { StartedPrototype = prototype }; // Arcane-Edit: Store record > Also retain its prototype.
             return;
         }
 
         Log.Error($"Rule {ToPrettyString(uid)} was started but had not been added yet somehow!");
-        AllRoundGameRules.Add((GetRoundTime(), uid, GameRuleLifeStage.Started));
+        // Arcane-Edit-Start
+        AllRoundGameRules.Add(new GameRule(GetRoundTime(), uid, GameRuleLifeStage.Started)
+        {
+            StartedPrototype = prototype,
+        });
+        // Arcane-Edit-End
     }
 
     private void EndRuleCache(EntityUid uid)

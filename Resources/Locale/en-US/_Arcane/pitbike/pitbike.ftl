@@ -1,0 +1,24 @@
+research-technology-pitbike-name = Pit Bike Engineering
+research-technology-pitbike-desc = Design and fabricate the parts for a compact motorbike.
+construction-name-arcane-pitbike = Pit bike
+construction-desc-arcane-pitbike = Assemble a pit bike from ten parts. Fabricate the parts in the construction menu or print them in an engineering techfab after research. Get the ignition key separately and fill the tank with welding fuel.
+construction-step-arcane-pitbike-frame = pit bike frame
+construction-step-arcane-pitbike-fork = pit bike fork
+construction-step-arcane-pitbike-front-wheel = pit bike front wheel
+construction-step-arcane-pitbike-rear-wheel = pit bike rear wheel
+construction-step-arcane-pitbike-engine = pit bike engine
+construction-step-arcane-pitbike-bar = pit bike handlebar
+construction-step-arcane-pitbike-body = pit bike body panel
+construction-step-arcane-pitbike-guards = pit bike guards
+construction-step-arcane-pitbike-seat = pit bike seat
+construction-step-arcane-pitbike-trim = pit bike trim
+
+guide-entry-arcane-pitbike = Pit bike
+ent-ArcanePitbikeBrokenEngine = damaged pit bike engine
+    .desc = A damaged pit bike part that can no longer be installed.
+ent-ArcanePitbikeBrokenFork = damaged pit bike fork
+    .desc = A damaged pit bike part that can no longer be installed.
+ent-ArcanePitbikeBrokenFrontWheel = damaged pit bike front wheel
+    .desc = A damaged pit bike part that can no longer be installed.
+ent-ArcanePitbikeBrokenRearWheel = damaged pit bike rear wheel
+    .desc = A damaged pit bike part that can no longer be installed.

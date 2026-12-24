@@ -99,7 +99,14 @@ public sealed class PlantAnalyzerReportTest : InteractionTest
             Assert.That(window.FindControl<Collapsible>("ScanGenes").Visible, Is.True);
         });
 
-        await Server.WaitPost(() => SEntMan.DeleteEntity(plant));
+        await Server.WaitAssertion(() =>
+        {
+            var scan = SComp<PlantAnalyzerComponent>(analyzer);
+            Assert.That(scan.Plant, Is.EqualTo(plant));
+            SEntMan.DeleteEntity(plant);
+            Assert.That(scan.Plant, Is.Null);
+            Assert.That(scan.Scanned, Is.EqualTo(tray));
+        });
         await Pair.RunTicksSync(75);
         await Server.WaitAssertion(() => Assert.That(Report(analyzer).Plant, Is.Null));
 
@@ -113,7 +120,11 @@ public sealed class PlantAnalyzerReportTest : InteractionTest
             Assert.That(window!.FindControl<BoxContainer>("ScanSummary").ChildCount, Is.EqualTo(1));
         });
 
-        await Server.WaitPost(() => SEntMan.DeleteEntity(tray));
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.DeleteEntity(tray);
+            Assert.That(SComp<PlantAnalyzerComponent>(analyzer).Scanned, Is.Null);
+        });
         await Pair.RunTicksSync(75);
         await Server.WaitAssertion(() => Assert.That(Report(analyzer).TargetName, Is.Null));
     }

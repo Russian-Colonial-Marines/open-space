@@ -128,6 +128,18 @@
   copyright: "/tg/station"
   source: "https://github.com/tgstation/tgstation/tree/5f5002b21253354c20ea224be3f604d79299b37e/sound/machines"
 
+# Arcane-Start
+- files: ["boltsup.ogg", "boltsdown.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Baystation12, modified in Orion Station #427"
+  source: "https://github.com/Baystation12/Baystation12/commit/41c3cfd386b11aee101b3f89ab7fefe77a57a1ba"
+
+- files: ["blastdoor.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by UmbiMax, inspired by the door sound in Five Nights at Freddy's."
+  source: "https://github.com/ArcaneSS14/arcane/blob/08b658b6e493c24c25cb0df81f0c1e2ad3b2263b/Resources/Audio/_Orion/Machines/blastdoornew.ogg"
+# Arcane-End
+
 - files: ["machine_vend_hot_drink.ogg"]
   license: "CC0-1.0"
   copyright: "waxsocks on freesound.org"

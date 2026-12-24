@@ -106,6 +106,7 @@ public sealed partial class LoadMapRuleSystem : StationEventSystem<LoadMapRuleCo
             return;
         }
 
+        loadMap.LoadedMap = mapId; // Arcane: a discarded preload can release its own map.
         var ev = new RuleLoadedGridsEvent(mapId, grids);
         RaiseLocalEvent(ent, ref ev);
 

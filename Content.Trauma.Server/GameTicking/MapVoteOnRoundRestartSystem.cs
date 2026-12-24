@@ -7,6 +7,7 @@ using Content.Shared.Voting;
 using Content.Trauma.Common.CCVar;
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
+using Content.Server.GameTicking; // Arcane
 
 namespace Content.Trauma.Server.GameTicking;
 
@@ -18,6 +19,7 @@ public sealed partial class MapVoteOnRoundRestartSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IVoteManager _vote = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ServerGameTicker _ticker = default!; // Arcane
 
     private bool _voteEnabled;
     private bool _lobbyEnabled;
@@ -36,6 +38,7 @@ public sealed partial class MapVoteOnRoundRestartSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRunLevelChanged(GameRunLevelChangedEvent args)
     {
+        _voteDelay = null; // Arcane
         if (!_voteEnabled ||
             !_lobbyEnabled ||
             args.New != GameRunLevel.PreRoundLobby)
@@ -50,14 +53,27 @@ public sealed partial class MapVoteOnRoundRestartSystem : EntitySystem
             _voteDelay = _timing.CurTime + _delayOnRestart;
             return;
         }
-        _vote.CreateStandardVote(null, StandardVoteType.Map);
+        _voteDelay = _timing.CurTime; // Arcane-Edit: immediate vote > defer until RestartRound has completed
     }
 
     public override void Update (float frameTime)
     {
         if (_voteDelay is not { } delay || _timing.CurTime < delay) return;
 
-        _vote.CreateStandardVote(null, StandardVoteType.Map);
+        // Arcane-Start
+        if (!_voteEnabled || !_lobbyEnabled || _ticker.RunLevel != GameRunLevel.PreRoundLobby)
+        {
+            _voteDelay = null;
+            return;
+        }
+
+        if (_ticker.LobbyRoundStartTime == null)
+            return;
+        // Arcane-End
+
+        // Arcane-Edit-Start
         _voteDelay = null;
+        _vote.CreateStandardVote(null, StandardVoteType.Map);
+        // Arcane-Edit-End
     }
 }

@@ -15,3 +15,12 @@
   components:
   - type: Implanter
     implant: DwarvishTranslatorImplant
+
+- type: entity
+  parent: [ BaseTranslatorImplanter ]
+  id: CorporateVeyaTranslatorImplanter
+  name: Corporate Veya translator Implanter
+  suffix: Corporate Veya
+  components:
+  - type: Implanter
+    implant: CorporateVeyaTranslatorImplant

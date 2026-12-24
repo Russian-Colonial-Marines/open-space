@@ -1,3 +1,4 @@
+using Content.Arcane.Shared.NanoGallery;
 using Content.Arcane.Shared.PdaMessenger;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared.CartridgeLoader;
@@ -29,8 +30,14 @@ public sealed partial class PdaMessengerUi : UIFragment
 
         _userInterface = userInterface;
         _fragment = new PdaMessengerUiFragment();
-        _fragment.OnSend += (recipientId, text) =>
-            Send(userInterface, new PdaMessengerSendMessage(recipientId, text));
+        var fragment = _fragment;
+        fragment.OnSend += (recipientId, text, image, reply) =>
+        {
+            fragment.StopLocalTyping();
+            Send(userInterface, new PdaMessengerSendMessage(recipientId, text, image, reply));
+        };
+        _fragment.OnAction += payload => Send(userInterface, payload);
+        _fragment.OnMediaRequest += image => userInterface.SendMessage(new CartridgeUiMessage(new PdaMediaImageRequest(image)));
         _fragment.OnOpenConversation += conversationId =>
             Send(userInterface, new PdaMessengerOpenConversation(conversationId));
     }
@@ -40,6 +47,24 @@ public sealed partial class PdaMessengerUi : UIFragment
     {
         if (state is PdaMessengerUiState messengerState)
             _fragment?.UpdateState(messengerState);
+    }
+
+    public override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        if (message is PdaMediaImageMessage image)
+            _fragment?.UpdateMedia(image);
+        else if (message is PdaMessengerForwardResult result)
+            _fragment?.UpdateForward(result);
+        else if (message is PdaMessengerEditResult edit)
+            _fragment?.UpdateEdit(edit);
+        else if (message is PdaMessengerGroupCreateResult groupCreate)
+            _fragment?.UpdateGroupCreate(groupCreate);
+        else if (message is PdaMessengerGroupEditResult groupEdit)
+            _fragment?.UpdateGroupEdit(groupEdit);
+        else if (message is PdaMessengerCommonGroupsReply groups)
+            _fragment?.ReceiveCommonGroups(groups);
+        else if (message is PdaMessengerTypingUiMessage typing)
+            _fragment?.ReceiveTyping(typing);
     }
 
     private static void Send(BoundUserInterface userInterface, IPdaMessengerUiMessagePayload payload)

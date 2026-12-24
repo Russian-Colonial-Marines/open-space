@@ -143,6 +143,7 @@
   - replay_recording_start
   - replay_recording_stop
   - transfer_test
+  - loglevel # Arcane
 
 - Flags: QUERY
   Commands:
@@ -151,5 +152,5 @@
 
 - Commands:
   - "|"
-  - loglevel
+  # - loglevel # Arcane-Edit: Move server loglevel to HOST and grant locally in clientCommandPerms.yml
   - oldhelp

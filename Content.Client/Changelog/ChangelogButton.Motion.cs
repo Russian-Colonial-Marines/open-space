@@ -15,7 +15,8 @@ public sealed partial class ChangelogButton
     {
         if (hasNewEntries && !_hadNewEntries)
         {
-            (_notificationMotion ??= new UiMotionVisual(this, _motionConfiguration, UiMotionSettings.Notifications)).Start(
+            // The button background is already animated by the shared button controller.
+            (_notificationMotion ??= new UiMotionVisual(Label, _motionConfiguration, UiMotionSettings.Notifications)).Start(
                 UiMotionSettings.Read(_motionConfiguration, UiMotionSettings.NotificationsMs, 0, 1000));
         }
 

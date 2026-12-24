@@ -1,0 +1,17 @@
+<Document>
+# Canvas as evidence
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="PaintCanvas" Caption=""/>
+</Box>
+
+## How it works
+Attach a completed drawing on a supported canvas to an open case. The canvas remains a physical item; double-click to open the full image. The card does not replace the drawing tool.
+
+## Example
+Link a sketch of the room to the witness statement.
+
+## Related equipment
+[textlink="Evidence board" link="ArcaneDetectiveBoardGuide"]; [textlink="Case folder" link="ArcaneForensicsCaseFolder"].
+</Document>

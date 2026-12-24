@@ -1,0 +1,15 @@
+- type: entity
+  id: ArcanePitbikeExhaust
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Effects
+    sprite: _Arcane/Effects/welding_effect.rsi
+    layers:
+    - state: smoke
+      color: "#b7b7b78c"
+  - type: Tag
+    tags:
+    - HideContextMenu

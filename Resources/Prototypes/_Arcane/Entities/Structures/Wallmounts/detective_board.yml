@@ -1,0 +1,51 @@
+- type: entity
+  parent: BaseWallmountBoard
+  id: ArcaneDetectiveBoard
+  name: detective evidence board
+  description: Tracks separate investigations. Take a case folder to hand it over, or insert one to continue working.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Structures/Wallmounts/detective_board.rsi
+    state: noticeboard
+  - type: DetectiveBoard
+  - type: ActivatableUI
+    key: enum.DetectiveBoardKey.Key
+  - type: ActivatableUIRequiresVision
+  - type: UserInterface
+    interfaces:
+      enum.DetectiveBoardKey.Key:
+        type: DetectiveBoardBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      cases: !type:Container
+  - type: Construction
+    graph: ArcaneDetectiveBoard
+    node: board
+
+- type: entity
+  parent: BaseItem
+  id: ArcaneDetectiveCase
+  name: case folder
+  description: Carries an investigation's layout, connections, and original evidence. Use it in hand to review the case.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/folders.rsi
+    layers:
+    - state: folder-colormap
+      color: "#b27744"
+    - state: folder-base
+  - type: Item
+    size: Small
+  - type: DetectiveCase
+  - type: ActivatableUI
+    key: enum.DetectiveBoardKey.Key
+    inHandsOnly: true
+    requireActiveHand: false
+  - type: ActivatableUIRequiresVision
+  - type: UserInterface
+    interfaces:
+      enum.DetectiveBoardKey.Key:
+        type: DetectiveBoardBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      evidence: !type:Container

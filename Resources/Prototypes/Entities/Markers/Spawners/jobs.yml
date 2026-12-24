@@ -495,6 +495,10 @@
   parent: SpawnPointJobBase
   name: brigmedic
   components:
+  # Arcane-Start
+  - type: SpawnPoint
+    job_id: Brigmedic
+  # Arcane-End
   - type: Sprite
     layers:
       - state: green

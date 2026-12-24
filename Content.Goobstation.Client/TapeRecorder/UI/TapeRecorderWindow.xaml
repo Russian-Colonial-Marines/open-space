@@ -16,7 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </BoxContainer>
         <BoxContainer Name="Test" Margin="0 5 0 0" Orientation="Horizontal" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                <Label Text="{Loc 'tape-recorder-menu-controls-label'}" Align="Center" />
+                <!-- Arcane-Edit: Expose the caption for refresh after a culture change. -->
+                <Label Name="ControlsLabel" Text="{Loc 'tape-recorder-menu-controls-label'}" Align="Center" />
                 <BoxContainer Name="Buttons" Orientation="Horizontal" VerticalExpand="True" Align="Center"/> <!-- Populated in constructor -->
             </BoxContainer>
         </BoxContainer>

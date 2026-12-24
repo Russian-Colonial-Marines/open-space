@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
+using Content.Server.Cloning.Components; // Arcane
 using Content.Server.GameTicking.Events;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Ghost.Roles;
@@ -12,6 +13,8 @@ using Content.Server.Preferences.Managers;
 using Content.Shared.Antag;
 using Content.Shared.Antag.Components;
 using Content.Shared.Chat;
+using Content.Shared.Ghost.Components; // Arcane
+using Content.Shared.Mind; // Arcane
 using Content.Shared.Roles;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
@@ -64,6 +67,47 @@ public sealed partial class ServerAntagSelectionSystem : AntagSelectionSystem
         _ghostRole.UnregisterGhostRole((ent, Comp<GhostRoleComponent>(ent)));
     }
 
+    // Arcane-Start
+    /// <summary>
+    /// Whether a ghost-only rule has no remaining role offers or playable antagonists.
+    /// An existing body still blocks another occurrence, since its antagonist may return.
+    /// </summary>
+    internal bool CanRepeatGhostRoleEvent(EntityUid rule)
+    {
+        if (!RuleQuery.TryComp(rule, out var selection) || selection.SelectionTime != AntagSelectionTime.Never)
+            return false;
+
+        foreach (var role in _ghostRole.GhostRoles)
+        {
+            if (TryComp<GhostRoleAntagSpawnerComponent>(role, out var spawner) && spawner.Rule == rule)
+                return false;
+        }
+
+        foreach (var minds in selection.AssignedMinds.Values)
+        {
+            foreach (var (uid, _) in minds)
+            {
+                if (!TryComp<MindComponent>(uid, out var mind))
+                    continue;
+
+                if (mind.OwnedEntity is { } body && !TerminatingOrDeleted(body) &&
+                    (!TryComp<GhostComponent>(body, out var ghost) || ghost.CanReturnToBody))
+                    return false;
+
+                // A waiting clone can restore the same antagonist even after a permanent ghost transfer.
+                var clones = AllEntityQuery<BeingClonedComponent>();
+                while (clones.MoveNext(out var clone, out var cloning))
+                {
+                    if (cloning.Mind == mind && !TerminatingOrDeleted(clone))
+                        return false;
+                }
+            }
+        }
+
+        return true;
+    }
+    // Arcane-End
+
     [SubscribeLocalEvent]
     private void OnObjectivesTextGetInfo(Entity<AntagSelectionComponent> ent, ref ObjectivesTextGetInfoEvent args)
     {
@@ -93,7 +137,7 @@ public sealed partial class ServerAntagSelectionSystem : AntagSelectionSystem
             foreach (var antag in comp.Antags)
             {
                 if (!comp.PreSelectedSessions.TryGetValue(antag, out var session))
-                    break;
+                    continue; // Arcane-Edit: break > continue
                 session.Remove(args.Player);
             }
         }

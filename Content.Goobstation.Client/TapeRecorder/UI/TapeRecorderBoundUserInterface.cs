@@ -2,6 +2,7 @@
 
 using Content.Goobstation.Shared.TapeRecorder;
 using Robust.Shared.Timing;
+using Content.Client.UserInterface.Controls; // Arcane
 
 namespace Content.Goobstation.Client.TapeRecorder.UI;
 
@@ -19,6 +20,7 @@ public sealed class TapeRecorderBoundUserInterface(EntityUid owner, Enum uiKey) 
 
         _window = this.CreateWindow<TapeRecorderWindow>();
         _window.Owner = Owner;
+        _window.SetGuidebookFromEntity(EntMan, Owner); // Arcane
         _window.OnModeChanged += mode => SendMessage(new ChangeModeTapeRecorderMessage(mode));
         _window.OnPrintTranscript += PrintTranscript;
     }

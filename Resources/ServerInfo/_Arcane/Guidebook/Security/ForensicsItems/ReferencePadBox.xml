@@ -1,0 +1,14 @@
+<Document>
+# Box of reference pads
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="BoxForensicPad" Caption=""/>
+</Box>
+
+Each box holds nine clean reference pads. One comes in the briefcase and one is stocked separately in the locker. Take a pad and apply it to a person to collect a reference. Do not put that pad in the microscope’s tray.
+
+Use a fresh pad for a second person; the first already holds a reference.
+
+[textlink="How to compare a print" link="ArcaneForensicControlGuide"]
+</Document>

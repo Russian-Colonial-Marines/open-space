@@ -3,17 +3,19 @@
 - type: entity
   parent: BaseItem
   id: NanoChatCartridge
-  name: NanoChat cartridge
+  name: NanoMax cartridge # Arcane-Edit: NanoChat > NanoMax
   description: Lets you message other people!
   components:
   - type: Sprite
     sprite: _DV/Objects/Devices/cartridge.rsi
     state: cart-chat
   - type: UIFragment
-    ui: !type:NanoChatUi
-  - type: NanoChatCartridge
+  # Arcane-Edit-Start: NanoMax uses the PDA messenger implementation
+    ui: !type:PdaMessengerUi
+  - type: PdaMessengerCartridge
+  # Arcane-Edit-End
   - type: Cartridge
-    programName: nano-chat-program-name
+    programName: pda-messenger-program-name # Arcane-Edit: nano-chat-program-name > pda-messenger-program-name
     icon:
       sprite: _DV/Misc/program_icons.rsi
       state: nanochat

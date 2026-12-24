@@ -1,0 +1,117 @@
+- type: latheRecipe
+  id: ArcanePitbikeKey
+  result: ArcanePitbikeKey
+  categories:
+  - Engineering
+  completetime: 2
+  materials:
+    Steel: 100
+
+- type: latheRecipe
+  id: ArcanePitbikeFrame
+  result: ArcanePitbikeFrame
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 1200
+
+- type: latheRecipe
+  id: ArcanePitbikeFork
+  result: ArcanePitbikeFork
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 800
+    Plastic: 100
+
+- type: latheRecipe
+  id: ArcanePitbikeFrontWheel
+  result: ArcanePitbikeFrontWheel
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 600
+    Plastic: 300
+
+- type: latheRecipe
+  id: ArcanePitbikeRearWheel
+  result: ArcanePitbikeRearWheel
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 600
+    Plastic: 300
+
+- type: latheRecipe
+  id: ArcanePitbikeEngine
+  result: ArcanePitbikeEngine
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 1300
+    Plastic: 400
+
+- type: latheRecipe
+  id: ArcanePitbikeBar
+  result: ArcanePitbikeBar
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 500
+    Plastic: 200
+
+- type: latheRecipe
+  id: ArcanePitbikeBody
+  result: ArcanePitbikeBody
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 500
+    Plastic: 600
+
+- type: latheRecipe
+  id: ArcanePitbikeGuards
+  result: ArcanePitbikeGuards
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 400
+    Plastic: 400
+
+- type: latheRecipe
+  id: ArcanePitbikeSeat
+  result: ArcanePitbikeSeat
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 300
+    Plastic: 600
+
+- type: latheRecipe
+  id: ArcanePitbikeTrim
+  result: ArcanePitbikeTrim
+  categories:
+  - Engineering
+  completetime: 4
+  applyMaterialDiscount: false
+  materials:
+    Steel: 300
+    Plastic: 300

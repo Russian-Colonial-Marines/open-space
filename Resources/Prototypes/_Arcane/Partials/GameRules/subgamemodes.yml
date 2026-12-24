@@ -1,0 +1,11 @@
+- type: entity
+  id: Thief
+  components:
+  - type: AntagRandomObjectives
+    sets: !Clear
+    - groups: ThiefBigObjectiveGroups
+      prob: 0.7
+      maxPicks: 1
+    - groups: ThiefObjectiveGroups
+      maxPicks: 10
+    maxDifficulty: 2.5

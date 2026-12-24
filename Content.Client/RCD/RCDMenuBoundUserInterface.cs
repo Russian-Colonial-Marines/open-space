@@ -72,7 +72,7 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
             {
                 var topLevelActionOption = new RadialMenuActionOption<RCDPrototype>(HandleMenuOptionClick, prototype)
                 {
-                    IconSpecifier = RadialMenuIconSpecifier.With(prototype.Sprite),
+                    IconSpecifier = GetIconSpecifier(prototype), // Arcane-Edit: RadialMenuIconSpecifier.With(prototype.Sprite) > GetIconSpecifier(prototype)
                     ToolTip = GetTooltip(prototype),
                     Order = prototype.MenuOrder,
                 };
@@ -91,7 +91,7 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
 
             var actionOption = new RadialMenuActionOption<RCDPrototype>(HandleMenuOptionClick, prototype)
             {
-                IconSpecifier = RadialMenuIconSpecifier.With(prototype.Sprite),
+                IconSpecifier = GetIconSpecifier(prototype), // Arcane-Edit: RadialMenuIconSpecifier.With(prototype.Sprite) > GetIconSpecifier(prototype)
                 ToolTip = GetTooltip(prototype),
                 Order = prototype.MenuOrder,
             };
@@ -120,6 +120,21 @@ public sealed partial class RCDMenuBoundUserInterface : BoundUserInterface
 
         return models;
     }
+
+    // Arcane-Start
+    private RadialMenuIconSpecifier? GetIconSpecifier(RCDPrototype prototype)
+    {
+        if (prototype.Mode == RcdMode.ConstructObject && prototype.Prototype is { } target)
+        {
+            var ev = new ShouldUseEntityPreviewIconEvent(target);
+            EntMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
+            if (ev.UseEntityPreview)
+                return RadialMenuIconSpecifier.With(target);
+        }
+
+        return RadialMenuIconSpecifier.With(prototype.Sprite);
+    }
+    // Arcane-End
 
     private void HandleMenuOptionClick(RCDPrototype proto)
     {

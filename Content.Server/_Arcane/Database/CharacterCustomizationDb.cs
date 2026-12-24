@@ -6,7 +6,7 @@ using System.Text.Json.Serialization; // Arcane
 namespace Content.Server.Database;
 
 /// <summary>
-/// Stores <see cref="CharacterCustomization"/> in the profile table. The hair gradient goes into one JSON column.
+/// Stores <see cref="CharacterCustomization"/> in the profile table. Hair and wing gradients are stored independently.
 /// </summary>
 public static class CharacterCustomizationDb
 {
@@ -25,6 +25,12 @@ public static class CharacterCustomizationDb
         public float Offset { get; set; } = 0.5f;
     }
 
+    private sealed class WingGradientData
+    {
+        public bool WingTipsEnabled { get; set; }
+        public string? WingTipColor { get; set; }
+    }
+
     public static void Write(Profile profile, CharacterCustomization customization)
     {
         profile.CustomSpeciesName = customization.CustomSpeciesName;
@@ -35,6 +41,11 @@ public static class CharacterCustomizationDb
             Style = customization.HairGradientStyle,
             Offset = customization.HairGradientOffset,
         }); // Arcane-Edit: string enum names > numeric values readable by previous builds.
+        profile.WingGradientData = JsonSerializer.Serialize(new WingGradientData
+        {
+            WingTipsEnabled = customization.WingTipsEnabled,
+            WingTipColor = customization.WingTipColor.ToHex(),
+        });
     }
 
     public static CharacterCustomization Read(Profile profile)
@@ -44,6 +55,9 @@ public static class CharacterCustomizationDb
             CustomSpeciesName = profile.CustomSpeciesName ?? string.Empty,
             HairGradientEnabled = profile.HairGradientEnabled,
         };
+
+        if (!string.IsNullOrEmpty(profile.WingGradientData))
+            ReadWingGradient(profile.WingGradientData, customization);
 
         if (string.IsNullOrEmpty(profile.HairGradientData))
             return customization;
@@ -74,5 +88,21 @@ public static class CharacterCustomizationDb
         }
 
         return customization;
+    }
+
+    private static void ReadWingGradient(string json, CharacterCustomization customization)
+    {
+        try
+        {
+            var wing = JsonSerializer.Deserialize<WingGradientData>(json, JsonOptions);
+            if (wing?.WingTipColor is not { } hex || !Color.TryFromHex(hex, out var color))
+                return;
+            customization.WingTipsEnabled = wing.WingTipsEnabled;
+            customization.WingTipColor = color.WithAlpha(1f);
+        }
+        catch (JsonException)
+        {
+            // An invalid wing setting must not prevent the rest of the profile from loading.
+        }
     }
 }

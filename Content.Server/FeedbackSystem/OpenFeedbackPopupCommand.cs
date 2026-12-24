@@ -1,6 +1,6 @@
 using Content.Shared.Administration;
 using Content.Shared.FeedbackSystem;
-using Robust.Shared.Toolshed;
+using Robust.Shared.Console; // Arcane-Edit: Robust.Shared.Toolshed > Robust.Shared.Console
 
 namespace Content.Server.FeedbackSystem;
 
@@ -8,17 +8,21 @@ namespace Content.Server.FeedbackSystem;
 /// Opens the feedback popup window for the executing session
 /// </summary>
 [AnyCommand]
-[ToolshedCommand]
-public sealed partial class OpenFeedbackPopupCommand : ToolshedCommand
+// Arcane-Edit-Start: Use IConsoleCommand instead of ToolshedCommand to prevent semicolon chaining
+public sealed partial class OpenFeedbackPopupCommand : IConsoleCommand
 {
     [Dependency] private ISharedFeedbackManager _feedback = null!;
 
-    [CommandImplementation]
-    public void Execute(IInvocationContext context)
+    public string Command => "openfeedbackpopup";
+    public string Description => Loc.GetString("command-description-openfeedbackpopup");
+    public string Help => $"Usage: {Command}";
+
+    public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (context.Session == null)
+        if (shell.Player is not { } session)
             return;
 
-        _feedback.OpenForSession(context.Session);
+        _feedback.OpenForSession(session);
     }
 }
+// Arcane-Edit-End

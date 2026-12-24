@@ -8,22 +8,22 @@
 
   ## Recipe
 
-  To produce [bold]10 Plastic Sheets[/bold], combine the following in a chemical mixer and heat to at least [bold]374 Kelvin[/bold]:
+  <!-- Arcane-Edit-Start -->To make [bold]5 plastic sheets[/bold], use a beaker and a hotplate. Reagents do not react in the ChemMaster's internal buffer.
 
-  — 10 units of [bold]Oil[/bold]
+  1. Mix 5 units of oil, 3 units of ash and 2 units of sulfuric acid. Heat to at least [bold]374 K[/bold] to make 10 units of ethylene.
 
-  — 6 units of [bold]Ash[/bold]
+  2. Add 15 units of oxygen to the ethylene. Heat the mixture to at least [bold]453 K[/bold].
 
-  — 4 units of [bold]Sulfuric Acid[/bold]
-
-  ## Components
+  <!-- Arcane-Edit-End -->## Components
 
   <GuideReagentEmbed Reagent="Oil"/>
   <GuideReagentEmbed Reagent="Ash"/>
   <GuideReagentEmbed Reagent="SulfuricAcid"/>
+  <!-- Arcane-Start --><GuideReagentEmbed Reagent="Ethylene"/>
+  <GuideReagentEmbed Reagent="Oxygen"/>
 
-  ## Output
+  <!-- Arcane-End -->## Output
 
-  Once complete, Plastic will appear on top of the beaker or ChemMaster. Transfer it to storage or fabrication systems as needed.
+  <!-- Arcane-Edit: Chemical mixer output > beaker output and leftover oxygen -->The sheets appear by the beaker. It still contains 13 units of oxygen.
 
 </Document>

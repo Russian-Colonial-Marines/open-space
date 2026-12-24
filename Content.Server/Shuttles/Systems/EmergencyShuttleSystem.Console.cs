@@ -205,7 +205,8 @@ public sealed partial class EmergencyShuttleSystem
             ShuttlesLeft = true;
             _chatSystem.DispatchGlobalAnnouncement(Loc.GetString("emergency-shuttle-left", ("transitTime", $"{TransitTime:0}")));
 
-            Timer.Spawn((int)(TransitTime * 1000) + _bufferTime.Milliseconds, () => _roundEnd.EndRound(), _roundEndCancelToken?.Token ?? default);
+            if (_roundEndCancelToken is { } endToken) // Arcane
+                Timer.Spawn(TimeSpan.FromSeconds(TransitTime) + _bufferTime, () => _roundEnd.EndRound(), endToken.Token); // Arcane-Edit: Millisecond remainder > full transit and buffer
         }
 
         // All the others.

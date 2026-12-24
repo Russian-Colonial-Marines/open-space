@@ -1,0 +1,5 @@
+- type: entity
+  id: ArcaneCalmSecurityExerciseCase
+  parent: BriefcaseBrown
+  name: security exercise case
+  description: An empty practice case marked for return to the security desk.

@@ -197,7 +197,7 @@
     - enum.HumanoidVisualLayers.Tail
 
 - type: entity
-  parent: [ OrganBaseHeadSexed, OrganBaseHeadBald, OrganRodentiaExternal ] # Trauma - bald
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, OrganRodentiaExternal ]
   id: OrganRodentiaHead
   components:
   - type: VisualOrganMarkings

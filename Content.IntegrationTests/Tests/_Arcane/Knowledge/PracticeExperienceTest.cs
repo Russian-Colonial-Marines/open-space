@@ -98,7 +98,7 @@ public sealed partial class PracticeExperienceTest : GameTest
             var target = SSpawn(Human);
             var gloves = SSpawn(BoxingGloves);
             var brain = _knowledge.GetContainer(user)!.Value;
-            var art = _knowledge.EnsureKnowledge(brain, Capoeira)!.Value;
+            var art = _knowledge.EnsureKnowledge(brain, Capoeira, 1)!.Value;
             _knowledge.ChangeMartialArts(brain, user, art.Owner);
 
             var hands = SComp<MeleeWeaponComponent>(user);
@@ -112,7 +112,7 @@ public sealed partial class PracticeExperienceTest : GameTest
             SEntMan.EventBus.RaiseLocalEvent(gloves, hit, true);
             var attempts = SComp<CapoeiraParryWindowComponent>(user).Attempts;
             Assert.That(attempts, Has.Count.EqualTo(1));
-            Assert.That(attempts[0].Chance, Is.EqualTo(0.1f));
+            Assert.That(attempts[0].Chance, Is.EqualTo(0.18f).Within(0.0001f));
 
             art.Comp.LearnedLevel = 5;
             SEntMan.EventBus.RaiseLocalEvent(gloves, hit, true);

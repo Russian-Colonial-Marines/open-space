@@ -7,7 +7,7 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client.Lobby.UI;
 
 /// <summary>
-/// Custom species name and the hair gradient in the character editor.
+/// Custom species name and hair and wing gradients in the character editor.
 /// The controls are built here so the editor's XAML stays as it is.
 /// </summary>
 public sealed partial class HumanoidProfileEditor
@@ -15,6 +15,8 @@ public sealed partial class HumanoidProfileEditor
     private BoxContainer _customSpeciesNameRow = default!;
     private LineEdit _customSpeciesNameEdit = default!;
     private CheckBox _hairGradientEnabled = default!;
+    private CheckBox _wingTipsEnabled = default!;
+    private ColorSelectorSliders _wingTipColor = default!;
     private BoxContainer _hairGradientControls = default!;
     private OptionButton _hairGradientStyle = default!;
     private Label _hairGradientRootsLabel = default!;
@@ -102,6 +104,20 @@ public sealed partial class HumanoidProfileEditor
         _hairGradientControls.AddChild(_hairGradientOffset);
         panel.AddChild(_hairGradientControls);
 
+        // LayerMarkingItem attaches these controls only for a WingTipGradient marking.
+        _wingTipsEnabled = new CheckBox { Text = Loc.GetString("humanoid-profile-editor-wing-tips") };
+        _wingTipColor = new ColorSelectorSliders { SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv, Visible = false };
+        _wingTipsEnabled.OnToggled += args =>
+        {
+            _wingTipColor.Visible = args.Pressed;
+            EditCustomization(c => c.WingTipsEnabled = args.Pressed);
+        };
+        _wingTipColor.OnColorChanged += _ => EditCustomization(c => c.WingTipColor = _wingTipColor.Color);
+        var wingGradient = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        wingGradient.AddChild(_wingTipsEnabled);
+        wingGradient.AddChild(_wingTipColor);
+        _markingsModel.WingGradientControls = wingGradient;
+
         MarkingsTab.AddChild(panel);
         panel.SetPositionInParent(0);
 
@@ -138,6 +154,9 @@ public sealed partial class HumanoidProfileEditor
             _customSpeciesNameEdit.Text = customization.CustomSpeciesName;
 
         _hairGradientEnabled.Pressed = customization.HairGradientEnabled;
+        _wingTipsEnabled.Pressed = customization.WingTipsEnabled;
+        _wingTipColor.Visible = customization.WingTipsEnabled;
+        _wingTipColor.Color = customization.WingTipColor;
         _hairGradientControls.Visible = customization.HairGradientEnabled;
         _hairGradientStyle.SelectId((int) customization.HairGradientStyle);
         _hairGradientRoots.Color = customization.HairGradientColors.Count > 0 ? customization.HairGradientColors[0] : Color.Black;

@@ -8,6 +8,7 @@ namespace Content.Shared.Administration
     {
         // System users
         public static NetUserId SystemUserId { get; } = new NetUserId(Guid.Empty);
+        public const ushort PlayerMessageLengthCap = 3000; // Arcane
 
         public override void Initialize()
         {

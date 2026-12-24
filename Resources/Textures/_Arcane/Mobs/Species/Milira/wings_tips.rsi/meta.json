@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "By azra and Vengeance (ckey). Adapted from sprites supplied for Arcane Station. Per-frame wing tip masks derived from the corresponding wings.rsi frames.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "milira_wings",
+            "directions": 4
+        }
+    ]
+}

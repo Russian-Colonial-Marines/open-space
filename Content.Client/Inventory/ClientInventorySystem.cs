@@ -33,6 +33,14 @@ namespace Content.Client.Inventory
         public Action? OnUnlinkInventory = null;
         public Action<SlotSpriteUpdate>? OnSpriteUpdate = null;
 
+        // Arcane-Start
+        /// <summary>
+        /// Reports a local equipment provider whose inventory position changed.
+        /// Like the underlying equipment events, this can run before the rest of the state is applied.
+        /// </summary>
+        public event Action<EntityUid>? LocalEquipmentChanged;
+        // Arcane-End
+
         private readonly Queue<(InventorySlotsComponent comp, EntityEventArgs args)> _equipEventsQueue = new();
 
         public override void Initialize()
@@ -45,11 +53,22 @@ namespace Content.Client.Inventory
 
             SubscribeLocalEvent<InventoryComponent, ComponentShutdown>(OnShutdown);
 
-            SubscribeLocalEvent<InventorySlotsComponent, DidEquipEvent>((_, comp, args) =>
-                _equipEventsQueue.Enqueue((comp, args)));
-            SubscribeLocalEvent<InventorySlotsComponent, DidUnequipEvent>((_, comp, args) =>
-                _equipEventsQueue.Enqueue((comp, args)));
+            // Arcane-Edit-Start: Preserve queued sprite updates and notify the hotbar of the changed provider.
+            SubscribeLocalEvent<InventorySlotsComponent, DidEquipEvent>((uid, comp, args) =>
+                QueueEquipmentUpdate(uid, comp, args.Equipment, args));
+            SubscribeLocalEvent<InventorySlotsComponent, DidUnequipEvent>((uid, comp, args) =>
+                QueueEquipmentUpdate(uid, comp, args.Equipment, args));
+            // Arcane-Edit-End
         }
+
+        // Arcane-Start
+        private void QueueEquipmentUpdate(EntityUid user, InventorySlotsComponent component, EntityUid item, EntityEventArgs args)
+        {
+            _equipEventsQueue.Enqueue((component, args));
+            if (_playerManager.LocalEntity == user)
+                LocalEquipmentChanged?.Invoke(item);
+        }
+        // Arcane-End
 
         public override void Update(float frameTime)
         {

@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Arcane.Shared.DiscordRoles;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.TTS;
 using Robust.Shared.Prototypes;
 
 namespace Content.Arcane.Shared.Sponsor;
@@ -34,6 +35,15 @@ public static class SponsorPrototypeList
             {
                 if (species.SponsorOnly)
                     result.Add(species.ID);
+            }
+        }
+
+        if (hasRole(DiscordRole.SponsorTier3))
+        {
+            foreach (var voice in prototypes.EnumeratePrototypes<TTSVoicePrototype>())
+            {
+                if (voice.Sponsor)
+                    result.Add(voice.ID);
             }
         }
 

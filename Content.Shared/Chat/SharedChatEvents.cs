@@ -71,12 +71,20 @@ public sealed class EntitySpokeEvent : EntityEventArgs
     /// </summary>
     public RadioChannelPrototype? Channel;
 
+    // Arcane-Start
+    /// <summary>
+    /// Whether this speech originated from a radio transmission, even if a radio consumed Channel.
+    /// </summary>
+    public readonly bool IsRadioTransmission;
+    // Arcane-End
+
     // EE - added isWhisper, Language
     public EntitySpokeEvent(EntityUid source, string message, RadioChannelPrototype? channel, bool isWhisper, LanguagePrototype language)
     {
         Source = source;
         Message = message;
         Channel = channel;
+        IsRadioTransmission = channel != null; // Arcane
         IsWhisper = isWhisper; // EE
         Language = language; // EE
     }

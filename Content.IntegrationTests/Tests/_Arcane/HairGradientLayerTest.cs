@@ -32,8 +32,8 @@ public sealed class HairGradientLayerTest : GameTest
             var profile = CEntMan.GetComponent<HumanoidProfileComponent>(mob);
             var originalCustomization = profile.Customization;
             var sprites = Client.System<SpriteSystem>();
-            var gradients = Client.System<HairGradientSystem>();
-            var tracked = (IDictionary) typeof(HairGradientSystem).GetField("_tracked", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(gradients)!;
+            var gradients = Client.System<MarkingGradientSystem>();
+            var tracked = (IDictionary) typeof(MarkingGradientSystem).GetField("_tracked", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(gradients)!;
             var displacement = Client.System<DisplacementMapSystem>();
             const string key = "review-gradient-test";
             var rsi = new SpriteSpecifier.Rsi(new ResPath("Mobs/Customization/human_hair.rsi"), "afro");
@@ -51,7 +51,7 @@ public sealed class HairGradientLayerTest : GameTest
 
             var oldShader = ((SpriteComponent.Layer) sprite[index]).Shader;
             profile.Customization = new CharacterCustomization { HairGradientEnabled = true, HairGradientColors = [Color.Red, Color.Blue] };
-            var hairLayer = new HairMarkingLayerAppliedEvent(key, rsi);
+            var hairLayer = new MarkingLayerAppliedEvent(key, rsi);
             CEntMan.EventBus.RaiseLocalEvent(mob, ref hairLayer);
             var layer = (SpriteComponent.Layer) sprite[index];
             var gradientShader = layer.Shader;

@@ -1,6 +1,5 @@
 using Content.Client._Arcane.Medical;
 using System.Globalization;
-using Content.Client.Stylesheets.Stylesheets;
 using Content.Medical.Common.Surgery.Tools;
 using Robust.Client.ResourceManagement;
 
@@ -14,26 +13,30 @@ public sealed partial class SurgeryChartRow : BoxContainer
 {
     private static readonly Color AvailableColor = Color.FromHex("#5FBF6A");
     private static readonly Color StartedColor = Color.FromHex("#E0A93F");
+    private static readonly Color BlockedColor = Color.FromHex("#FFCB61");
     private static readonly Color ClosingColor = Color.FromHex("#4FA3E0");
     private static readonly Color CompleteColor = Color.FromHex("#3E6B47");
 
     [Dependency] private IResourceCache _resCache = default!;
     [Dependency] private ILocalizationManager _loc = default!;
 
-    private readonly List<ContainerButton> _steps = new();
-    private readonly List<StyleBoxTexture> _stepBoxes = new();
-    private readonly Texture _idleStep;
+    private readonly List<(ContainerButton Button, StyleBoxTexture Box, TextureRect Icon, Label Marker, Label? Arrow)> _steps = new();
     private readonly Texture _borderedStep;
-    private readonly List<Label> _checks = new();
-    private readonly List<TextureRect> _icons = new();
     private readonly List<SurgeryChartStep> _shownSteps = new();
     private readonly StyleBoxFlat _stripe = new();
     private readonly StyleBoxFlat _headerStyle = new(MedicalChartPalette.Button);
+    private readonly StyleBoxFlat _blockReasonStyle = new(Color.FromHex("#2A2216"))
+    {
+        BorderColor = Color.FromHex("#E0A93F"),
+        BorderThickness = new Thickness(3, 0, 0, 0),
+    };
     private SurgeryChartOperation? _entry;
     private CultureInfo? _headerCulture;
+    private string _nextHint = string.Empty;
     private CultureInfo? _stepCulture;
     private bool _headerSelected;
     private bool _headerHovered;
+    private bool _unorderedSteps;
 
     internal event Action<SurgeryChartStep>? OnStepSelected;
 
@@ -41,9 +44,9 @@ public sealed partial class SurgeryChartRow : BoxContainer
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
-        _idleStep = _resCache.GetResource<TextureResource>(NanotrasenStylesheet.TextureRoot / "button.svg.96dpi.png");
         _borderedStep = _resCache.GetResource<TextureResource>(ArcaneStylesheet.TextureRoot / "button_bordered.svg.96dpi.png");
         Stripe.PanelOverride = _stripe;
+        BlockReasonPanel.PanelOverride = _blockReasonStyle;
         Header.StyleBoxOverride = _headerStyle;
         Header.ModulateSelfOverride = Color.White;
         Header.OnMouseEntered += _ => SetHeaderVisual(_headerSelected, true);
@@ -69,61 +72,64 @@ public sealed partial class SurgeryChartRow : BoxContainer
             _entry = entry;
             _headerCulture = _loc.DefaultCulture;
             OperationName.Text = entry.Name;
-            Header.ToolTip = entry.Name;
+            ActionLabel.Visible = entry.Action != null;
+            ActionLabel.Text = entry.Action is { } action ? Loc.GetString(action) : string.Empty;
+            IndicationLabel.Visible = entry.Indication != null;
+            IndicationLabel.Text = entry.Indication is { } reason ? Loc.GetString(reason) : string.Empty;
+            Header.ToolTip = entry.Indication != null
+                ? $"{entry.Description} · {IndicationLabel.Text}"
+                : entry.Description;
             var complete = entry.Next == null && !entry.ChooseStep;
-            _stripe.BackgroundColor = complete ? CompleteColor : entry.Section switch
+            _stripe.BackgroundColor = complete ? CompleteColor : entry.Group switch
             {
-                SurgeryChartSection.Started => StartedColor,
-                SurgeryChartSection.Closing => ClosingColor,
-                _ => AvailableColor,
+                ChartGroup.Indicated => StartedColor,
+                ChartGroup.Closing => ClosingColor,
+                ChartGroup.Current => MedicalChartPalette.Outline,
+                _ => MedicalChartPalette.Divider,
             };
             OperationName.SetOnlyStyleClass(complete ? StyleClass.LabelWeak : StyleClass.LabelKeyText);
-            OperationName.FontColorOverride = complete ? SurgeryChartWindow.ChartMuted : SurgeryChartWindow.ChartAccent;
-            Status.Text = complete ? "✓" : entry.Done > 0 ? $"{entry.Done}/{entry.Total}" : string.Empty;
-            Status.Visible = Status.Text.Length > 0;
+            OperationName.FontColorOverride = complete ? MedicalChartPalette.Muted :
+                open ? MedicalChartPalette.Accent : MedicalChartPalette.Text;
+            Status.Text = $"{entry.Done}/{entry.Total}";
             Status.SetOnlyStyleClass(complete ? StyleClass.StatusGood : StyleClass.StatusWarning);
-            NextIcon.Visible = entry.Next?.Icon != null;
-            NextIcon.Texture = entry.Next?.Icon;
-            NextLabel.Visible = !complete;
-            string hint;
-            if (entry.Next is { } step)
-            {
-                var tool = step.GetToolName();
-                NextLabel.Text = Loc.GetString("arcane-surgery-chart-next-tool", ("tool", tool));
-                hint = Loc.GetString("arcane-surgery-chart-next", ("step", step.Name), ("tool", tool));
-            }
-            else
-            {
-                NextLabel.Text = entry.ChooseStep ? Loc.GetString("arcane-surgery-chart-choose-step") : string.Empty;
-                hint = NextLabel.Text;
-            }
-            NextLabel.ToolTip = hint;
-            NextIcon.ToolTip = hint;
+            _nextHint = entry.Next is { } step
+                ? Loc.GetString("arcane-surgery-chart-next", ("step", step.Name), ("tool", step.GetToolName()))
+                : entry.ChooseStep ? Loc.GetString("arcane-surgery-chart-choose-step") : string.Empty;
+            NextLabel.Text = _nextHint;
+            NextLabel.ToolTip = _nextHint;
         }
 
         Arrow.Text = open ? "▼" : "▶";
+        Arrow.Visible = open || entry.Group == ChartGroup.Closing;
+        Stripe.Visible = open || entry.Group is ChartGroup.Closing or ChartGroup.Indicated;
+        Status.Visible = open || entry.Next == null && !entry.ChooseStep;
+        NextLabel.Visible = open && (entry.Next != null || entry.ChooseStep);
         Chain.Visible = open && _steps.Count != 0;
         if (!open)
-            BlockReason.Visible = false;
+            BlockReasonPanel.Visible = false;
     }
 
     internal void SetSteps(IReadOnlyList<SurgeryChartStep> data)
     {
-        if (_steps.Count != data.Count)
+        var unordered = false;
+        var selectableCount = 0;
+        for (var i = 0; i < data.Count; i++)
         {
+            if (data[i].Selectable)
+                selectableCount++;
+        }
+        unordered = selectableCount > 1 || (_entry?.ChooseStep ?? false);
+        var layoutChanged = _steps.Count != data.Count || _unorderedSteps != unordered;
+        if (layoutChanged)
+        {
+            _unorderedSteps = unordered;
             Chain.DisposeAllChildren();
             _steps.Clear();
-            _stepBoxes.Clear();
-            _checks.Clear();
-            _icons.Clear();
             _shownSteps.Clear();
 
             for (var i = 0; i < data.Count; i++)
             {
-                if (i > 0)
-                    Chain.AddChild(new Label { Text = "→", VerticalAlignment = VAlignment.Center, FontColorOverride = SurgeryChartWindow.ChartMuted });
-
-                var box = new StyleBoxTexture { Texture = _idleStep };
+                var box = new StyleBoxTexture { Texture = _borderedStep };
                 box.SetPatchMargin(StyleBox.Margin.All, 10);
                 box.SetContentMarginOverride(StyleBox.Margin.All, 0);
                 var button = new ContainerButton { SetSize = new Vector2(48, 48), StyleBoxOverride = box, ModulateSelfOverride = Color.White };
@@ -136,12 +142,12 @@ public sealed partial class SurgeryChartRow : BoxContainer
                 };
                 var icon = new TextureRect
                 {
-                    SetSize = new Vector2(32, 32),
+                    SetSize = new Vector2(40, 40),
                     Stretch = TextureRect.StretchMode.KeepAspectCentered,
                     HorizontalAlignment = HAlignment.Center,
                     VerticalAlignment = VAlignment.Center,
                 };
-                var check = new Label
+                var marker = new Label
                 {
                     StyleClasses = { StyleClass.StatusGood },
                     HorizontalAlignment = HAlignment.Right,
@@ -149,14 +155,35 @@ public sealed partial class SurgeryChartRow : BoxContainer
                     Margin = new Thickness(0, 0, 3, 2),
                 };
                 button.AddChild(icon);
-                button.AddChild(check);
+                button.AddChild(marker);
 
-                _steps.Add(button);
-                _stepBoxes.Add(box);
+                Label? arrow = null;
+                if (i > 0)
+                {
+                    arrow = new Label
+                    {
+                        Text = unordered ? "·" : "→",
+                        VerticalAlignment = VAlignment.Center,
+                        FontColorOverride = MedicalChartPalette.Muted.WithAlpha(0.55f),
+                        Margin = new Thickness(1, 0),
+                    };
+                    var pair = new BoxContainer
+                    {
+                        Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                        SeparationOverride = 4,
+                        VerticalAlignment = VAlignment.Center,
+                    };
+                    pair.AddChild(arrow);
+                    pair.AddChild(button);
+                    Chain.AddChild(pair);
+                }
+                else
+                {
+                    Chain.AddChild(button);
+                }
+
+                _steps.Add((button, box, icon, marker, arrow));
                 _shownSteps.Add(default);
-                _icons.Add(icon);
-                _checks.Add(check);
-                Chain.AddChild(button);
             }
         }
 
@@ -167,29 +194,42 @@ public sealed partial class SurgeryChartRow : BoxContainer
         {
             var step = data[i];
             reason ??= step.Status == SurgeryChartStepStatus.Next ? step.Reason : null;
-            if (!cultureChanged && _shownSteps[i] == step)
+            var (button, box, icon, marker, arrow) = _steps[i];
+            if (arrow != null)
+            {
+                var prevStatus = data[i - 1].Status;
+                arrow.FontColorOverride = unordered
+                    ? MedicalChartPalette.Muted.WithAlpha(0.6f)
+                    : step.Status is SurgeryChartStepStatus.Next or SurgeryChartStepStatus.Active
+                        ? step.Reason != null ? BlockedColor : MedicalChartPalette.Accent
+                        : prevStatus == SurgeryChartStepStatus.Complete
+                            ? AvailableColor
+                            : MedicalChartPalette.Muted.WithAlpha(0.55f);
+            }
+
+            if (!cultureChanged && !layoutChanged && _shownSteps[i] == step)
                 continue;
             _shownSteps[i] = step;
 
-            var button = _steps[i];
             // The button selects only an unordered step; the tool click still performs it.
             button.Disabled = !step.Selectable;
-            Color? accent = step.Status switch
+            box.Modulate = step.Status switch
             {
                 SurgeryChartStepStatus.Complete => AvailableColor.WithAlpha(0.7f),
-                SurgeryChartStepStatus.Next when step.Reason != null => StartedColor,
-                SurgeryChartStepStatus.Next when step.Selected => ClosingColor,
-                SurgeryChartStepStatus.Next or SurgeryChartStepStatus.Active => Color.FromHex("#5D542B"),
-                _ => null,
+                SurgeryChartStepStatus.Next when step.Reason != null => BlockedColor,
+                SurgeryChartStepStatus.Next => MedicalChartPalette.Accent,
+                SurgeryChartStepStatus.Active => MedicalChartPalette.Outline,
+                _ => MedicalChartPalette.Divider,
             };
-            _stepBoxes[i].Texture = accent.HasValue ? _borderedStep : _idleStep;
-            _stepBoxes[i].Modulate = accent ?? Color.FromHex("#030507");
-            _icons[i].Texture = step.Info.Icon;
-            _icons[i].Modulate = step.Status == SurgeryChartStepStatus.Complete ? Color.White.WithAlpha(0.5f) : Color.White;
-            _checks[i].Text = step.Status switch
+            icon.Texture = step.Info.Icon;
+            icon.Modulate = step.Status switch
             {
-                SurgeryChartStepStatus.Complete => "✓",
-                SurgeryChartStepStatus.Satisfied => "○",
+                SurgeryChartStepStatus.Complete => Color.White.WithAlpha(0.6f),
+                SurgeryChartStepStatus.Locked or SurgeryChartStepStatus.Satisfied => Color.White.WithAlpha(0.75f),
+                _ => Color.White,
+            };
+            marker.Text = step.Status switch
+            {
                 SurgeryChartStepStatus.Active => "…",
                 SurgeryChartStepStatus.Next when step.Selected => "◆",
                 _ when step.Info.Icon == null => (i + 1).ToString(),
@@ -208,19 +248,24 @@ public sealed partial class SurgeryChartRow : BoxContainer
         }
 
         Chain.Visible = data.Count != 0;
-        BlockReason.Text = reason ?? string.Empty;
-        BlockReason.ToolTip = reason;
-        BlockReason.Visible = reason != null;
+        if (_entry?.Next is { } next)
+            NextLabel.Text = reason == null ? _nextHint : next.Name;
+        if (reason != null && (BlockReason.ToolTip != reason || cultureChanged))
+        {
+            BlockReason.SetMessage(reason, Color.FromHex("#F0CE8A"));
+            BlockReason.ToolTip = reason;
+        }
+        BlockReasonPanel.Visible = reason != null;
     }
 }
 
-internal enum SurgeryChartSection : byte { Started, Incision, Cavity, Closing }
+internal enum ChartGroup : byte { Current, Closing, Indicated, Treatment, Organs, Implants, Cavities, Limbs, Diagnostics, Other }
 
 internal enum SurgeryChartStepStatus : byte { Locked, Next, Active, Complete, Satisfied }
 
 internal readonly record struct SurgeryChartOperation(
-    EntProtoId Id, string Name, int Priority, SurgeryChartSection Section, int Done, int Total, SurgeryChartStepInfo? Next,
-    bool ChooseStep);
+    EntProtoId Id, string Name, string Description, LocId? Action, int Priority, int Done, int Total, SurgeryChartStepInfo? Next,
+    bool ChooseStep, ChartGroup Group, LocId? Indication);
 
 internal readonly record struct SurgeryChartStepInfo(
     EntProtoId Id, string Name, IReadOnlyList<(LocId Key, BaseSurgeryToolComponent Fallback)> Tools, Texture? Icon)

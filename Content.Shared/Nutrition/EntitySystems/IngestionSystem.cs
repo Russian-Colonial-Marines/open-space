@@ -106,7 +106,7 @@ public sealed partial class IngestionSystem : EntitySystem
     /// </summary>
     private void OnUseEdibleInHand(Entity<EdibleComponent> entity, ref UseInHandEvent ev)
     {
-        if (ev.Handled)
+        if (ev.Handled || !entity.Comp.UseInHand) // Arcane-Edit: ev.Handled > ev.Handled || !entity.Comp.UseInHand
             return;
 
         ev.Handled = TryIngest(ev.User, entity);

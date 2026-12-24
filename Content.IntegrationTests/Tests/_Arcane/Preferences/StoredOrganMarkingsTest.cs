@@ -57,6 +57,25 @@ public sealed class StoredOrganMarkingsTest
     }
 
     [Test]
+    public void WingTipsRoundTripIndependentlyOfHair()
+    {
+        var row = new Profile { HairGradientData = """{"Style":1}""" };
+        var original = CharacterCustomizationDb.Read(row);
+        Assert.That(original.WingTipsEnabled, Is.False);
+        var edited = original.Clone();
+        edited.WingTipsEnabled = true;
+        edited.WingTipColor = Color.Red.WithAlpha(0.3f);
+        var validated = edited.Validated(false, 32, null);
+        Assert.That(validated.WingTipColor, Is.EqualTo(Color.Red));
+        Assert.That(original, Is.Not.EqualTo(validated));
+        CharacterCustomizationDb.Write(row, validated);
+        var saved = CharacterCustomizationDb.Read(row);
+        Assert.That(saved, Is.EqualTo(validated));
+        Assert.That(saved.HairGradientEnabled, Is.False);
+        Assert.That(saved.HairGradientStyle, Is.EqualTo(HairGradientStyle.Split));
+    }
+
+    [Test]
     public void GradientAcceptsLegacyNamesAndNullColorsButKeepsNumericStorage()
     {
         var row = new Profile

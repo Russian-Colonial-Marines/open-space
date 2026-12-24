@@ -1,0 +1,5 @@
+- type: entity
+  id: UnknownShuttleInstigator
+  components:
+  - type: StationEvent
+    earliestStart: 50

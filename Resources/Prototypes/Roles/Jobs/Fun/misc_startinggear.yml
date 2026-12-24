@@ -132,14 +132,18 @@
 - type: startingGear
   id: BrigmedicGear
   equipment: # Heavily goob edited
-    eyes: ClothingEyesGlassesMed
+    eyes: ClothingEyesGlassesMedSec # Arcane-Edit: ClothingEyesGlassesMed > ClothingEyesGlassesMedSec
     id: BrigmedicPDA
-    ears: ClothingHeadsetAltSecurityRegular # Intentionally no medical channel
-    belt: ClothingBeltMedicalEMTFilled
-    pocket1: WeaponDisabler
+    # Arcane-Edit-Start: Restore the brigmedic headset, medical belt and duty sidearm.
+    ears: ClothingHeadsetBrigmedic
+    belt: ClothingBeltMedicalEMTBrigmedicFilled
+    pocket1: WeaponEarthGovLaserPistol
+    # Arcane-Edit-End
+    pocket2: WeaponDisabler # Arcane
   # Arcane-Start
   inhand:
   - CaseBrigmedicFilled
+  - SyringeGun
   # Arcane-End
   storage:
     back:

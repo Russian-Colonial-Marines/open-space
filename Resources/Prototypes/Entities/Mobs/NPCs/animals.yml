@@ -2042,6 +2042,11 @@
   parent: MobBaseKobold
   description: Cousins to the sentient race of lizard people, kobolds blend in with their natural habitat and are as nasty as monkeys; ready to pull out your hair and stab you to death.
   components:
+  # Arcane-Start
+  - type: Icon
+    sprite: Mobs/Animals/kobold.rsi
+    state: full
+  # Arcane-End
   - type: PermanentStatusEffects
     statusEffects:
     - StatusEffectClumsyKobold

@@ -27,6 +27,7 @@ namespace Content.Client.Administration.UI.Bwoink
         };
 
         private readonly Action<string> _messageSender;
+        private readonly int? _maxMessageLength; // Arcane
         // Arcane-Start
         private static readonly TimeSpan HistoryRequestTimeout = TimeSpan.FromSeconds(35);
         private DateTime _historyRequestedAt = DateTime.MinValue;
@@ -42,7 +43,7 @@ namespace Content.Client.Administration.UI.Bwoink
         private List<string> PeopleTyping { get; set; } = new();
         public event Action<string>? InputTextChanged;
 
-        public BwoinkPanel(Action<string> messageSender)
+        public BwoinkPanel(Action<string> messageSender, int? maxMessageLength = null) // Arcane-Edit: optional player message length cap
         {
             RobustXamlLoader.Load(this);
 
@@ -53,6 +54,7 @@ namespace Content.Client.Administration.UI.Bwoink
             RelayedToDiscordLabel.SetMessage(msg);
 
             _messageSender = messageSender;
+            _maxMessageLength = maxMessageLength; // Arcane
 
             OnVisibilityChanged += c =>
             {
@@ -68,6 +70,14 @@ namespace Content.Client.Administration.UI.Bwoink
         {
             if (string.IsNullOrWhiteSpace(args.Text))
                 return;
+
+            // Arcane-Start: keep oversized player drafts editable instead of clearing them
+            if (_maxMessageLength is { } maxLen && args.Text.Length > maxLen)
+            {
+                AddLine(DateTime.Now, Loc.GetString("bwoink-system-message-too-long", ("limit", maxLen)), null);
+                return;
+            }
+            // Arcane-End
 
             _messageSender.Invoke(args.Text);
             SenderLineEdit.Clear();

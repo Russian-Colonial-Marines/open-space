@@ -45754,6 +45754,8 @@ entities:
   entities:
   - uid: 5076
     components:
+    - type: SpawnPoint
+      extraJobs: [ Brigmedic ]
     - type: Transform
       pos: -9.5,12.5
       parent: 2

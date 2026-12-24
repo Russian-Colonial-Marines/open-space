@@ -96,6 +96,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (!_mobStateSystem.IsDead(uid))
             {
                 TryRegulateBloodLevel(uid, bloodstream.BloodRefreshAmount);
+                // Arcane-Start
+                var refresh = new BloodstreamRefreshEvent();
+                RaiseLocalEvent(uid, ref refresh);
+                // Arcane-End
 
                 TickBleed((uid, bloodstream));
 

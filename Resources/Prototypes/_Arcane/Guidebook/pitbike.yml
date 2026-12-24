@@ -1,0 +1,4 @@
+- type: guideEntry
+  id: ArcanePitbike
+  name: guide-entry-arcane-pitbike
+  text: "/ServerInfo/_Arcane/Guidebook/Engineering/Pitbike.xml"

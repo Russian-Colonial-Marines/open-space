@@ -20,6 +20,14 @@ public sealed partial class VisualOrganMarkingsComponent : Component
     [DataField(required: true), AlwaysPushInheritance]
     public OrganMarkingData MarkingData = default!;
 
+    // Arcane-Start
+    /// <summary>
+    /// Optional required marking slot drawn under the decorations on this organ's sprite layer.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public HumanoidVisualLayers? ShapeLayer;
+    // Arcane-End
+
     /// <summary>
     /// The list of markings this organ is currently providing to the entity
     /// </summary>

@@ -21,6 +21,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 using static Content.Shared.Antag.Components.AntagSelectionTime;
+using Content.Shared.Mobs.Systems; // Arcane
 
 namespace Content.Shared.Antag;
 
@@ -52,6 +53,7 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
     [Dependency] protected SharedMindSystem Mind = default!;
     [Dependency] protected SharedRoleSystem Role = default!;
     [Dependency] protected SharedTransformSystem XForm = default!;
+    [Dependency] private MobStateSystem _mobState = default!; // Arcane
 
     // arbitrary random number to give late joining some mild interest.
     public const float LateJoinRandomChance = 0.5f;
@@ -335,6 +337,14 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
 
             // Pre-select the session then deprecate the selection count.
             PreSelectSession(antag.GameRule, antag.Definition, player);
+
+            // Arcane-Start
+            if (!antag.Active && antag.Definition.SpawnerPrototype == null && antag.GameRule.Comp.RemoveUponFailedSpawn)
+            {
+                var slots = antag.GameRule.Comp.DelayedPlayerSlots ??= new();
+                slots[antag.Definition.ID] = antag.GameRule.Comp.PreSelectedSessions[antag.Definition.ID].Count;
+            }
+            // Arcane-End
 
             // Reduce the slots left by one
             // If we finish assigning all slots
@@ -666,6 +676,31 @@ public abstract partial class AntagSelectionSystem : GameRuleSystem<AntagSelecti
         }
 
         gameRule.Comp.AssignmentHandled = true;
+
+        // Arcane-Start
+        if (gameRule.Comp.DelayedPlayerSlots is not { } slots)
+            return;
+
+        gameRule.Comp.DelayedPlayerSlots = null;
+        var vacancies = new List<AntagCount>();
+        foreach (var entry in gameRule.Comp.Antags)
+        {
+            var proto = entry.Proto;
+            if (!slots.Remove(proto, out var count))
+                continue;
+
+            var missing = count - GetAssignedAntagCount(gameRule, proto);
+            if (missing > 0 && ProtoMan.Resolve(proto, out var def))
+                vacancies.Add((def, missing));
+        }
+
+        if (vacancies.Count > 0)
+        {
+            var available = GetActivePlayers().Where(player => player.AttachedEntity is { } body &&
+                !_mobState.IsDead(body) && !IsPlayerAnyAntag(gameRule, player)).ToArray();
+            AssignAntags(gameRule, available, vacancies);
+        }
+        // Arcane-End
     }
 
     /// <summary>

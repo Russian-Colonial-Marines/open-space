@@ -41,9 +41,16 @@ public sealed partial class ParticleOverlay : Overlay
         for (var index = 0; index < emitters.Count; index++)
         {
             var emitter = emitters[index];
-            if (emitter.MapCoords.MapId != mapId ||
-                !args.WorldBounds.Contains(emitter.MapCoords.Position) ||
-                emitter.Frames.Length == 0)
+            if (!emitter.HasLiveParticles())
+                continue;
+
+            if (emitter.Frames.Length == 0)
+                continue;
+
+            if (emitter.MapCoords.MapId != mapId)
+                continue;
+
+            if (!args.WorldBounds.Contains(emitter.MapCoords.Position))
                 continue;
 
             _visibleEmitters.Add((emitter.Overrides?.RenderLayer ?? emitter.Proto.RenderLayer, index));
@@ -162,10 +169,20 @@ public sealed partial class ParticleOverlay : Overlay
                     }
                 }
 
-                // Draw with rotation applied. Rotation is in radians, positive is clockwise, and 0 means "facing up" (aligned with SCREEN/eye/whatever Y axis).
-                var totalRotation = -eyeAngle + particle.Rotation;
-                var cos = MathF.Cos(totalRotation);
-                var sin = MathF.Sin(totalRotation);
+                // If particle isn't rotating, reuse already calculated in Draw start value of cosR and sinR
+                float cos, sin;
+                if (particle.Rotation == 0f)
+                {
+                    cos = cosR;
+                    sin = sinR;
+                }
+                else
+                {
+                    var totalRotation = -eyeAngle + particle.Rotation;
+                    cos = MathF.Cos(totalRotation);
+                    sin = MathF.Sin(totalRotation);
+                }
+
                 handle.SetTransform(new Matrix3x2(cos, sin, -sin, cos, worldPos.X, worldPos.Y));
                 handle.DrawTextureRect(tex, new Box2(-halfSize, -halfSize, halfSize, halfSize), color);
             }

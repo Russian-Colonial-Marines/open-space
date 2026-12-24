@@ -1,0 +1,130 @@
+<Document>
+# Криминалистика
+
+Сначала задокументируйте место, затем соберите подходящий след, исследуйте его и оформите заключение. Ниже — пошаговый маршрут. Каждая ссылка открывает отдельную статью, где объясняется, с каким предметом инструмент взаимодействует и что получится.
+
+[textlink="Инструменты детектива: что брать и где искать" link="ArcaneForensicEquipmentGuide"]
+
+[textlink="Учебное дело: пройти расследование с начала до конца" link="ArcaneDetectiveWalkthrough"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneEvidenceBag" Caption="Пакет для улик"/>
+  <GuideEntityEmbed Entity="ArcaneBoxEvidenceBag" Caption="Коробка: пять пакетов"/>
+  <GuideEntityEmbed Entity="ArcaneBriefcaseDetective" Caption="Чемодан детектива"/>
+</Box>
+
+## Подготовьтесь к осмотру
+[textlink="Чемодан" link="ArcaneForensicsBriefcase"] · [textlink="Маркеры" link="ArcaneForensicsEvidenceMarkers"] · [textlink="Лента" link="ArcaneForensicsPoliceTape"]
+
+Запас в шкафу: ещё пять пакетов, девять контрольных пластинок и полевой набор (по две плёнки, сборщика и тампона). Чемодан по-прежнему содержит стартовый комплект.
+
+В шкафу детектива лежит чемодан. В нём пакеты для улик, криминалистический сканер, пластинки и набор для сбора образцов, дорожная камера, маркеры улик, этикетировщик, охранный голопроектор и анализатор крови. Коробка диктофона лежит отдельно. До сбора отметьте положение предметов и сфотографируйте место происшествия. Запишите, где и когда нашли каждую улику.
+
+<Box>
+  <GuideEntityEmbed Entity="BoxEvidenceMarkers" Caption="Номерные маркеры"/>
+  <GuideEntityEmbed Entity="HoloprojectorSecurity" Caption="Охранный голопроектор"/>
+  <GuideEntityEmbed Entity="HandLabeler" Caption="Этикетировщик"/>
+</Box>
+<Box>
+  <GuideEntityEmbed Entity="BloodTrak" Caption="КровоСлед"/>
+</Box>
+
+Номерными маркерами отмечайте, где лежали предметы. Охранный голопроектор обозначит границу места осмотра. Этикетировщик пригодится, чтобы подписать оборудование, но бумагу на пакет крепят отдельным действием из меню пакета.
+
+
+## Упакуйте и подпишите улику
+[textlink="Пакет" link="ArcaneForensicsEvidenceBag"] · [textlink="Ярлычник" link="ArcaneForensicsHandLabeler"] · [textlink="Картотека" link="ArcaneForensicsFilingCabinet"]
+
+Положите пустой пакет рядом, возьмите улику в активную руку и примените её к пакету. После успешного вложения пакет запечатается сам. Внутрь помещается один предмет размером до большого включительно. Предметы с собственным хранилищем, другие пакеты для улик, сканер и слишком крупные предметы не подходят. Улика видна через пакет. Команда осмотра покажет содержимое и подскажет, запечатан ли пакет.
+
+Запишите на отдельном листе место, время и название дела. ПКМ по пакету позволяет прикрепить лист как ярлык. Ярлык находится снаружи, его можно снять или заменить, не вскрывая пакет. Подпись помогает не перепутать улики, но не доказывает, кто прикасался к предмету до упаковки.
+
+## Соберите нужный след
+[textlink="Плёнка" link="ArcaneForensicsFingerprintLift"] · [textlink="Сборщик" link="ArcaneForensicsFiberCollector"] · [textlink="Тампон" link="ArcaneForensicsBloodSwab"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneFingerprintLift" Caption="Плёнка для отпечатков"/>
+  <GuideEntityEmbed Entity="ArcaneFiberCollector" Caption="Сборщик волокон"/>
+  <GuideEntityEmbed Entity="ArcaneBloodSwab" Caption="Тампон для крови"/>
+</Box>
+Сначала проверьте место обычным или улучшенным сканером НИО: примените его к предмету, пятну или запечатанному пакету. Через пакет прибор проверяет сам предмет, не нарушая пломбу. На этом этапе видно только наличие и тип следов. Коды отпечатков, конкретные волокна и ДНК не раскрываются, распечатать такой осмотр нельзя.
+
+Возьмите инструмент в активную руку и примените его к открытому источнику, не прикасаясь к улике руками. Плёнка снимает отпечатки, сборщик берёт волокна и следы чистящих средств, тампон — кровь или другой подходящий след ДНК. Дождитесь окончания действия. Если подходящего следа нет или действие прервано, инструмент остаётся чистым. У готового образца свой номер и общий номер источника. Название источника и время сбора сохраняются даже после уничтожения предмета. След с источника не исчезает: повторный сбор или повторный анализ не даёт независимой улики.
+
+У голых левой и правой рук разные отпечатки. Подпись протеза принадлежит конкретной механической руке. Через большинство защитных перчаток остаётся фрагмент, через латекс и нитрил он ещё меньше, а детективные, чёрные и уборочные перчатки могут не оставлять его вовсе. Скрытую часть следа восстановить нельзя. Полный анализ при наличии доступа к записям станции может показать несколько возможных совпадений или сообщить, что данных недостаточно. Код не раскрывает неизвестные части отпечатка. Отпечаток указывает на контакт, а не на виновного.
+
+## Проверьте образец и распечатайте вывод
+[textlink="Микроскоп" link="ArcaneForensicsMicroscope"] · [textlink="Улучшенный сканер" link="ArcaneForensicsAdvancedScanner"] · [textlink="Отчёт" link="ArcaneForensicsForensicReport"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicFieldKit" Caption="Полевой набор"/>
+  <GuideEntityEmbed Entity="ArcaneForensicMicroscope" Caption="Микроскоп"/>
+  <GuideEntityEmbed Entity="ForensicReportPaper" Caption="Бумажный отчёт"/>
+</Box>
+В шкафу детектива есть упаковка с микроскопом. Положите её на свободную плитку в кабинете и распакуйте мультитулом. Закрепите микроскоп и подключите питание. Вставьте готовый образец, откройте окно и нажмите «Исследовать образец». Прибор читает только то, что было собрано. После проверки выньте образец: он не расходуется и может храниться в картотеке или крепиться к доске. Полевой набор есть в чемодане детектива. Отдельные инструменты печатаются в техфабе СБ с начала смены. Через снабжение можно заказать криминалистическую лабораторию с микроскопом, двумя наборами и пакетами.
+
+<Box>
+  <GuideEntityEmbed Entity="ForensicScanner" Caption="Обычный сканер"/>
+  <GuideEntityEmbed Entity="ArcaneAdvancedForensicScanner" Caption="Улучшенный сканер"/>
+</Box>
+Обычный сканер не анализирует физический образец полноценно. Улучшенный сканер открывается исследованием, сканирует быстрее и может провести полный анализ отдельного образца, но только вне пакета. Для контрольного отпечатка возьмите использованную штатную пластинку в активную руку. На микроскопе или сканере НИО выберите полную запись и нажмите «Сравнить контроль». «Совместимый фрагмент» означает совместимость, а не установление личности.
+
+[textlink="Плёнка и контрольная пластинка: пошаговый пример сравнения" link="ArcaneForensicControlGuide"]
+
+Анализатор крови работает только со свежим физическим образцом крови, который уже проанализирован. Возраст считается от исходного следа: повторный анализ старого образца не сделает его свежим. Прибор не считывает саму лужу и не работает через запечатанный пакет.
+
+[textlink="КровоСлед: как подготовить образец и начать поиск" link="ArcaneBloodTrakGuide"]
+
+Прибор хранит 20 последних записей, новые сверху. Выберите полную запись, раскройте нужные разделы и нажмите «Печать выбранного». Бумажный отчёт можно прикрепить к доске. В отчёте сохраняются источник, номера и время от начала смены, а возраст следа ДНК указан только там, где он известен. Полный анализ сам по себе не устанавливает виновного. «Очистить историю» удаляет записи из прибора с подтверждением, но не меняет образцы и уже выданные отчёты.
+
+## Запишите слышимые события
+[textlink="Диктофон" link="ArcaneForensicsTapeRecorder"] · [textlink="Жучок" link="ArcaneForensicsListeningBug"] · [textlink="Приёмник" link="ArcaneForensicsListeningReceiver"]
+
+<Box>
+  <GuideEntityEmbed Entity="TapeRecorderFilled" Caption="Диктофон"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBug" Caption="Комнатный жучок"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveReceiver" Caption="Парный приёмник"/>
+</Box>
+Вставьте кассету и включите запись. Диктофон сохраняет по времени слышимые реплики, звуковые эмоции и шум выстрелов, но не немые жесты, рацию или звуки из-за стены. Выключенный диктофон ничего не пишет. Перед извлечением кассеты остановите запись. На кассете помещается до 256 событий. Прикрепите её к доске, чтобы прочитать расшифровку; для воспроизведения нужен диктофон.
+
+[textlink="Как связать жучок с приёмником и начать запись" link="ArcaneDetectiveBugGuide"]
+
+## Почему след надо перепроверять
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicSpoofer" Caption="Имитатор с красным экраном"/>
+</Box>
+Имитатор с красным экраном хранит до пяти найденных отпечатков и пяти волокон. Используйте прибор в активной руке (по умолчанию Z), чтобы открыть его память. Выберите «Считать следы» и примените прибор к поверхности. Затем выберите нужный номер, включите «Оставить след» и примените прибор к другой доступной поверхности. К выбранной ячейке можно добавить пометку, например «Капитан (1)». Сами следы прибор не раскрывает. Он не придумывает личность, не стирает прежние следы и не меняет закрытые пакеты или готовые отчёты.
+
+Тема «Детективная» включается в штатных настройках интерфейса. Она меняет вид HUD, но не действия. Ни одна тема не попадает на снимок дорожной камеры.
+
+## Храните оригинал и отчёт отдельно
+<Box>
+  <GuideEntityEmbed Entity="filingCabinet" Caption="Картотека"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBoard" Caption="Доска расследований"/>
+  <GuideEntityEmbed Entity="BoxTapeRecorder" Caption="Коробка диктофона"/>
+</Box>
+Уберите запечатанный оригинал в картотеку. В неё помещаются большие предметы, если хватает места в ячейках. Распечатку прикрепите к [textlink="доске расследований" link="ArcaneDetectiveBoardGuide"] вместе с [textlink="фотографиями" link="ArcaneForensicsPrintedPhotograph"], заметками и кассетами. Так отчёт можно передать в папке дела, не вскрывая пакет с оригиналом. В коробку диктофона помещаются диктофон и четыре кассеты. На доске можно прочитать расшифровку, а для прослушивания нужен диктофон.
+
+Когда нужен оригинал, возьмите пакет в руку и нажмите «Использовать предмет в руке» (по умолчанию Z) или выберите «Вскрыть пакет» в меню ПКМ. Вскрытие занимает две секунды и необратимо рвёт пакет. Предмет и прикреплённый ярлык возвращаются отдельно. Проверьте, что забрали оба. Для повторной упаковки нужен новый пакет. Запас есть в ящике снабжения СБ; пакеты также можно печатать из пластика в техфабе СБ с начала смены, без исследования.
+
+
+## Предметы и функции по этапам
+
+### Осмотр и оцепление
+[textlink="Чемоданчик детектива" link="ArcaneForensicsBriefcase"] · [textlink="Нумерованные маркеры" link="ArcaneForensicsEvidenceMarkers"] · [textlink="Голопроектор СБ" link="ArcaneForensicsSecurityHoloprojector"] · [textlink="Полицейская лента" link="ArcaneForensicsPoliceTape"] · [textlink="Отрезок полицейской ленты" link="ArcaneForensicsPoliceTapeStrip"] · [textlink="Печать детектива" link="ArcaneForensicsDetectiveStamp"] · [textlink="Ручной этикетировщик" link="ArcaneForensicsHandLabeler"] · [textlink="Обычный криминалистический сканер" link="ArcaneForensicsFieldScanner"]
+
+### Отбор образцов и упаковка
+[textlink="Полевой набор криминалиста" link="ArcaneForensicsFieldKit"] · [textlink="Плёнка для отпечатков" link="ArcaneForensicsFingerprintLift"] · [textlink="Сборщик волокон" link="ArcaneForensicsFiberCollector"] · [textlink="Тампон для крови" link="ArcaneForensicsBloodSwab"] · [textlink="Пакет для улик" link="ArcaneForensicsEvidenceBag"] · [textlink="Коробка пакетов для улик" link="ArcaneForensicsEvidenceBagBox"] · [textlink="Отпечатки, перчатки и протезы" link="ArcaneForensicsTraceComparison"]
+
+### Лаборатория, сравнение и поиск
+[textlink="Криминалистический микроскоп" link="ArcaneForensicsMicroscope"] · [textlink="Упаковка микроскопа" link="ArcaneForensicsMicroscopeFlatpack"] · [textlink="Улучшенный криминалистический сканер" link="ArcaneForensicsAdvancedScanner"] · [textlink="Контрольная пластинка" link="ArcaneForensicControlGuide"] · [textlink="Коробка контрольных пластинок" link="ArcaneForensicsReferencePadBox"] · [textlink="Криминалистическое заключение" link="ArcaneForensicsForensicReport"] · [textlink="КровоСлед" link="ArcaneBloodTrakGuide"] · [textlink="Имитатор криминалистических следов" link="ArcaneForensicsTraceSpoofer"]
+
+### Запись показаний и удалённый звук
+[textlink="Диктофон" link="ArcaneForensicsTapeRecorder"] · [textlink="Коробка диктофона" link="ArcaneForensicsTapeBox"] · [textlink="Кассета" link="ArcaneForensicsCassette"] · [textlink="Жучок детектива" link="ArcaneForensicsListeningBug"] · [textlink="Приёмник детектива" link="ArcaneForensicsListeningReceiver"] · [textlink="Сопряжение жучка и приёмника" link="ArcaneDetectiveBugGuide"]
+
+### Материалы дела и архив
+[textlink="Доска расследований" link="ArcaneDetectiveBoardGuide"] · [textlink="Папка дела" link="ArcaneForensicsCaseFolder"] · [textlink="Картотека" link="ArcaneForensicsFilingCabinet"] · [textlink="Фотография как улика" link="ArcaneForensicsPrintedPhotograph"] · [textlink="Бумага для дела" link="ArcaneForensicsOfficePaper"] · [textlink="Распечатки и готовые документы" link="ArcaneForensicsNanoTaskPrintout"] · [textlink="Рисунок как улика" link="ArcaneForensicsCanvas"] · [textlink="Книга как улика" link="ArcaneForensicsCaseBook"] · [textlink="Просмотр отпечатков в админ-журнале" link="ArcaneForensicsPhotoAudit"]
+
+### Снабжение и настройки
+[textlink="Снабжение детектива и печать расходников" link="ArcaneForensicsForensicSupplies"] · [textlink="Заказ: криминалистическая лаборатория" link="ArcaneForensicsLabCrate"] · [textlink="Заказ: отдельный микроскоп" link="ArcaneForensicsMicroscopeCrate"] · [textlink="Нуару‑мат и расходники детектива" link="ArcaneForensicsDetectiveVendor"] · [textlink="Детективная тема интерфейса" link="ArcaneForensicsDetectiveHud"] · [textlink="Каталог снаряжения" link="ArcaneForensicEquipmentGuide"] · [textlink="Учебное дело" link="ArcaneDetectiveWalkthrough"]
+</Document>

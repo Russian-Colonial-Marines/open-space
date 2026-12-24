@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from CEV-Eris at commit https://github.com/discordia-space/CEV-Eris/commit/14517938186858388656a6aee14bf47af9e9649f - then modified by brainfood1183 (github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/shuttle_syndicate.rsi. Split body states for EnvironmentThemes. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Moving leaf details translated intact from closed-pose artwork; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "assembly"
+    },
+    {
+      "name": "closed"
+    },
+    {
+      "name": "closing",
+      "delays": [
+        [
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.025,
+          0.025,
+          0.025,
+          0.038,
+          0.037,
+          0.075
+        ]
+      ]
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "opening",
+      "delays": [
+        [
+          0.038,
+          0.037,
+          0.025,
+          0.025,
+          0.025,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.075
+        ]
+      ]
+    }
+  ]
+}
