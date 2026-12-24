@@ -1,0 +1,6 @@
+- type: job
+  id: TramDriver
+  alternateTitles:
+  - TramDriverOperator
+  - TramDriverConductor
+  - TramDriverMachinist

@@ -134,8 +134,15 @@ public sealed partial class FollowerSystem : EntitySystem
 
     private void OnFollowerMove(EntityUid uid, FollowerComponent component, ref MoveInputEvent args)
     {
-        if (args.HasDirectionalMovement)
-            StopFollowingEntity(uid, component.Following);
+        // Arcane-Edit-Start: Leave cancellation to the server when the client has no valid destination.
+        if (!args.HasDirectionalMovement)
+            return;
+
+        if (_netMan.IsClient && !_transform.TryGetMapOrGridCoordinates(uid, out _))
+            return;
+
+        StopFollowingEntity(uid, component.Following);
+        // Arcane-Edit-End
     }
 
     private void OnPullStarted(EntityUid uid, FollowerComponent component, PullStartedMessage args)

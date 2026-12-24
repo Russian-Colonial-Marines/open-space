@@ -16,6 +16,14 @@ public sealed partial class PaintVisualsComponent : Component
     [DataField, AutoNetworkedField]
     public Color Color = Color.White;
 
+    // Arcane-Start
+    /// <summary>
+    /// Optional sprite layer map key to tint instead of all shaded layers.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string? LayerKey;
+    // Arcane-End
+
     /// <summary>
     /// Every changed layer index and the color it previously had.
     /// </summary>

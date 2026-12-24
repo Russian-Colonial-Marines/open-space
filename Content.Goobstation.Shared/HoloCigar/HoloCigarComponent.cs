@@ -19,6 +19,6 @@ public sealed partial class HoloCigarComponent : Component
         "/Audio/_Goobstation/Items/TheManWhoSoldTheWorld/invisibingle.ogg",
         new AudioParams().WithLoop(true).WithVolume(-3f));
 
-    [DataField, AutoNetworkedField]
+    [ViewVariables] // Arcane-Edit: Replicated entity reference > server-only audio handle
     public EntityUid? MusicEntity;
 }

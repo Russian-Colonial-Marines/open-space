@@ -1,0 +1,39 @@
+<Document>
+# Pit bike
+The pit bike is a compact, single-seat motorbike. It runs on pure welding fuel and requires an ignition key.
+  <Box>
+    <GuideEntityEmbed Entity="ArcanePitbike"/>
+    <GuideEntityEmbed Entity="ArcanePitbikeShippingCrate"/>
+    <GuideEntityEmbed Entity="ArcanePitbikeKey"/>
+  </Box>
+
+## Ordering and assembly
+Cargo sells the pit bike in the Fun category for 10,000 credits. Put the shipping case on the floor and unpack it with a multitool. The bike arrives fueled, with the key in the ignition. A bike or its shipping case sells back for 6,500 credits.
+
+To build one, search for the pit bike in the construction menu (G). Fabricate the ten parts: frame, fork, two wheels, engine, handlebar, body panel, guards, seat and trim. Making the whole set by hand takes 65 steel and 32 plastic. Examine the unfinished bike to see which part or tool comes next. An engineering techfab can also print the parts and key once Pit Bike Engineering is researched (7,500 points). A hand-built bike has an empty tank and needs a separate key.
+
+## Riding and refueling
+Click the bike with an empty hand to mount. Alt + left click on the bike starts or stops the engine. Right click for the ignition key and fuel cap. Removing the key stops the engine. Use the usual movement keys to drive and the usual unbuckle action to get off. Pulling the bike on foot slows you down; the bike drags along the floor more strongly while pulled.
+
+Park, open the fuel cap and add pure welding fuel from a container or syringe. Neither mixed fuel nor refueling through a closed cap works. Close the cap before moving: the open tank spills at speed even when coasting with the engine off. The engine stops at the reserve and cannot restart until you refuel.
+
+## Painting
+With the powered spray painter in hand, press Z, pick a color from the Pipes tab and use it on the bike. Alternatively, take the cap off a spray can and click the bike with the can in hand. Both tools color only the bodywork. A regular spray can spends one charge per coat.
+
+## Crashes and repair
+A hard collision can injure the rider and damage the chassis and obstacle. A hard hit near top speed throws the rider off and briefly knocks them down. Hard or repeated impacts can break a random intact part: the engine, fork, front wheel or rear wheel. The bike won't start while a part is broken or missing.
+
+Examine the stopped bike (Shift + left click) to see damaged or missing parts and the current repair stage. Switch off the engine and get off first. The bike services one broken part at a time; the examination identifies the part being serviced.
+
+1. Use a screwdriver to open the cover.
+
+2. Use a wrench twice: first to loosen the mounts, then to extract the broken part.
+
+3. Apply an intact replacement of the same type directly to the bike.
+
+4. Use the wrench to tighten the mounts, then the screwdriver to close the cover.
+
+5. Check it again and repeat for any remaining broken parts.
+
+Welding repairs the chassis, not the broken parts. Replacing a part does not refill the tank.
+</Document>

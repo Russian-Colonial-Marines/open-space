@@ -1,0 +1,34 @@
+<Document>
+# Travel camera
+<Box>
+  <GuideEntityEmbed Entity="TravelCamera" Caption="Travel camera"/>
+  <GuideEntityEmbed Entity="PhotographBlack" Caption="Printed photograph"/>
+</Box>
+
+Choose a travel camera under “Trinkets” in character setup. On any role with that tab, it takes one trinket slot and goes into your backpack. The detective also has a camera in the briefcase in their locker, regardless of loadout.
+
+## Take a picture
+Put the travel camera in your active hand and face the scene. Press Z (Use Held Item) to take a picture. The shutter prints a physical photograph. If you have no free hand, look for the print on the floor nearby. The camera has four charges that replenish automatically.
+
+## View and share
+Hold the print in your active hand and press Z, or right-click the print and choose View photograph. If there is no saved image, the card shows the paper print details instead. The Eat action is separate and stays in the right-click menu. Give the print to someone else to share it.
+
+## Sign or stamp the print
+Choose one way to mark a print: a handwritten caption or a stamp. Neither changes the image or removes the warning that the image is not authenticated.
+
+### Sign with a pen
+1. Put the print within reach, hold a pen in your active hand and left-click the print. In the editor, write or edit the caption, for example “Case 12-G: cargo airlock, evidence marker 2”.
+2. Confirm the finished caption. A blank caption or closing the editor without confirming does not use up the signature.
+3. After confirmation the caption is final. You cannot rename, sign again, or stamp that print.
+
+### Mark with a stamp
+1. Hold a stamp in your active hand and left-click an unsigned, unstamped print. For example, use the detective’s or captain’s stamp.
+2. The card shows a separate “Stamp: …” line identifying the stamp used, while keeping the image authenticity warning. You cannot add a signature or change the caption afterwards.
+
+### Use the print in a case
+The caption or stamp helps document how the print was handled in the investigation. It does not authenticate the image, prove when the scene was photographed, or establish anyone’s guilt. Add a print with a saved image to the investigation board and link it to the relevant report. A blank print without a saved image can still be signed or stamped, but the board will not accept it. [textlink="Photographic evidence" link="ArcaneForensicsPrintedPhotograph"].
+
+## What the camera records
+The 96×96-pixel picture comes from the photographer's game client, not from an authenticated server record. Use other evidence to check what the photo appears to show. A paper-only print can still be opened, but there is no scene image to compare.
+
+</Document>

@@ -21,13 +21,13 @@ public sealed partial class ListeningSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnSpeak(EntitySpokeEvent ev)
     {
-        PingListeners(ev.Source, ev.Message, ev.IsWhisper, ev.Language.ID); // Trauma - change obfuscated to whisper, add language
+        PingListeners(ev.Source, ev.Message, ev.IsWhisper, ev.Language.ID, ev.IsRadioTransmission); // Arcane-Edit: ev.Language.ID) > ev.Language.ID, ev.IsRadioTransmission)
     }
 
     /// <summary>
     /// Sends a speech message to entities listening within range.
     /// </summary>
-    public void PingListeners(EntityUid source, string message, bool isWhisper, string language) // Trauma - change obfuscated to whisper, add language
+    public void PingListeners(EntityUid source, string message, bool isWhisper, string language, bool isRadioTransmission = false) // Arcane-Edit: string language) > string language, bool isRadioTransmission = false)
     {
         // TODO whispering / audio volume? Microphone sensitivity?
         // for now, whispering just arbitrarily reduces the listener's max range.
@@ -36,11 +36,11 @@ public sealed partial class ListeningSystem : EntitySystem
         var sourcePos = _xforms.GetWorldPosition(sourceXform);
 
         var attemptEv = new ListenAttemptEvent(source);
+        var ev = new ListenEvent(message, source, language, isRadioTransmission); // Arcane-Edit: ListenEvent(message, source, language) > ListenEvent(message, source, language, isRadioTransmission)
         // <Trauma> - use language and obfuscate the message here instead of just setting a bool
-        var ev = new ListenEvent(message, source, language);
         var rand = SharedRandomExtensions.PredictedRandom(_timing, GetNetEntity(source));
-        var obfuscatedEv = !isWhisper ? null : new ListenEvent(_chat.ObfuscateMessageReadability(message, rand), source, language);
         // </Trauma>
+        var obfuscatedEv = !isWhisper ? null : new ListenEvent(_chat.ObfuscateMessageReadability(message, rand), source, language, isRadioTransmission); // Arcane-Edit: source, language) > source, language, isRadioTransmission)
         var query = EntityQueryEnumerator<ActiveListenerComponent, TransformComponent>();
 
         while(query.MoveNext(out var listenerUid, out var listener, out var xform))

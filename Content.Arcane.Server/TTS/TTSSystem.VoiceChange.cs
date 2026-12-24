@@ -32,7 +32,9 @@ public sealed partial class TTSSystem
         var session = actor.PlayerSession;
         _pendingVoiceChange[session] = performer;
 
-        RaiseNetworkEvent(new TTSVoiceChangeMenuMessage(AvailableVoices.ToList()), session);
+        var voices = AvailableVoices.Where(id =>
+            _prototypeManager.TryIndex(id, out var voice) && CanSelectVoice(voice, session)).ToList();
+        RaiseNetworkEvent(new TTSVoiceChangeMenuMessage(voices), session);
     }
 
     private void OnVoiceChangeSelected(TTSVoiceChangeSelectedMessage ev, EntitySessionEventArgs args)
@@ -46,7 +48,9 @@ public sealed partial class TTSSystem
         if (session.AttachedEntity != uid)
             return;
 
-        if (!AvailableVoices.Contains(ev.Voice))
+        if (!AvailableVoices.Contains(ev.Voice) ||
+            !_prototypeManager.TryIndex(ev.Voice, out var voice) ||
+            !CanSelectVoice(voice, session))
             return;
 
         if (!TryComp<TTSComponent>(uid, out var component))

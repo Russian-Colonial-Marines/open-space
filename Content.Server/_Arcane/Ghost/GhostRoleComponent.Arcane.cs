@@ -17,4 +17,10 @@ public sealed partial class GhostRoleComponent
     /// </summary>
     [DataField]
     public HashSet<JobRequirement>? Requirements;
+
+    /// <summary>
+    /// Optional prototype used only for the ghost role menu portrait.
+    /// </summary>
+    [DataField]
+    public EntProtoId? MenuIconPrototype;
 }

@@ -413,4 +413,8 @@ arcane-ui-options-lighting-shader-quality = Lighting Shader Quality:
 arcane-ui-options-lighting-shader-quality-none = None
 arcane-ui-options-lighting-shader-quality-silly = Silly
 arcane-ui-options-lighting-shader-quality-strong = Strong
+arcane-ui-options-lighting-halo-samples = Lighting Halo Samples:
+arcane-ui-options-lighting-halo-samples-16 = 16 (Sharp / Max FPS)
+arcane-ui-options-lighting-halo-samples-32 = 32 (Medium)
+arcane-ui-options-lighting-halo-samples-64 = 64 (Smooth)
 # Arcane-End

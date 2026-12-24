@@ -9,8 +9,12 @@
   id: SecurityTechFab
   components:
   - type: Lathe
+    staticPacks:
+    - ArcaneEvidenceHandlingStatic
     dynamicPacks:
     - SecurityWeaponsArcane
+    - ArcaneForensicResearch
+    - ArcaneDetectiveRecording
 
 - type: entity
   id: MedicalTechFab
@@ -20,3 +24,11 @@
     - NeurodocksStatic
     dynamicPacks:
     - NeurodocksDynamic
+
+- type: entity
+  id: Protolathe
+  components:
+  - type: Lathe
+    dynamicPacks:
+    - ArcaneForensicConsumables
+    - ArcaneDetectiveRecording

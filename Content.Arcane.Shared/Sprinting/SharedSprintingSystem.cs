@@ -11,6 +11,7 @@ using Content.Shared.Input;
 using Content.Shared.Mech.Components;
 using Content.Shared.Mech.EntitySystems;
 using Content.Shared.Mobs;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
@@ -35,6 +36,7 @@ namespace Content.Arcane.Shared.Sprinting
     {
         [Dependency] private SharedStaminaSystem _staminaSystem = default!;
         [Dependency] private SharedStunSystem _stun = default!;
+        [Dependency] private SharedMoverController _moverController = default!;
         [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
         [Dependency] private SharedAudioSystem _audio = default!;
         [Dependency] private SharedGravitySystem _gravity = default!;
@@ -133,6 +135,11 @@ namespace Content.Arcane.Shared.Sprinting
 
             if (session?.AttachedEntity == null
                 || !TryComp<SprinterComponent>(session.AttachedEntity, out var sprinterComponent))
+                return;
+
+            if (message.State == BoundKeyState.Down && !sprinterComponent.IsSprinting
+                && (!TryComp<InputMoverComponent>(session.AttachedEntity, out var mover)
+                    || _moverController.GetVelocityInput(mover).Sprinting == Vector2.Zero))
                 return;
 
             if (!sprinterComponent.CanSprint)

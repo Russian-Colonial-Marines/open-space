@@ -4,6 +4,7 @@ using Content.Shared.Alert;
 using Content.Shared.Bed.Components;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Events;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -37,6 +38,7 @@ public sealed partial class HeartRateSystem : EntitySystem
         SubscribeLocalEvent<HeartRateComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<HeartRateComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<BloodstreamComponent, FindWorkingHeartEvent>(OnFindHeart);
+        SubscribeLocalEvent<BloodstreamComponent, BleedModifierEvent>(OnBleed);
         SubscribeLocalEvent<HeartRateComponent, BodyRelayedEvent<FindWorkingHeartEvent>>(OnRelayedFindHeart);
         SubscribeLocalEvent<HeartRateComponent, OrganRemovalDeathAttemptEvent>(OnRemovalDeathAttempt);
         SubscribeLocalEvent<HeartRateComponent, OrganGotInsertedEvent>(OnInserted);
@@ -144,6 +146,14 @@ public sealed partial class HeartRateSystem : EntitySystem
             && (!TryComp<HeartCirculationComponent>(body, out var circulation) || circulation.RequiresHeart)
             && HasComp<BodyComponent>(body)
             && _initialBody.HasInitialOrgan(body, HeartCategory) != false;
+    }
+
+    private void OnBleed(Entity<BloodstreamComponent> ent, ref BleedModifierEvent args)
+    {
+        // Circulation stops at death. Wounds still process and can bleed again after revival.
+        if (TryComp<MobStateComponent>(ent, out var state) && state.CurrentState == MobState.Dead &&
+            RequiresHeart(ent.Owner))
+            args.BleedAmount = 0;
     }
 
     private void OnFindHeart(Entity<BloodstreamComponent> ent, ref FindWorkingHeartEvent args)

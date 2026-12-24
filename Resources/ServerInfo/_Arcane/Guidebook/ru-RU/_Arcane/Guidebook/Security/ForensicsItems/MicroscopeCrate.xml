@@ -1,0 +1,17 @@
+<Document>
+# Заказ: отдельный микроскоп
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneCrateForensicMicroscope" Caption=""/>
+</Box>
+
+## Как работает
+Закажите микроскоп в карго, категория «Безопасность», за 1200 кредитов. В ящике одна упаковка, без полевых наборов. Распакуйте мультитулом и установите у питания.
+
+## Пример
+Если потерялся только прибор, не переплачивайте за полный лабораторный заказ.
+
+## Что используется вместе
+[textlink="Упаковка микроскопа" link="ArcaneForensicsMicroscopeFlatpack"]; [textlink="Криминалистический микроскоп" link="ArcaneForensicsMicroscope"]; [textlink="Заказ: криминалистическая лаборатория" link="ArcaneForensicsLabCrate"].
+</Document>

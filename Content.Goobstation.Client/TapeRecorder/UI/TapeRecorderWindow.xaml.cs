@@ -3,6 +3,10 @@
 using Content.Client.UserInterface.Controls;
 using Content.Goobstation.Shared.TapeRecorder;
 using Robust.Shared.Timing;
+// Arcane-Start
+using System.Globalization;
+using Content.Client.Localizations;
+// Arcane-End
 
 namespace Content.Goobstation.Client.TapeRecorder.UI;
 
@@ -19,6 +23,11 @@ public sealed partial class TapeRecorderWindow : FancyWindow
     private RadioOptions<TapeRecorderMode> _options = default!;
     private bool _updating;
 
+    // Arcane-Start
+    private readonly DynamicLocalizationManager _localization = IoCManager.Resolve<DynamicLocalizationManager>();
+    private string? _cassetteName;
+    // Arcane-End
+
     public Action<TapeRecorderMode>? OnModeChanged;
     public Action? OnPrintTranscript;
 
@@ -34,8 +43,9 @@ public sealed partial class TapeRecorderWindow : FancyWindow
         _options.ButtonStyle = "OpenBoth";
         foreach (var mode in Enum.GetValues<TapeRecorderMode>())
         {
-            var name = mode.ToString().ToLower();
-            _options.AddItem(Loc.GetString($"tape-recorder-menu-{name}-button"), mode);
+            // Arcane-Edit-Start: Share the same caption lookup with the locale refresh.
+            _options.AddItem(ModeCaption(mode), mode);
+            // Arcane-Edit-End
         }
 
         _options.OnItemSelected += args =>
@@ -54,6 +64,47 @@ public sealed partial class TapeRecorderWindow : FancyWindow
         SetEnabled(TapeRecorderMode.Playing, false);
         SetEnabled(TapeRecorderMode.Rewinding, false);
     }
+
+    // Arcane-Start
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _localization.CultureChanged += OnCultureChanged;
+        RefreshCaptions();
+    }
+
+    protected override void ExitedTree()
+    {
+        _localization.CultureChanged -= OnCultureChanged;
+        base.ExitedTree();
+    }
+
+    private void OnCultureChanged(CultureInfo before, CultureInfo after) => RefreshCaptions();
+
+    private static string ModeCaption(TapeRecorderMode mode)
+        => Loc.GetString($"tape-recorder-menu-{mode.ToString().ToLowerInvariant()}-button");
+
+    private void RefreshCaptions()
+    {
+        Title = Loc.GetString("tape-recorder-menu-title");
+        ControlsLabel.Text = Loc.GetString("tape-recorder-menu-controls-label");
+        PrintButton.Text = Loc.GetString("tape-recorder-menu-print-button");
+        foreach (var mode in Enum.GetValues<TapeRecorderMode>())
+            _options.SetItemText((int) mode, ModeCaption(mode));
+
+        RefreshCassetteLabel();
+    }
+
+    private void RefreshCassetteLabel()
+    {
+        var cassetteName = string.IsNullOrWhiteSpace(_cassetteName)
+            ? Loc.GetString("arcane-tape-unnamed")
+            : _cassetteName;
+        CassetteLabel.Text = _hasCasette
+            ? Loc.GetString("tape-recorder-menu-cassette-label", ("cassetteName", cassetteName))
+            : Loc.GetString("tape-recorder-menu-no-cassette-label");
+    }
+    // Arcane-End
 
     private void SetSlider(float maxTime, float currentTime)
     {
@@ -78,9 +129,10 @@ public sealed partial class TapeRecorderWindow : FancyWindow
 
         _updating = true;
 
-        CassetteLabel.Text = _hasCasette
-            ? Loc.GetString("tape-recorder-menu-cassette-label", ("cassetteName", state.CassetteName))
-            : Loc.GetString("tape-recorder-menu-no-cassette-label");
+        // Arcane-Edit-Start: Cache the untranslated cassette label for culture changes.
+        _cassetteName = state.CassetteName;
+        RefreshCassetteLabel();
+        // Arcane-Edit-End
 
         // Select the currently used mode
         _options.SelectByValue(_mode);

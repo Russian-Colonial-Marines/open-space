@@ -1,0 +1,45 @@
+- type: entity
+  id: ArcaneCalmSecurityEventScheduler
+  parent: BaseGameRule
+  components:
+  - type: BasicStationEventScheduler
+    minimumTimeUntilFirstEvent: 1200
+    maximumSpanUntilFirstEvent: 600
+    minMaxEventTiming:
+      min: 1200
+      max: 2100
+    scheduledGameRules: !type:NestedSelector
+      tableId: ArcaneCalmSecurityEvents
+
+- type: entityTable
+  id: ArcaneCalmSecurityEvents
+  table: !type:AllSelector
+    children:
+    - id: ArcaneCalmSecurityLostCase
+    - id: ArcaneCalmSecurityTourist
+
+- type: entity
+  id: ArcaneCalmSecurityLostCase
+  parent: BaseGameRule
+  components:
+  - type: StationEvent
+    weight: 4
+    earliestStart: 20
+    requiredActiveJob: SecurityOfficer
+    maxOccurrences: 1
+    occursDuringRoundEnd: false
+  - type: CalmSecurityExercise
+    casePrototype: ArcaneCalmSecurityExerciseCase
+    announcement: arcane-calm-security-lost-case
+
+- type: entity
+  id: ArcaneCalmSecurityTourist
+  parent: UnknownShuttleAlienTourist
+  components:
+  - type: StationEvent
+    startAnnouncement: arcane-calm-security-tourist
+    weight: 4
+    earliestStart: 20
+    requiredActiveJob: SecurityOfficer
+    maxOccurrences: 1
+    occursDuringRoundEnd: false

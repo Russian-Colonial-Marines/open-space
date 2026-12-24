@@ -1,0 +1,17 @@
+<Document>
+# Fingerprint lift
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneFingerprintLift" Caption=""/>
+</Box>
+
+## How it works
+Hold a clean lift in the active hand and click the exposed object. Let collection finish and analyze the used lift with the microscope or advanced scanner. An unsuccessful collection leaves it unused; hidden parts cannot be recovered.
+
+## Example
+Lift the print on a door handle and compare the analysis with a person’s reference pad.
+
+## Related equipment
+[textlink="Forensic microscope" link="ArcaneForensicsMicroscope"]; [textlink="Advanced forensic scanner" link="ArcaneForensicsAdvancedScanner"]; [textlink="Fingerprint reference pad" link="ArcaneForensicControlGuide"].
+</Document>

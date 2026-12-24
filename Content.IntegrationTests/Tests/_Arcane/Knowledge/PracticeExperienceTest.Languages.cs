@@ -1,7 +1,9 @@
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Humanoid.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle;
+using Content.Shared.Station.Systems;
 using Content.Trauma.Common.Language;
 using Content.Trauma.Common.Language.Components;
 using Content.Trauma.Shared.Language.Components;
@@ -20,6 +22,54 @@ public sealed partial class PracticeExperienceTest
     private static readonly ProtoId<LanguagePrototype> Karshan = "Karshan";
     private static readonly EntProtoId Translator = "KarshanTranslator";
     private static readonly EntProtoId Cell = "PowerCellHigh";
+
+    [Test]
+    public async Task CorporateCodespeakIsRestrictedToCommandAndNanotrasenResponders()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var spawning = SEntMan.System<StationSpawningSystem>();
+            foreach (var job in new[]
+                     {
+                         "Captain", "ChiefEngineer", "ChiefMedicalOfficer", "HeadOfPersonnel", "HeadOfSecurity",
+                         "ResearchDirector", "Quartermaster", "Adjutant", "CommandMaid", "NanotrasenRepresentative",
+                         "CentralCommandOfficial", "OuterCommander", "NavyOfficer", "NavyCaptain",
+                         "NavyOfficerUndercover", "Diplomat", "GovernmentMan", "HecuOperative", "Passenger",
+                     })
+            {
+                var mob = SSpawn(Human);
+                spawning.DoJobSpecials(job, mob);
+                CheckLanguage(mob, job, job != "Passenger");
+                SDel(mob);
+            }
+
+            var humanoids = SEntMan.System<RandomHumanoidSystem>();
+            foreach (var settings in new[]
+                     {
+                         "NavyOfficer", "CentcomOfficial", "Gman", "ERTLeader", "NanoTrasenERTMedicalGamma",
+                         "AssistantERT", "ClownERT", "CBURNAgent", "CBURNLeader", "DeathSquad", "DeathSquadLeader",
+                         "InteQVanguardLeaderERT",
+                     })
+            {
+                var mob = humanoids.SpawnRandomHumanoid(settings, map.GridCoords, "Corporate codespeak test");
+                CheckLanguage(mob, settings, settings != "InteQVanguardLeaderERT");
+                SDel(mob);
+            }
+        });
+
+        void CheckLanguage(EntityUid mob, string role, bool expected)
+        {
+            ProtoId<LanguagePrototype> language = "CorporateCodespeak";
+            var speaker = SComp<LanguageSpeakerComponent>(mob);
+            Assert.That(_languages.CanUnderstand(mob, language), Is.EqualTo(expected), role);
+            if (expected)
+                Assert.That(speaker.Speaks, Does.Contain(language), role);
+            else
+                Assert.That(speaker.Speaks, Does.Not.Contain(language), role);
+            Assert.That(speaker.Speaks, Does.Contain(new ProtoId<LanguagePrototype>("TauCetiBasic")), role);
+        }
+    }
 
     [Test]
     public async Task LanguageLevelsSeparateUnderstandingFromSpeech()

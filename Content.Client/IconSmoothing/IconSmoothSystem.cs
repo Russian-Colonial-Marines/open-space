@@ -78,7 +78,7 @@ public sealed partial class IconSmoothSystem : EntitySystem
         // Right now performance for this isn't a huge issue.
         // If it ever does become an issue, make this a parallel job.
         // However, I'm pretty sure the caching behavior is more taxing, although that can't be made parallel without engine changes.
-        while (_dirtyEntities.TryDequeue(out var entity))
+        while (TryDequeuePendingSpriteUpdate(out var entity)) // Arcane-Edit: _dirtyEntities.TryDequeue > TryDequeuePendingSpriteUpdate
         {
             // Arcane-Edit-Start
             // Clear before processing so reentrant invalidation can enqueue again.

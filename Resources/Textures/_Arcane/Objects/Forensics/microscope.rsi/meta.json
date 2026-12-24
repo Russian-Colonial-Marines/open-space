@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "/tg/station contributors; microscope introduced by floyd in 6470edeaa3f03ff19ea1bd8abc7851d1347eba63. Taken from: https://github.com/tgstation/tgstation/blob/43fc75facb5fda5654cc6f2e57a721570f759a3d/icons/obj/science/vatgrowing.dmi (microscope). Original pixels converted from DMI to RSI.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    }
+  ]
+}

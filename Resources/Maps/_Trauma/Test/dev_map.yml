@@ -258,7 +258,7 @@ entities:
         18: AreaFiringRange
     - type: Gravity
       gravityShakeSound: !type:SoundPathSpecifier
-        path: Audio/Effects/alert.ogg
+        path: /Audio/Effects/alert.ogg # Arcane-Edit: Relative > rooted resource path
     - type: DecalGrid
       chunkCollection:
         version: 2
@@ -24369,13 +24369,6 @@ entities:
     components:
     - type: Transform
       pos: 73.5,41.5
-      parent: 1
-- proto: WeaponRifleM90GrenadeLauncher
-  entities:
-  - uid: 2174
-    components:
-    - type: Transform
-      pos: 73.5,41
       parent: 1
 - proto: WeaponShotgunBulldog
   entities:

@@ -1,0 +1,12 @@
+pda-messenger-ui-send-image = Send an image
+pda-messenger-ui-image-caption = Caption
+pda-messenger-ui-cancel = Cancel
+pda-messenger-ui-reply-to = Reply to { $name }
+pda-messenger-ui-forward-search = Search recipients
+pda-messenger-ui-forward-no-recipients = No available recipients.
+pda-messenger-ui-forward-change-recipient = Change recipient
+pda-messenger-ui-forward-hide-author = Hide original name
+pda-messenger-ui-cancel-forward = Cancel forwarding
+pda-messenger-ui-forwarded = Forwarded
+pda-messenger-ui-forwarded-with-author = Forwarded from { $name }
+pda-messenger-ui-forward-failed = Message could not be forwarded. Open the original and choose Forward again.

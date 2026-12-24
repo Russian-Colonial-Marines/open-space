@@ -1,0 +1,17 @@
+<Document>
+# Security holoprojector
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="HoloprojectorSecurity" Caption=""/>
+</Box>
+
+## How it works
+Take the projector from the detective’s briefcase. Hold it and use it on an empty tile to place a holographic barrier. The barrier is fragile and placement consumes charge.
+
+## Example
+Block the passage to a bloodstain while collecting a sample.
+
+## Related equipment
+[textlink="Detective’s briefcase" link="ArcaneForensicsBriefcase"]; [textlink="Police tape" link="ArcaneForensicsPoliceTape"]; [textlink="Numbered evidence markers" link="ArcaneForensicsEvidenceMarkers"].
+</Document>

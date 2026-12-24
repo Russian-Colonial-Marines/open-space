@@ -12,6 +12,10 @@ using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.Station.Systems;
 using Robust.Shared.Random;
+// Arcane-Start
+using Content.Server._Arcane.GameTicking;
+using Content.Server.GameTicking;
+// Arcane-End
 
 namespace Content.Goobstation.Server.Pirates.GameTicking.Rules;
 
@@ -22,6 +26,7 @@ public sealed partial class PendingPirateRuleSystem : GameRuleSystem<PendingPira
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private CargoSystem _cargo = default!;
+    [Dependency] private ServerGameTicker _serverTicker = default!; // Arcane
 
     private static readonly EntProtoId PirateSpawnRule = "PiratesSpawn";
 
@@ -51,6 +56,17 @@ public sealed partial class PendingPirateRuleSystem : GameRuleSystem<PendingPira
         {
             _cargo.RemoveOrder(station.Value, bank.PrimaryAccount, pending.Order.OrderId, cargoDb);
         }
+
+        // Arcane-Start: Secret+ pirate demands only escalate if the boarding rule still has enough participants.
+        if (HasComp<SecretPlusRulePopulationComponent>(uid) &&
+            ProtoMan.TryIndex(PirateSpawnRule, out var pirate) &&
+            pirate.TryComp<GameRuleComponent>(out var spawnRule, EntityManager.ComponentFactory) &&
+            _serverTicker.GetSecretPlusAdmittedPlayerCount() < spawnRule.MinPlayers)
+        {
+            _ticker.EndGameRule((uid, rule));
+            return;
+        }
+        // Arcane-End
 
         SendAnnouncement((uid, pending), AnnouncementType.Arrival);
         _ticker.StartGameRule(PirateSpawnRule);

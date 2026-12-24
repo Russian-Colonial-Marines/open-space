@@ -14,6 +14,7 @@ using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility; // Arcane
 
 namespace Content.Client.Construction
 {
@@ -293,43 +294,94 @@ namespace Content.Client.Construction
             ghost = SpawnAttachedTo("constructionghost", loc, rotation: dir.ToAngle());
             var comp = Comp<ConstructionGhostComponent>(ghost.Value);
             comp.Prototype = prototype;
+            comp.TargetPrototype = targetProtoId; // Arcane
             comp.GhostId = ghost.GetHashCode();
             _ghosts.Add(comp.GhostId, ghost.Value);
 
             var sprite = Comp<SpriteComponent>(ghost.Value);
 
-            if (targetProto.TryComp(out IconComponent? icon, EntityManager.ComponentFactory))
+            // Arcane-Edit-Start
+            if (!ApplyGhostVisuals((ghost.Value, comp, sprite)))
             {
-                _sprite.AddBlankLayer((ghost.Value, sprite), 0);
-                _sprite.LayerSetSprite((ghost.Value, sprite), 0, icon.Icon);
-                sprite.LayerSetShader(0, "unshaded");
-                _sprite.LayerSetVisible((ghost.Value, sprite), 0, true);
-            }
-            else if (targetProto.Components.TryGetValue("Sprite", out _))
-            {
-                var dummy = EntityManager.SpawnEntity(targetProtoId, MapCoordinates.Nullspace);
-                var targetSprite = EnsureComp<SpriteComponent>(dummy);
-                EntityManager.System<AppearanceSystem>().OnChangeData(dummy, targetSprite);
-                var ghostDrawDepth = sprite.DrawDepth;
-                _sprite.CopySprite((dummy, targetSprite), (ghost.Value, sprite));
-                _sprite.SetDrawDepth((ghost.Value, sprite), ghostDrawDepth);
-                for (var i = 0; i < sprite.AllLayers.Count(); i++)
-                {
-                    sprite.LayerSetShader(i, "unshaded");
-                }
-
-                Del(dummy);
-            }
-            else
+                ClearGhost(comp.GhostId);
+                ghost = null;
                 return false;
-
-            _sprite.SetColor((ghost.Value, sprite), new Color(48, 255, 48, 128));
+            }
+            // Arcane-Edit-End
 
             if (prototype.CanBuildInImpassable)
                 EnsureComp<WallMountComponent>(ghost.Value).Arc = new(Math.Tau);
 
+            // Arcane-Start
+            var ev = new ConstructionGhostVisualsAppliedEvent(ghost.Value);
+            RaiseLocalEvent(ghost.Value, ref ev);
+            // Arcane-End
             return true;
         }
+
+        // Arcane-Start
+        /// <summary>
+        /// Replaces a ghost's visual layers from its target prototype; safe to repeat after visual changes.
+        /// </summary>
+        public bool ApplyGhostVisuals(Entity<ConstructionGhostComponent, SpriteComponent> ghost)
+        {
+            if (ghost.Comp1.TargetPrototype is not { } target || !ProtoMan.TryIndex(target, out var prototype))
+                return false;
+
+            var sprite = ghost.Comp2;
+            for (var i = sprite.AllLayers.Count() - 1; i >= 0; i--)
+            {
+                _sprite.RemoveLayer((ghost.Owner, sprite), i);
+            }
+            _sprite.SetBaseRsi((ghost.Owner, sprite), null);
+            // Arcane-End
+
+            if (prototype.TryComp(out IconComponent? icon, EntityManager.ComponentFactory)) // Arcane-Edit: targetProto > prototype
+            {
+                // Arcane-Start
+                var ev = new ResolvePrototypeIconEvent(prototype);
+                EntityManager.EventBus.RaiseEvent(EventSource.Local, ref ev);
+                SpriteSpecifier specifier = ev.Icon ?? (SpriteSpecifier) icon.Icon;
+                // Arcane-End
+                // Arcane-Edit-Start
+                _sprite.AddBlankLayer((ghost.Owner, sprite), 0);
+                _sprite.LayerSetSprite((ghost.Owner, sprite), 0, specifier);
+                // Arcane-Edit-End
+                sprite.LayerSetShader(0, "unshaded");
+                _sprite.LayerSetVisible((ghost.Owner, sprite), 0, true); // Arcane-Edit: ghost.Value > ghost.Owner
+            }
+            else if (prototype.Components.ContainsKey("Sprite")) // Arcane-Edit: Read the current target prototype without retrieving the component.
+            {
+                var dummy = Spawn(target, MapCoordinates.Nullspace); // Arcane-Edit: Spawn the currently resolved target.
+                // Arcane-Start
+                try
+                {
+                    // Arcane-End
+                    var targetSprite = EnsureComp<SpriteComponent>(dummy);
+                    EntityManager.System<AppearanceSystem>().OnChangeData(dummy, targetSprite);
+                    // Arcane-Edit-Start
+                    var drawDepth = sprite.DrawDepth;
+                    _sprite.CopySprite((dummy, targetSprite), (ghost.Owner, sprite));
+                    _sprite.SetDrawDepth((ghost.Owner, sprite), drawDepth);
+                    // Arcane-Edit-End
+                    for (var i = 0; i < sprite.AllLayers.Count(); i++)
+                    {
+                        sprite.LayerSetShader(i, "unshaded");
+                    }
+                // Arcane-Start
+                }
+                finally
+                {
+                    // Arcane-End
+                    Del(dummy);
+                } // Arcane
+            }
+            else
+                return false;
+
+            _sprite.SetColor((ghost.Owner, sprite), new Color(48, 255, 48, 128)); // Arcane-Edit: ghost.Value > ghost.Owner
+            return true;
+        } // Arcane
 
         private bool CheckConstructionConditions(ConstructionPrototype prototype, EntityCoordinates loc, Direction dir,
             EntityUid user, bool showPopup = false)

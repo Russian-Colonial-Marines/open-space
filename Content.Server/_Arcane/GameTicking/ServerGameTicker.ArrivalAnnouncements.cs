@@ -22,7 +22,8 @@ public sealed partial class ServerGameTicker
         }
 
         var portrait = new ArrivalPortraitSnapshot(character.Species, character.Sex, character.Appearance, jobId, hairGradient,
-            alternateTitle, alternateTitle != null ? character.Gender : null);
+            alternateTitle, alternateTitle != null ? character.Gender : null,
+            character.Customization.WingTipsEnabled ? character.Customization.WingTipColor : null);
         var arrivalColor = notifyCrew ? Color.Gold : (Color?) null;
         if (jobId == "Captain")
             arrivalColor = Color.FromHex("#FFE056");

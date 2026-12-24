@@ -175,7 +175,12 @@ namespace Content.Server.GameTicking
             if (jobId != null)
             {
                 var jobs = new List<ProtoId<JobPrototype>> {jobId};
-                var ev = new IsRoleAllowedEvent(player, jobs, null);
+                // Arcane-Edit-Start
+                var ev = new IsRoleAllowedEvent(player, jobs, null)
+                {
+                    ApplyJobPlaytimeUnlock = true,
+                };
+                // Arcane-Edit-End
                 RaiseLocalEvent(ref ev);
                 if (ev.Cancelled)
                     return;

@@ -1,0 +1,459 @@
+- type: airlockTheme
+  id: NewArcaneAirlocks
+  name: airlock-theme-new-arcane
+  selectableAsAlternate: false
+  sortOrder: 0
+  airlockRules: []
+
+- type: airlockTheme
+  id: OldArcaneAirlocks
+  name: airlock-theme-old-arcane
+  selectableAsAlternate: true
+  sortOrder: 1
+  airlockRules:
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/service-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-maints.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-maints.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/cargo-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/cargo-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/cargo-salvage.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/cargo-salvage.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/centcomm-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/centcomm-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/command-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/engineering-atmos.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/engineering-atmos.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/engineering-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/engineering-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/medical-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/medical-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/medical-chem.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/medical-chem.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/medical-viro.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/medical-viro.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/science-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/science-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/security-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/security-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/service-botany.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/service-botany.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/service-freezer.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/service-freezer.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/syndicate-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/syndicate-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/cargo-mining.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/cargo-mining.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/mining.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-external.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-external.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/external.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/firelock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/firelock-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/firelock.rsi
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/shuttle-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/shuttle-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/shuttle.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: false
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/shuttle-syndicate.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/shuttle-syndicate.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/shuttle.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: false
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/exo-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/exo-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/exo.rsi
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/exo-xenoborg.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/exo-xenoborg.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/xenoborg.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/shuttle-xenoborg.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/shuttle-xenoborg.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/shuttle.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: false
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-vault.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-vault.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/vault.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Arcane/Structures/Doors/Airlocks/atmos_vault.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/atmossealed.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/vault.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Arcane/Structures/Doors/Airlocks/Standard/brass-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/brass-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/clockwork.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-hatch.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-hatch.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/hatch.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-hatch-maints.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-hatch-maints.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/hatch.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/airlock-hatch-syndicate.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/airlock-hatch-syndicate.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/hatch.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/airlock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/airlock-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/glass.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/airlock-maints.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/airlock-maints.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/cargo-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/cargo-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/cargo-salvage.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/cargo-salvage.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/centcomm-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/centcomm-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/command-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/engineering-atmos.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/engineering-atmos.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/engineering-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/engineering-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/medical-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/medical-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/medical-chem.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/medical-chem.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/medical-viro.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/medical-viro.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/science-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/science-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/security-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/security-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/service-botany.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/service-botany.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/syndicate-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/syndicate-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/cargo-mining.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/cargo-mining.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/mining.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/airlock-external.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/airlock-external.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/external.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/firelock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/firelock-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/firelock.rsi
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/shuttle-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/shuttle-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/shuttle.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: false
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/shuttle-syndicate.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/shuttle-syndicate.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/shuttle.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: false
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/exo-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/exo-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/exo.rsi
+    snapCardinals: true
+  - sourceBodyRsi: _Trauma/Structures/Doors/robotics.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/robotics-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Trauma/Structures/Doors/robotics-glass.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/robotics-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Arcane/Structures/Doors/Airlocks/double_glass_airlock.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/double_glass_airlock.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/double_glass_airlock.rsi
+    snapCardinals: false
+    keepNativeWelded: false
+    closedPanelSpriteState: panel_closed
+  - sourceBodyRsi: _Arcane/Structures/Doors/Airlocks/triple_glass_airlock.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/triple_glass_airlock.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/triple_glass_airlock.rsi
+    snapCardinals: false
+    keepNativeWelded: false
+    closedPanelSpriteState: panel_closed
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/airlock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/standard-base.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockStandardGlass
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/service-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/lawyer.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockLawyerLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/service-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/janitor.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockJanitorLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/captain.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockCaptainLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/cmo.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockChiefMedicalOfficerLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/ce.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockChiefEngineerLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/hos.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockHeadOfSecurityLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/rd.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockResearchDirectorLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/hop.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockHeadOfPersonnelLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Standard/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/qm.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockQuartermasterLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/airlock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/lawyer.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockLawyerGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/airlock-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/janitor.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockJanitorGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/captain.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockCaptainGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/cmo.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockChiefMedicalOfficerGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/ce.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockChiefEngineerGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/hos.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockHeadOfSecurityGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/rd.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockResearchDirectorGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/hop.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockHeadOfPersonnelGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: Structures/Doors/Airlocks/Glass/command-base.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/qm.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    prototypes:
+    - AirlockQuartermasterGlassLocked
+    snapCardinals: true
+  - sourceBodyRsi: _Goobstation/Structures/Doors/Airlocks/Glass/atmossealed.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/atmossealed.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/vault.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Goobstation/Structures/Doors/Airlocks/Glass/janitor.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/janitor.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Goobstation/Structures/Doors/Airlocks/Standard/janitor.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/janitor.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/standard.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Goobstation/Wizard/Structures/Airlocks/Glass/uranium.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Glass/uranium.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/uranium.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Goobstation/Wizard/Structures/Airlocks/Standard/uranium.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Standard/uranium.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/uranium.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Arcane/Structures/Doors/Airlocks/Hatches/hatch_inteq.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Hatches/hatch_inteq.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/hatch-inteq.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true
+  - sourceBodyRsi: _Arcane/Structures/Doors/Airlocks/Hatches/hatch_glass_inteq.rsi
+    targetBodyRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Hatches/hatch_glass_inteq.rsi
+    targetEffectsRsi: _Arcane/EnvironmentThemes/Old/Doors/Airlocks/Effects/hatch-inteq.rsi
+    closedPanelSpriteState: panel_door_closed
+    snapCardinals: true

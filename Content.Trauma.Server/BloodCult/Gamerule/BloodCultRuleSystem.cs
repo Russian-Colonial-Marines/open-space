@@ -35,12 +35,22 @@ using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
+// Arcane-Start
+using Content.Server.GameTicking;
+using Content.Server.Shuttles.Systems;
+using Content.Shared.GameTicking.Prototypes;
+using Robust.Shared.Prototypes;
+// Arcane-End
+
 namespace Content.Trauma.Server.BloodCult.Gamerule;
 
 public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleComponent>
 {
+    private static readonly ProtoId<GamePresetPrototype> DynamicPreset = "Dynamic"; // Arcane
+
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private BloodCultSystem _cult = default!;
+    [Dependency] private EmergencyShuttleSystem _emergencyShuttle = default!; // Arcane
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private HumanoidProfileSystem _humanoid = default!;
@@ -293,9 +303,33 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
 
             cult.WinCondition = CultWinCondition.Failure;
 
+            // Arcane-Start: In mixed modes the rest of the round continues after the cult is defeated.
+            if (!cult.EndRoundOnCultDefeat)
+                continue;
+            // Arcane-End
+
             // Check for all at once gamemode
-            if (!GameTicker.GetActiveGameRules().Where(HasComp<RampingStationEventSchedulerComponent>).Any())
-                _roundEnd.EndRound();
+            // Arcane-Edit-Start: Preserve the Ramping exclusion before Dynamic evacuation.
+            if (GameTicker.GetActiveGameRules().Any(HasComp<RampingStationEventSchedulerComponent>))
+                continue;
+            // Arcane-Edit-End
+
+            // Arcane-Start: In Dynamic, let a cult defeat go through ordinary evacuation.
+            if (GameTicker is ServerGameTicker ticker && ticker.CurrentPreset?.ID == DynamicPreset.Id)
+            {
+                if (!cult.DefeatEvacuationRequested
+                    && ticker.RunLevel == GameRunLevel.InRound
+                    && !_emergencyShuttle.EmergencyShuttleArrived)
+                {
+                    cult.DefeatEvacuationRequested = true;
+                    _roundEnd.RequestRoundEnd(checkCooldown: false);
+                }
+
+                continue;
+            }
+            // Arcane-End
+
+            _roundEnd.EndRound(); // Arcane
         }
     }
 

@@ -1,0 +1,21 @@
+<Document>
+# Paper clipboard
+
+The clipboard holds physical sheets. Open it with [bold]Use in hand[/bold], or select [bold]Open document list[/bold] from its context menu when available.
+
+## Loading the clipboard
+
+Use a sheet on the clipboard to put it in the document list. Use a pen on the clipboard to attach it. The eject icon next to the pen removes it.
+
+## Document actions
+
+Click a sheet name with the left mouse button to read it. Hold [bold]Shift[/bold] and left-click the name to edit with the attached pen. Right-click the name to open the action menu. With the keyboard, press [bold]Tab[/bold] to focus a sheet name, [bold]Enter[/bold] to read, or [bold]Right Arrow[/bold] to open its actions. The three buttons beside the name let you write (pencil), rename (tag), or take out the sheet (eject).
+
+- [bold]Read[/bold] (eye): open the sheet in the ordinary paper window, with any existing stamps and signatures.
+- [bold]Write[/bold] (pencil): edit the original sheet and save it.
+- [bold]Sign[/bold] (check mark): add your signature to the sheet.
+- [bold]Rename[/bold] (tag): change the sheet's title, not its contents. A title can be up to 64 characters.
+- [bold]Take out[/bold] (eject): retrieve the original sheet with its contents, stamps, and signatures.
+
+Reading and taking out sheets do not require a pen. Writing, signing, and renaming require a suitable attached pen. The usual restrictions for stamped or otherwise protected paper still apply.
+</Document>

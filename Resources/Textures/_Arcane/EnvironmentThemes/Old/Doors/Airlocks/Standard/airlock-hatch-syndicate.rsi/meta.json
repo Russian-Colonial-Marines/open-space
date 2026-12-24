@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made by Hyenh | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/hatch_syndicate.rsi. Split body states for EnvironmentThemes. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Moving leaf details translated intact from closed-pose artwork; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "assembly"
+    },
+    {
+      "name": "closed"
+    },
+    {
+      "name": "closing",
+      "delays": [
+        [
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "open",
+      "delays": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "name": "opening",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.1
+        ]
+      ]
+    }
+  ]
+}

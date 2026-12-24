@@ -31,6 +31,9 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
     private const int MaxConnecting = 256;
 
     public event Action? RolesUpdated;
+    public event Action<ICommonSession>? PlayerRolesUpdated;
+
+    public bool HasLoadedRoles(ICommonSession session) => _roles.ContainsKey(session.UserId);
 
     public bool HasRole(ICommonSession session, DiscordRole role)
     {
@@ -42,9 +45,9 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
     /// </summary>
     public bool HasRole(NetUserId player, DiscordRole role)
     {
-        return (_roles.TryGetValue(player, out var roles) && roles.Contains(role)) ||
-               (_connecting.TryGetValue(player, out var connecting) && connecting.Contains(role)) ||
-               (_roleOverrides.TryGetValue(player, out var overrides) && overrides.Contains(role));
+        return (_roles.TryGetValue(player, out var roles) && roles.Grants(role)) ||
+               (_connecting.TryGetValue(player, out var connecting) && connecting.Grants(role)) ||
+               (_roleOverrides.TryGetValue(player, out var overrides) && overrides.Grants(role));
     }
 
     public bool HasAnyRole(ICommonSession session, HashSet<DiscordRole> roles)
@@ -93,8 +96,8 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
 
     public async Task<bool> HasRole(NetUserId player, DiscordRole role, CancellationToken cancel)
     {
-        return _roleIds.TryGetId(role, out var roleId) &&
-               await _db.HasDiscordRole(player, roleId, cancel);
+        var roleIds = await _db.GetDiscordRoleIds(player, cancel);
+        return _roleIds.Resolve(roleIds).Grants(role);
     }
 
     public async Task ReloadRoles(ICommonSession player, CancellationToken cancel = default)
@@ -218,6 +221,7 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
         if (_roleOverrides.TryGetValue(player.UserId, out var overrides))
             roles.UnionWith(overrides);
         _net.ServerSendMessage(new DiscordRolesStatusMsg { Roles = roles }, player.Channel);
+        PlayerRolesUpdated?.Invoke(player);
     }
 
     private void OnDiscordRolesUpdated(DatabaseNotification notification)

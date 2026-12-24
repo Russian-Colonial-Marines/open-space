@@ -6,7 +6,7 @@ public abstract class SharedSpeakOnUIClosedSystem : EntitySystem
 {
     public bool TrySetFlag(Entity<SpeakOnUIClosedComponent?> entity, bool value = true)
     {
-        if (!Resolve(entity, ref entity.Comp))
+        if (!Resolve(entity, ref entity.Comp, false)) // Arcane-Edit: This component is optional for shop vendors
             return false;
 
         entity.Comp.Flag = value;

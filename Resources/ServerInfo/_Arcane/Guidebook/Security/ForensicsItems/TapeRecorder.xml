@@ -1,0 +1,19 @@
+<Document>
+# Tape recorder
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="TapeRecorderFilled" Caption=""/>
+</Box>
+
+## How it works
+Insert a cassette, open the recorder in hand and press Record. It captures audible speech, vocal emotes and shots near itself, subject to range and sound barriers. Radio and silent gestures are excluded. Pause before ejecting. Rewind, play back or print a transcript.
+
+After the 2500-point Security Equipment research, the bug, ordinary tape recorder and detective receiver can be printed at Research or Security fabricators and the protolathe.
+
+## Example
+Start recording before a witness speaks, then pause afterward.
+
+## Related equipment
+[textlink="Cassette" link="ArcaneForensicsCassette"]; [textlink="Tape recorder box" link="ArcaneForensicsTapeBox"]; [textlink="Linking the bug and receiver" link="ArcaneDetectiveBugGuide"].
+</Document>

@@ -1,4 +1,3 @@
-using Content.Shared.GameTicking.Events;
 using System.Linq;
 using Content.Arcane.Server.GameTicking;
 using Content.Server.Chat.Managers;
@@ -19,6 +18,8 @@ namespace Content.Arcane.Server.AutoVoting;
 
 public sealed partial class AutoVotingSystem : EntitySystem
 {
+    private const float SecretPlusHighAutomaticWeight = 0.1f;
+
     [Dependency] private IVoteManager _voteManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ServerGameTicker _ticker = default!;
@@ -26,6 +27,7 @@ public sealed partial class AutoVotingSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private bool _enabled;
     private bool _useHistory;
@@ -46,7 +48,7 @@ public sealed partial class AutoVotingSystem : EntitySystem
         Subs.CVar(_cfg, ArcaneCVars.GamePresetHistorySize, size => _history.Capacity = size, true);
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
-        SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarted);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRoundStarted);
     }
 
     private void SetAutoVotingEnabled(bool value)
@@ -54,9 +56,10 @@ public sealed partial class AutoVotingSystem : EntitySystem
         _enabled = value;
     }
 
-    private void OnRoundStarted(RoundStartingEvent args)
+    private void OnRoundStarted(GameRunLevelChangedEvent ev)
     {
-        if (_useHistory && _ticker.CurrentPreset is { } preset)
+        if (_useHistory && ev.Old != GameRunLevel.InRound && ev.New == GameRunLevel.InRound &&
+            _ticker.CurrentPreset is { } preset)
             _history.Record(preset.ID);
     }
 
@@ -68,27 +71,36 @@ public sealed partial class AutoVotingSystem : EntitySystem
 
         Timer.Spawn(TimeSpan.FromSeconds(25), () =>
         {
-            if (!_enabled || generation != _restartGeneration || !_ticker.CanUpdateMap())
+            if (!_enabled || generation != _restartGeneration || _ticker.RunLevel != GameRunLevel.PreRoundLobby
+                || _ticker.LobbyRoundStartTime is not { } startTime
+                || startTime - _ticker.RoundPreloadTime <= _timing.CurTime)
                 return;
 
-            _voteManager.CreateStandardVote(null, StandardVoteType.Map);
             TrySelectGamePreset();
+            if (_ticker.CanUpdateMap())
+                _voteManager.CreateStandardVote(null, StandardVoteType.Map);
         });
     }
 
     private bool TrySelectGamePreset()
     {
+        // Preserve the finite preset selected before the delayed automatic roll.
+        if (!_ticker.CanUpdateMap() || _ticker.ResetCountdown is not null)
+            return false;
+
         var weights = new Dictionary<GamePresetPrototype, float>();
+        var players = _players.PlayerCount;
         foreach (var preset in _prototypes.EnumeratePrototypes<GamePresetPrototype>())
         {
-            if (!preset.ShowInVote ||
-                _players.PlayerCount < (preset.MinPlayers ?? int.MinValue) ||
-                _players.PlayerCount > (preset.MaxPlayers ?? int.MaxValue))
+            var isSecretPlusHigh = ServerGameTicker.IsSecretPlusHigh(preset);
+            if ((!preset.ShowInVote && !isSecretPlusHigh) ||
+                players < (preset.MinPlayers ?? int.MinValue) ||
+                players > (preset.MaxPlayers ?? int.MaxValue) ||
+                !_ticker.CanStartSecretPlusPreset(preset, players))
                 continue;
 
-            weights.Add(preset, _history.GetWeight(preset.ID,
-                preset.RepeatWeightMultiplier,
-                preset.PreviousRoundWeightMultiplier));
+            var weight = _history.GetWeight(preset.ID, preset.RepeatWeightMultiplier, preset.PreviousRoundWeightMultiplier);
+            weights.Add(preset, isSecretPlusHigh ? weight * SecretPlusHighAutomaticWeight : weight);
         }
 
         if (weights.Count == 0)

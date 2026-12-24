@@ -16,6 +16,8 @@ public sealed partial class GuidebookWindow
     private static readonly Regex SearchMarkupRegex = new(@"<!--.*?-->|<[^>]*>|\[[^\]]*\]", RegexOptions.Singleline);
     private static readonly Regex WhitespaceRegex = new(@"\s+");
 
+    [Dependency] private IPrototypeManager _guidePrototypes = default!;
+
     private GuidebookPreferences? _preferences;
     private GuidebookWindowState _workspaceState = new();
     private bool _saveWorkspace;
@@ -356,13 +358,21 @@ public sealed partial class GuidebookWindow
         WorkspaceToolbar.Status.Visible = false;
         var parts = link.Split('#', 2);
         var entry = parts[0].Length == 0 ? _currentArticle : parts[0];
-        if (entry == null || !_entries.ContainsKey(entry))
+        if (entry == null)
         {
             ShowWorkspaceLinkError();
             return;
         }
 
-        SelectGuide(entry);
+        if (_entries.ContainsKey(entry))
+        {
+            SelectGuide(entry);
+        }
+        else if (!TryAddLinkedArticle(entry))
+        {
+            ShowWorkspaceLinkError();
+            return;
+        }
         if (parts.Length != 2)
             return;
 
@@ -374,6 +384,36 @@ public sealed partial class GuidebookWindow
         }
 
         ShowWorkspaceLinkError();
+    }
+
+    private bool TryAddLinkedArticle(ProtoId<GuideEntryPrototype> id)
+    {
+        if (!_guidePrototypes.TryIndex(id, out var linked))
+            return false;
+
+        // A contextual help button may have loaded only one article and its children.
+        // Include valid linked articles in that same workspace without replacing its existing roots.
+        var guides = new Dictionary<ProtoId<GuideEntryPrototype>, GuideEntry>(_entries);
+        var pending = new Stack<GuideEntryPrototype>();
+        pending.Push(linked);
+        while (pending.TryPop(out var guide))
+        {
+            if (!guides.TryAdd(guide.ID, guide))
+                continue;
+
+            foreach (var child in guide.Children)
+            {
+                if (_guidePrototypes.TryIndex(child, out var descendant))
+                    pending.Push(descendant);
+            }
+        }
+
+        var roots = _workspaceRoots?.ToList();
+        if (roots != null && !roots.Contains(id))
+            roots.Add(id);
+
+        UpdateGuides(guides, roots, _workspaceForcedRoot, id);
+        return true;
     }
 
     private void ShowWorkspaceLinkError()

@@ -95,11 +95,16 @@ public sealed partial class ClickableSystem : EntitySystem
                 continue;
             }
 
+            // Arcane-Start
+            var layerPos = GetLayerClickPosition(sprite, layer, worldPos, spritePos, spriteRot, eye.Rotation,
+                relativeRotation, invSpriteMatrix, localPos);
+            // Arcane-End
+
             // Check the layer's texture, if it has one
             if (layer.Texture != null)
             {
                 // Convert to image coordinates
-                var imagePos = (Vector2i)(localPos * EyeManager.PixelsPerMeter * new Vector2(1, -1) + layer.Texture.Size / 2f);
+                var imagePos = (Vector2i)(layerPos * EyeManager.PixelsPerMeter * new Vector2(1, -1) + layer.Texture.Size / 2f); // Arcane-Edit: localPos > layerPos
 
                 if (_clickMapManager.IsOccluding(layer.Texture, imagePos))
                     return true;
@@ -114,7 +119,7 @@ public sealed partial class ClickableSystem : EntitySystem
             // convert to layer-local coordinates
             layer.GetLayerDrawMatrix(dir, out var matrix);
             Matrix3x2.Invert(matrix, out var inverseMatrix);
-            var layerLocal = Vector2.Transform(localPos, inverseMatrix);
+            var layerLocal = Vector2.Transform(layerPos, inverseMatrix); // Arcane-Edit: localPos > layerPos
 
             // Convert to image coordinates
             var layerImagePos = (Vector2i)(layerLocal * EyeManager.PixelsPerMeter * new Vector2(1, -1) + rsiState.Size / 2f);

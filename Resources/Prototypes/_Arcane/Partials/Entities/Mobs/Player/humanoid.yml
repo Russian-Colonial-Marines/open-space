@@ -1,0 +1,54 @@
+- type: randomHumanoidSettings
+  id: EventHumanoidCentcomm
+  components:
+  - type: KnowledgeGrant
+    skills:
+      LanguageCorporateCodespeak: 2
+
+- type: randomHumanoidSettings
+  id: ERTLeaderEVA
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerERTLeaderEVA
+
+- type: randomHumanoidSettings
+  id: ERTChaplainEVA
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerERTChaplainEVA
+
+- type: randomHumanoidSettings
+  id: ERTJanitorEVA
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerERTJanitorEVA
+
+- type: randomHumanoidSettings
+  id: ERTEngineerEVA
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerERTEngineerEVA
+
+- type: randomHumanoidSettings
+  id: ERTSecurityEVA
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerERTSecurityEVA
+
+- type: randomHumanoidSettings
+  id: ERTMedicalEVA
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerERTMedicalEVA
+
+- type: randomHumanoidSettings
+  id: CBURNAgent
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerCBURNUnit
+
+- type: randomHumanoidSettings
+  id: DeathSquad
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerDeathSquad

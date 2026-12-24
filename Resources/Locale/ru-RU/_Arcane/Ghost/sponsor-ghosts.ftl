@@ -23,3 +23,6 @@ custom-ghost-sponsor-fox-name = Лиса
 custom-ghost-sponsor-fox-desc = Призрачная лиса.
 custom-ghost-sponsor-bat-name = Летучая мышь
 custom-ghost-sponsor-bat-desc = Призрачная летучая мышь.
+custom-ghost-fail-sponsor-tier = Требуется подписка тира {$tier}.
+custom-ghost-sponsor-mouse-name = Мышь
+custom-ghost-sponsor-mouse-desc = Призрачная мышь.

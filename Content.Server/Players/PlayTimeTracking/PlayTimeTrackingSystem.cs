@@ -21,6 +21,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Arcane.Common.DiscordRoles; // Arcane
 
 namespace Content.Server.Players.PlayTimeTracking;
 
@@ -36,11 +37,13 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     [Dependency] private IServerPreferencesManager _preferencesManager = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private PlayTimeTrackingManager _tracking = default!;
+    private IJobPlaytimeUnlock? _jobUnlock; // Arcane
 
     public override void Initialize()
     {
         base.Initialize();
 
+        IoCManager.Instance!.TryResolveType(out _jobUnlock); // Arcane
         _tracking.CalcTrackers += CalcTrackers;
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundEnd);
@@ -182,7 +185,10 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
 
     private void OnIsRoleAllowed(ref IsRoleAllowedEvent ev)
     {
-        if (!IsAllowed(ev.Player, ev.Jobs, ev.IgnoreUpperPlaytimeLimits) || !IsAllowed(ev.Player, ev.Antags)) // Arcane-Edit: apply reinforcement timer policy only to jobs
+        // Arcane-Edit-Start: Only station assignment can use the Discord exemption.
+        if (!IsAllowed(ev.Player, ev.Jobs, ev.IgnoreUpperPlaytimeLimits, ev.ApplyJobPlaytimeUnlock) ||
+            !IsAllowed(ev.Player, ev.Antags))
+        // Arcane-Edit-End
             ev.Cancelled = true;
     }
 
@@ -197,14 +203,17 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     /// <param name="player">The player.</param>
     /// <param name="jobs">A list of role prototype IDs</param>
     /// <returns>Returns true if all requirements were met or there were no requirements.</returns>
-    public bool IsAllowed(ICommonSession player, List<ProtoId<JobPrototype>>? jobs, bool ignoreUpperPlaytimeLimits = false) // Arcane-Edit: optional upper timer exemption
+    // Arcane-Edit-Start
+    public bool IsAllowed(ICommonSession player, List<ProtoId<JobPrototype>>? jobs,
+        bool ignoreUpperPlaytimeLimits = false, bool applyJobPlaytimeUnlock = false)
+    // Arcane-Edit-End
     {
         if (jobs is null)
             return true;
 
         foreach (var job in jobs)
         {
-            if (!IsAllowed(player, job, ignoreUpperPlaytimeLimits)) // Arcane-Edit: propagate upper timer exemption
+            if (!IsAllowed(player, job, ignoreUpperPlaytimeLimits, applyJobPlaytimeUnlock)) // Arcane-Edit: Check job requirements > Honor the calling context's playtime policy
                 return false;
         }
 
@@ -235,11 +244,14 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     /// Checks if the player meets role requirements.
     /// </summary>
     /// <param name="player">The player.</param>
-    /// <param name="job">A list of role prototype IDs</param>
+    /// <param name="job">The job prototype ID.<!-- Arcane-Edit: List > Single job --></param>
     /// <returns>Returns true if all requirements were met or there were no requirements.</returns>
-    public bool IsAllowed(ICommonSession player, ProtoId<JobPrototype> job, bool ignoreUpperPlaytimeLimits = false) // Arcane-Edit: optional upper timer exemption
+    // Arcane-Edit-Start
+    public bool IsAllowed(ICommonSession player, ProtoId<JobPrototype> job,
+        bool ignoreUpperPlaytimeLimits = false, bool applyJobPlaytimeUnlock = false)
+    // Arcane-Edit-End
     {
-        if (!_cfg.GetCVar(CCVars.GameRoleTimers))
+        if (!_cfg.GetCVar(CCVars.GameRoleTimers) || !ProtoMan.TryIndex(job, out var prototype)) // Arcane-Edit: include unresolved job
             return true;
 
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
@@ -248,9 +260,9 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             playTimes = new Dictionary<string, TimeSpan>();
         }
 
-        var requirements = _roles.GetRoleRequirements(job);
+        var hasJobPlaytimeUnlock = applyJobPlaytimeUnlock && _jobUnlock?.HasJobPlaytimeUnlock(player) == true; // Arcane-Edit: Resolve role requirements > Check current station-job entitlement
         return JobRequirements.TryRequirementsMet(
-            requirements,
+            prototype, // Arcane-Edit: requirements > job and its timer policy
             playTimes,
             out _,
             EntityManager,
@@ -258,7 +270,7 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             (HumanoidCharacterProfile?)
             // Arcane-Edit-Start
             _preferencesManager.GetPreferences(player.UserId).SelectedCharacter,
-            ignoreUpperPlaytimeLimits);
+            ignoreUpperPlaytimeLimits, hasJobPlaytimeUnlock);
             // Arcane-Edit-End
     }
 
@@ -302,9 +314,10 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             playTimes = new Dictionary<string, TimeSpan>();
         }
 
+        var hasJobPlaytimeUnlock = _jobUnlock?.HasJobPlaytimeUnlock(player) == true; // Arcane
         foreach (var job in ProtoMan.EnumeratePrototypes<JobPrototype>())
         {
-            if (!JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter))
+            if (!JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter, hasJobPlaytimeUnlock: hasJobPlaytimeUnlock)) // Arcane-Edit: apply job unlock to candidate
                 roles.Add(job.ID);
         }
 
@@ -324,10 +337,11 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             playTimes ??= new Dictionary<string, TimeSpan>();
         }
 
+        var hasJobPlaytimeUnlock = _jobUnlock?.HasJobPlaytimeUnlock(player) == true; // Arcane
         for (var i = 0; i < jobs.Count; i++)
         {
             if (ProtoMan.Resolve(jobs[i], out var job)
-                && JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(userId).SelectedCharacter))
+                && JobRequirements.TryRequirementsMet(job, playTimes, out _, EntityManager, ProtoMan, (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(userId).SelectedCharacter, hasJobPlaytimeUnlock: hasJobPlaytimeUnlock)) // Arcane-Edit: apply job unlock to candidate
             {
                 continue;
             }

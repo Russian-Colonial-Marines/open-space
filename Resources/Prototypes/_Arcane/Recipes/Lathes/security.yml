@@ -74,3 +74,92 @@
     Steel: 500
     Plastic: 250
     Cloth: 500
+
+- type: latheRecipe
+  id: ArcaneEvidenceBag
+  result: ArcaneEvidenceBag
+  materials:
+    Plastic: 250
+
+- type: latheRecipePack
+  id: ArcaneEvidenceHandlingStatic
+  recipes:
+  - ArcaneEvidenceBag
+  - ArcaneFingerprintLift
+  - ArcaneFiberCollector
+  - ArcaneBloodSwab
+
+- type: latheRecipe
+  id: ArcaneFingerprintLift
+  result: ArcaneFingerprintLift
+  categories:
+  - Security
+  materials:
+    Plastic: 100
+
+- type: latheRecipe
+  id: ArcaneFiberCollector
+  result: ArcaneFiberCollector
+  categories:
+  - Security
+  materials:
+    Cloth: 100
+
+- type: latheRecipe
+  id: ArcaneBloodSwab
+  result: ArcaneBloodSwab
+  categories:
+  - Security
+  materials:
+    Cloth: 100
+
+- type: latheRecipe
+  id: ArcaneAdvancedForensicScanner
+  result: ArcaneAdvancedForensicScanner
+  materials:
+    Steel: 500
+    Plastic: 300
+    Glass: 250
+    Silver: 100
+
+- type: latheRecipePack
+  id: ArcaneForensicResearch
+  recipes:
+  - ArcaneAdvancedForensicScanner
+
+- type: latheRecipePack
+  id: ArcaneForensicConsumables
+  recipes:
+  - ForensicPad
+  - ArcaneFingerprintLift
+  - ArcaneFiberCollector
+  - ArcaneBloodSwab
+
+- type: latheRecipe
+  id: ArcaneDetectiveBug
+  result: ArcaneDetectiveBug
+  categories:
+  - Security
+  completetime: 3
+  materials:
+    Steel: 100
+    Plastic: 100
+    Glass: 100
+
+- type: latheRecipe
+  id: ArcaneDetectiveReceiver
+  result: ArcaneDetectiveReceiver
+  categories:
+  - Security
+  completetime: 3
+  materials:
+    Steel: 250
+    Plastic: 250
+    Glass: 100
+
+- type: latheRecipePack
+  id: ArcaneDetectiveRecording
+  recipes:
+  - TapeRecorder
+  - ArcaneDetectiveBug
+  - ArcaneDetectiveReceiver

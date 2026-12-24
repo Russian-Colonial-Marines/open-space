@@ -94,6 +94,16 @@ public sealed partial class BloodCultRuleComponent : Component
     [DataField]
     public CultWinCondition WinCondition = CultWinCondition.Draw;
 
+    // Arcane-Start
+    [DataField]
+    public bool EndRoundOnCultDefeat = true;
+
+    /// <summary>
+    /// Keeps a Dynamic defeat from requesting evacuation again after a recall.
+    /// </summary>
+    public bool DefeatEvacuationRequested;
+    // Arcane-End
+
     [DataField]
     public List<EntityUid> Cultists = new();
 

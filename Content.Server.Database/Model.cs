@@ -489,6 +489,7 @@ namespace Content.Server.Database
         public string CustomSpeciesName { get; set; } = string.Empty;
         public bool HairGradientEnabled { get; set; }
         public string? HairGradientData { get; set; }
+        public string? WingGradientData { get; set; }
         // Arcane-End
         /* // Open-Space-Edit-Start
         public int ErpPreference { get; set; } = 1; // Arcane

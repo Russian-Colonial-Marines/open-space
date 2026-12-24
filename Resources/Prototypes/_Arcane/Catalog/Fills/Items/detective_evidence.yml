@@ -1,0 +1,149 @@
+- type: entity
+  parent: BaseItem
+  id: ArcaneEvidenceBag
+  name: evidence bag
+  description: A single-use seal for an original piece of evidence.
+  components:
+  - type: ArcaneEvidenceBag
+  - type: Sprite
+    sprite: _Arcane/Objects/Storages/evidencebag.rsi
+    layers:
+    # The inventory icon comes from layer zero, even when it is hidden.
+    # Draw the contents behind the visible bag so they remain inside its outline.
+    - state: icon
+      visible: false
+    - map: ["evidence"]
+    - state: icon
+    - state: icon_paper
+      visible: false
+      map: ["enum.PaperLabelVisuals.Layer"]
+  - type: Item
+    size: Small
+    sprite: _Arcane/Objects/Storages/evidencebag.rsi
+    shape:
+    - 0,0,1,1
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
+  - type: PaperLabel
+    labelSlot:
+      insertVerbText: comp-paper-label-insert
+      ejectVerbText: comp-paper-label-eject
+      ejectOnBreak: true
+      priority: 1000
+      whitelist:
+        components:
+        - Paper
+      blacklist:
+        tags:
+        - Book
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PaperLabelVisuals.HasLabel:
+        enum.PaperLabelVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 5
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 50
+  - type: ItemSlots
+    slots:
+      evidence:
+        insertDelay: 1
+        insertSound: /Audio/Misc/zip.ogg
+        ejectSound: null
+        insertSuccessPopup: arcane-evidence-bag-sealed
+        swap: false
+        disableEject: true
+        ejectOnBreak: true
+        whitelist:
+          sizes:
+          - Tiny
+          - Small
+          - Normal
+          - Large
+        blacklist:
+          components:
+          - HeldSpeedModifier
+          - ForensicScanner
+          - Storage
+          - ArcaneEvidenceBag
+  - type: ItemSlotRenderer
+    renderTargetSize: 20,18
+    readLiveSlot: true
+    scaleToItem: true
+    mapping:
+      evidence: evidence
+  - type: ContainerContainer
+    containers:
+      evidence: !type:ContainerSlot
+      paper_label: !type:ContainerSlot
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsEvidenceBag
+
+- type: entity
+  parent: BoxCardboard
+  id: ArcaneBoxEvidenceBag
+  name: evidence bag box
+  description: A supply of five unused evidence bags.
+  components:
+  - type: Sprite
+    layers:
+    - state: box_security
+  - type: Item
+    size: Small
+    shape:
+    - 0,0,1,1
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,9,1
+    whitelist:
+      components:
+      - ArcaneEvidenceBag
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ArcaneEvidenceBag
+          amount: 5
+
+- type: entity
+  parent: BriefcaseBrown
+  id: ArcaneBriefcaseDetective
+  name: detective's briefcase
+  description: A station-issue case with tools for documenting and collecting evidence.
+  components:
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,7,5
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: BoxEvidenceMarkers
+        - id: ArcaneBoxEvidenceBag
+        - id: ArcanePoliceTapeRoll
+        - id: BoxForensicPad
+        - id: ArcaneForensicFieldKit
+        - id: BloodTrak
+        - id: ForensicScanner
+        - id: HandLabeler
+        - id: TravelCamera
+        - id: HoloprojectorSecurity

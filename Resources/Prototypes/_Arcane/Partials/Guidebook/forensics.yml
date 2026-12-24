@@ -1,0 +1,55 @@
+- type: guideEntry
+  id: Security
+  children:
+  - !Remove ArcaneEvidenceHandlingGuide
+  - !Remove ArcaneDetectiveBoardGuide
+
+- type: guideEntry
+  id: Forensics
+  text: /ServerInfo/_Arcane/Guidebook/Security/EvidenceHandling.xml
+  children:
+  - ArcaneForensicsBriefcase
+  - ArcaneForensicsEvidenceMarkers
+  - ArcaneForensicsSecurityHoloprojector
+  - ArcaneForensicsPoliceTape
+  - ArcaneForensicsPoliceTapeStrip
+  - ArcaneForensicsDetectiveStamp
+  - ArcaneForensicsHandLabeler
+  - ArcaneForensicsFieldScanner
+  - ArcaneForensicsFieldKit
+  - ArcaneForensicsFingerprintLift
+  - ArcaneForensicsFiberCollector
+  - ArcaneForensicsBloodSwab
+  - ArcaneForensicsEvidenceBag
+  - ArcaneForensicsEvidenceBagBox
+  - ArcaneForensicsTraceComparison
+  - ArcaneForensicsMicroscope
+  - ArcaneForensicsMicroscopeFlatpack
+  - ArcaneForensicsAdvancedScanner
+  - ArcaneForensicControlGuide
+  - ArcaneForensicsReferencePadBox
+  - ArcaneForensicsForensicReport
+  - ArcaneBloodTrakGuide
+  - ArcaneForensicsTraceSpoofer
+  - ArcaneForensicsTapeRecorder
+  - ArcaneForensicsTapeBox
+  - ArcaneForensicsCassette
+  - ArcaneForensicsListeningBug
+  - ArcaneForensicsListeningReceiver
+  - ArcaneDetectiveBugGuide
+  - ArcaneDetectiveBoardGuide
+  - ArcaneForensicsCaseFolder
+  - ArcaneForensicsFilingCabinet
+  - ArcaneForensicsPrintedPhotograph
+  - ArcaneForensicsOfficePaper
+  - ArcaneForensicsNanoTaskPrintout
+  - ArcaneForensicsCanvas
+  - ArcaneForensicsCaseBook
+  - ArcaneForensicsPhotoAudit
+  - ArcaneForensicsForensicSupplies
+  - ArcaneForensicsLabCrate
+  - ArcaneForensicsMicroscopeCrate
+  - ArcaneForensicsDetectiveVendor
+  - ArcaneForensicsDetectiveHud
+  - ArcaneForensicEquipmentGuide
+  - ArcaneDetectiveWalkthrough

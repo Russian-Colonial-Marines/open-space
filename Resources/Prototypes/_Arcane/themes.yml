@@ -15,3 +15,14 @@
     _itemstatus_content_margin_right: "#06060604"
     _itemstatus_content_margin_left: "#06060604"
     _itemstatus_patch_margin: "#07060505"
+
+- type: uiTheme
+  id: ArcaneDetectiveTheme
+  path: /Textures/_Arcane/Interface/Detective/
+  colors:
+    whiteText: "#FFF0D6"
+    slotSelectedGold: "#F4C66F"
+    slotColor: "#2A201C"
+    slotOutline: "#986C4C"
+    slotText: "#E7CCA5"
+    nanoGold: "#C49A65"

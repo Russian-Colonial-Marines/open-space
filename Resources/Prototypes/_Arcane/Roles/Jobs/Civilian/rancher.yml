@@ -1,0 +1,15 @@
+- type: jobAlternateTitle
+  id: RancherRancher
+  name: job-name-alt-rancher-1
+
+- type: jobAlternateTitle
+  id: RancherLivestockSpecialist
+  name: job-name-alt-rancher-2
+
+- type: jobAlternateTitle
+  id: RancherHerder
+  name: job-name-alt-rancher-3
+
+- type: jobAlternateTitle
+  id: RancherCattleman
+  name: job-name-alt-rancher-4

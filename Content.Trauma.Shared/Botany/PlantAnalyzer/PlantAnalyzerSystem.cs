@@ -25,6 +25,7 @@ public sealed partial class PlantAnalyzerSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private INetManager _net = default!; // Arcane
 
     [SubscribeLocalEvent]
     private void OnAfterInteract(Entity<PlantAnalyzerComponent> ent, ref AfterInteractEvent args)
@@ -107,7 +108,9 @@ public sealed partial class PlantAnalyzerSystem : EntitySystem
         // let the UI update the seed's data without rescanning, if it was scanned already
         if (ent.Comp.Scanned == seed.Owner)
         {
+            RemoveScanLinks(ent); // Arcane
             ent.Comp.Plant = uid;
+            AddScanLinks(ent); // Arcane
             DirtyField(ent, ent.Comp, nameof(PlantAnalyzerComponent.Plant));
         }
         return uid;
@@ -173,8 +176,19 @@ public sealed partial class PlantAnalyzerSystem : EntitySystem
 
     public void ScanPlant(Entity<PlantAnalyzerComponent> ent, EntityUid target, EntityUid user)
     {
+        // Arcane-Start: Stop tracking the previous scan and never store a deleted target.
+        if (TerminatingOrDeleted(target))
+            return;
+
+        RemoveScanLinks(ent);
+        // Arcane-End
         ent.Comp.Scanned = target;
         (ent.Comp.Plant, ent.Comp.Seed) = GetPlantData(target);
+        // Arcane-Start
+        if (ent.Comp.Plant is { } scannedPlant && TerminatingOrDeleted(scannedPlant))
+            ent.Comp.Plant = null;
+        AddScanLinks(ent);
+        // Arcane-End
 
         // mutations list isnt networked, have to do it ourselves
         ent.Comp.ScannedMutations.Clear();
@@ -200,6 +214,74 @@ public sealed partial class PlantAnalyzerSystem : EntitySystem
         _popup.PopupEntity($"Scanned data of {Name(target)}.", ent, user);
         _audio.PlayPredicted(ent.Comp.ScanningEndSound, ent, user);
     }
+
+    // Arcane-Start: Clear networked scan references as their targets are deleted.
+    [SubscribeLocalEvent]
+    private void OnScanTargetTerminating(Entity<PlantAnalyzerScanTargetComponent> target, ref EntityTerminatingEvent args)
+    {
+        foreach (var uid in target.Comp.Analyzers)
+        {
+            if (TerminatingOrDeleted(uid) || !TryComp<PlantAnalyzerComponent>(uid, out var analyzer))
+                continue;
+
+            var scannedDeleted = analyzer.Scanned == target.Owner;
+            if (!scannedDeleted && analyzer.Plant != target.Owner)
+                continue;
+
+            if (scannedDeleted)
+            {
+                RemoveScanLink(uid, analyzer.Plant);
+                analyzer.Scanned = null;
+                analyzer.Seed = null;
+            }
+
+            // If only the plant was removed, keep the scanned tray and its live report.
+            analyzer.Plant = null;
+            analyzer.ScannedMutations.Clear();
+            DirtyFields(uid, analyzer, null,
+                nameof(PlantAnalyzerComponent.Scanned),
+                nameof(PlantAnalyzerComponent.Plant),
+                nameof(PlantAnalyzerComponent.Seed),
+                nameof(PlantAnalyzerComponent.ScannedMutations));
+        }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnAnalyzerRemove(Entity<PlantAnalyzerComponent> ent, ref ComponentRemove args)
+        => RemoveScanLinks(ent);
+
+    private void AddScanLinks(Entity<PlantAnalyzerComponent> ent)
+    {
+        if (!_net.IsServer)
+            return;
+
+        if (ent.Comp.Scanned is { } scanned && !TerminatingOrDeleted(scanned))
+            EnsureComp<PlantAnalyzerScanTargetComponent>(scanned).Analyzers.Add(ent);
+        if (ent.Comp.Plant is { } plant && plant != ent.Comp.Scanned && !TerminatingOrDeleted(plant))
+            EnsureComp<PlantAnalyzerScanTargetComponent>(plant).Analyzers.Add(ent);
+    }
+
+    private void RemoveScanLinks(Entity<PlantAnalyzerComponent> ent)
+    {
+        if (!_net.IsServer)
+            return;
+
+        RemoveScanLink(ent, ent.Comp.Scanned);
+        if (ent.Comp.Plant != ent.Comp.Scanned)
+            RemoveScanLink(ent, ent.Comp.Plant);
+    }
+
+    private void RemoveScanLink(EntityUid analyzer, EntityUid? target)
+    {
+        if (target is not { } uid || TerminatingOrDeleted(uid) ||
+            !TryComp<PlantAnalyzerScanTargetComponent>(uid, out var links))
+            return;
+
+        links.Analyzers.Remove(analyzer);
+        if (links.Analyzers.Count == 0)
+            RemComp(uid, links);
+    }
+    // Arcane-End
 
     [SubscribeLocalEvent]
     private void OnModeSelected(Entity<PlantAnalyzerComponent> ent, ref PlantAnalyzerSetMode args)

@@ -1,3 +1,6 @@
+language-CorporateCodespeak-name = Корпоративный кодовый язык
+language-CorporateCodespeak-description = Шифр НаноТрейзен на основе корпоративных диалектов.
+
 language-OldFastCodes-name = Старый кодовый язык
 language-OldFastCodes-description =
     Старые военные шифры, использовавшиеся сотни лет назад.
@@ -25,3 +28,7 @@ language-Marish-description = Язык, на котором говорят то�
 language-Miliran-name = Аэльрис
 chat-language-Miliran-name = Аэльрис
 language-Miliran-description = Аэльрийский язык — родной язык милир. Гласные плавно переходят одна в другую, а согласные звучат мягко, с лёгким придыханием.
+
+language-CorporateVeya-name = Общекорпоративный Ве-Я
+chat-language-CorporateVeya-name = Общекорпоративный Ве-Я
+language-CorporateVeya-description = Общекорпоративный язык Ве-Я.

@@ -1,4 +1,4 @@
-ent-PdaMessengerCartridge = картридж мессенджера
+ent-PdaMessengerCartridge = картридж НаноМакс
     .desc = Программа для обмена сообщениями с другими КПК.
 ent-PdaMessengerServerMachineCircuitboard = плата сервера мессенджера КПК
     .desc = Печатная плата для сборки сервера мессенджера КПК.

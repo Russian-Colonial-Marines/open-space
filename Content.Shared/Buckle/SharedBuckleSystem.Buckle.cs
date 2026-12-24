@@ -193,8 +193,19 @@ public abstract partial class SharedBuckleSystem
 
     private void OnBuckleUpdateCanMove(EntityUid uid, BuckleComponent component, UpdateCanMoveEvent args)
     {                            // Goobstation
-        if (component.Buckled && TryComp<StrapComponent>(component.BuckledTo, out var strap) && strap.BlockMovement)
+        // Arcane-Start: straps may veto rider movement based on their current state.
+        if (component.BuckledTo is not { } strapUid || !TryComp<StrapComponent>(strapUid, out var strap))
+            return;
+
+        if (strap.BlockMovement)
+        {
             args.Cancel();
+            return;
+        }
+
+        var attempt = new StrapRiderMoveAttemptEvent(args);
+        RaiseLocalEvent(strapUid, ref attempt);
+        // Arcane-End
     }
 
     // WD EDIT START

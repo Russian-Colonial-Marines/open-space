@@ -1,0 +1,34 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      CanKeyboardFocus="True"
+                      MinSize="510 325">
+    <!-- The side and bottom margins leave the native bevel visible. -->
+    <PanelContainer Margin="10 0 10 10">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="#755133"/>
+        </PanelContainer.PanelOverride>
+        <BoxContainer Orientation="Vertical" SeparationOverride="8" Margin="10">
+            <PanelContainer>
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#563D27"/>
+                </PanelContainer.PanelOverride>
+                <BoxContainer Name="PenRow" Orientation="Horizontal" SeparationOverride="8" Margin="8 4">
+                    <RichTextLabel Name="PenName" HorizontalExpand="True" VerticalAlignment="Center"/>
+                </BoxContainer>
+            </PanelContainer>
+
+            <Label Name="DocumentHeading" StyleClasses="LabelHeading"/>
+            <ScrollContainer Name="DocumentScroll" HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="Documents" Orientation="Vertical" SeparationOverride="3"/>
+            </ScrollContainer>
+
+            <RichTextLabel Name="RenameHeading"/>
+            <BoxContainer Name="RenameRow" Orientation="Horizontal" SeparationOverride="4" Visible="False">
+                <LineEdit Name="TitleInput" HorizontalExpand="True"/>
+                <Button Name="SaveTitleButton" CanKeyboardFocus="True" KeyboardFocusOnClick="True"/>
+                <Button Name="CancelRenameButton" CanKeyboardFocus="True" KeyboardFocusOnClick="True"/>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:FancyWindow>

@@ -20,7 +20,7 @@ public sealed partial class SponsorGhostRestriction : CustomGhostRestriction
             return true;
         }
 
-        failReason = Loc.GetString("custom-ghost-fail-sponsor-tier-two");
+        failReason = Loc.GetString("custom-ghost-fail-sponsor-tier", ("tier", Role.SponsorLevel()));
         return false;
     }
 }

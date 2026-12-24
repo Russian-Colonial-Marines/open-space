@@ -1,4 +1,18 @@
 - type: entity
+  parent: [BaseLanguageKnowledge]
+  id: LanguageCorporateCodespeak
+  components:
+  - type: LanguageKnowledge
+    languageId: CorporateCodespeak
+
+- type: entity
+  parent: BaseLanguageKnowledge
+  id: LanguageCorporateVeya
+  components:
+  - type: LanguageKnowledge
+    languageId: CorporateVeya
+
+- type: entity
   parent: BaseLanguageKnowledge
   id: LanguageOldFastCodes
   components:

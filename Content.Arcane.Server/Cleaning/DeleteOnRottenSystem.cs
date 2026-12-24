@@ -16,7 +16,8 @@ public sealed partial class DeleteOnRottenSystem : EntitySystem
 
     private void OnIsRotting(Entity<RottingComponent> ent, ref IsRottingEvent args)
     {
-        if (args.Handled || HasComp<HumanoidProfileComponent>(ent))
+        // A scheduled rot transformation owns the entity's cleanup.
+        if (args.Handled || HasComp<HumanoidProfileComponent>(ent) || HasComp<RotIntoComponent>(ent))
             return;
         var (elapsed, deleteAfter) = _rotting.GetRottingProgress(ent);
         if (deleteAfter > TimeSpan.Zero && elapsed > deleteAfter)

@@ -43,6 +43,7 @@
           # Security
           HeadOfSecurity: [ 1, 1 ]
           SecurityOfficer: [ 1, 2 ]
+          Brigmedic: [ 1, 1 ] # Arcane
           # Civilian
           Janitor: [ 1, 1 ]
           Musician: [ 1, 1 ]

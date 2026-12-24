@@ -42,6 +42,20 @@ public sealed partial class ForensicScannerComponent : Component
     [DataField, AutoNetworkedField]
     public string LastScannedName = string.Empty;
 
+    // Arcane-Start
+    /// <summary>
+    /// Elapsed round time when the server completed the last scan.
+    /// </summary>
+    [AutoNetworkedField]
+    public TimeSpan? ScanTime;
+
+    /// <summary>
+    /// Use the inherited direct-read and report path. Arcane instruments opt into staged forensics.
+    /// </summary>
+    [DataField]
+    public bool UseLegacyAnalysis = true;
+    // Arcane-End
+
     /// <summary>
     /// When will the scanner be ready to print again?
     /// </summary>
@@ -57,6 +71,7 @@ public sealed partial class ForensicScannerComponent : Component
     /// <summary>
     /// How often can the scanner print out reports?
     /// </summary>
+
     [DataField]
     public TimeSpan PrintCooldown = TimeSpan.FromSeconds(5);
 

@@ -79,6 +79,7 @@ internal sealed class ProfileEditMerger
             && left.HairColor == right.HairColor
             && left.HairGradientEnabled == right.HairGradientEnabled
             && left.HairGradientData == right.HairGradientData
+            && left.WingGradientData == right.WingGradientData
             && left.FacialHairName == right.FacialHairName
             && left.FacialHairColor == right.FacialHairColor
             && left.EyeColor == right.EyeColor
@@ -154,6 +155,7 @@ internal sealed class ProfileEditMerger
         Scalar(p => p.HairColor, (p, value) => p.HairColor = value);
         Scalar(p => p.HairGradientEnabled, (p, value) => p.HairGradientEnabled = value);
         Scalar(p => p.HairGradientData, (p, value) => p.HairGradientData = value);
+        Scalar(p => p.WingGradientData, (p, value) => p.WingGradientData = value);
         Scalar(p => p.FacialHairName, (p, value) => p.FacialHairName = value);
         Scalar(p => p.FacialHairColor, (p, value) => p.FacialHairColor = value);
         Scalar(p => p.EyeColor, (p, value) => p.EyeColor = value);

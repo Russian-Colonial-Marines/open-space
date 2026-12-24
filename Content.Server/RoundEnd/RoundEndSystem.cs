@@ -228,6 +228,13 @@ namespace Content.Server.RoundEnd
             Timer.Spawn(countdownTime, _shuttle.DockEmergencyShuttle, _countdownTokenSource.Token);
 
             ActivateCooldown();
+            // Arcane-Start
+            UpdateShuttleCountdownDisplays(countdownTime);
+        }
+
+        private void UpdateShuttleCountdownDisplays(TimeSpan countdownTime)
+        {
+            // Arcane-End
             RaiseLocalEvent(RoundEndSystemChangedEvent.Default);
 
             var shuttle = _shuttle.GetShuttle();

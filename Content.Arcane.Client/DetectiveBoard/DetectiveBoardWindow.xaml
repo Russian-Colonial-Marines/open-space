@@ -1,0 +1,22 @@
+<ui:FancyWindow xmlns="https://spacestation14.io"
+                xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+                MinSize="540 370" SetSize="1180 760">
+    <BoxContainer Orientation="Vertical" Margin="9" SeparationOverride="6">
+        <BoxContainer Name="CaseRow" SeparationOverride="4" MinHeight="32">
+            <BoxContainer Name="Tabs" SeparationOverride="3"/>
+            <Button Name="NewCaseButton" Text="+" MinWidth="34" Visible="False"/>
+            <Button Name="CaseMenu" Text="…" MinWidth="34" Visible="False"/>
+            <Control HorizontalExpand="True"/>
+            <Label Name="CaseStatus" VerticalAlignment="Center" Visible="False"/>
+        </BoxContainer>
+        <BoxContainer Name="Toolbar" SeparationOverride="5" MinHeight="28" Visible="False">
+            <Button Name="NewNote" MinHeight="28"/>
+            <Button Name="AttachHeld" MinHeight="28"/>
+            <Control Name="ToolbarSpace" HorizontalExpand="True"/>
+            <Label Name="ThreadStatus" HorizontalExpand="True" VerticalAlignment="Center" ClipText="True" Visible="False"/>
+            <Button Name="PaperStock" MinHeight="28"/>
+            <BoxContainer Name="ViewActions" SeparationOverride="0"/>
+        </BoxContainer>
+        <Control Name="Workspace" VerticalExpand="True" HorizontalExpand="True" RectClipContent="True"/>
+    </BoxContainer>
+</ui:FancyWindow>

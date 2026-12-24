@@ -25,6 +25,11 @@
           - Item
         tags:
           - Structure
+      # Arcane-Start
+      blacklist:
+        components:
+          - FinalizedScenePhoto
+      # Arcane-End
     - type: PhysicalComposition #Goobstation - Recycle update
       materialComposition:
         Plastic: 25

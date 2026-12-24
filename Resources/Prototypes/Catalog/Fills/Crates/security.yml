@@ -45,6 +45,7 @@
         children:
         - id: BoxHandcuff
         - id: BoxSechud
+        - id: ArcaneBoxEvidenceBag # Arcane
 #        - SecBelt
 #        - SecGasmask
 #        - SpacelawBook

@@ -70,13 +70,18 @@ public sealed partial class CarvingKnifeSystem : EntitySystem
         SubscribeNetworkEvent<ButtonTagPressedEvent>(OnPressed);
     }
 
-    private void OnPressed(ButtonTagPressedEvent ev)
+    private void OnPressed(ButtonTagPressedEvent ev, EntitySessionEventArgs args) // Arcane-Edit: validate sender session owns target entity
     {
         if (ev.Id != CarvingAlertedStatusEffectComponent.Id)
             return;
 
         if (!TryGetEntity(ev.User, out var ent))
             return;
+
+        // Arcane-Start
+        if (args.SenderSession.AttachedEntity != ent.Value)
+            return;
+        // Arcane-End
 
         var user = ent.Value;
         if (!_status.TryEffectsWithComp<CarvingAlertedStatusEffectComponent>(user, out var effects) ||

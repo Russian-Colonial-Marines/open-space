@@ -3,3 +3,9 @@
   name: ui-options-hud-theme-ninja
   path: Ninja
   order: 7
+
+- type: hudTheme
+  id: ArcaneDetectiveTheme
+  name: ui-options-hud-theme-detective
+  path: Detective
+  order: 12

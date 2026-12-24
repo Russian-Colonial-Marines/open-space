@@ -712,7 +712,7 @@ entities:
         18: AreaLounge
     - type: Gravity
       gravityShakeSound: !type:SoundPathSpecifier
-        path: Audio/Effects/alert.ogg
+        path: /Audio/Effects/alert.ogg # Arcane-Edit: Relative > rooted resource path
     - type: DecalGrid
       chunkCollection:
         version: 3
@@ -266969,6 +266969,10 @@ entities:
   entities:
   - uid: 41353
     components:
+    # Arcane-Start
+    - type: SpawnPoint
+      extraJobs: [ Brigmedic ]
+    # Arcane-End
     - type: Transform
       parent: 2
       pos: 145.5,96.5

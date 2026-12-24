@@ -42,6 +42,14 @@ public sealed partial class AntagSelectionComponent : Component
     [DataField]
     public Dictionary<ProtoId<AntagSpecifierPrototype>, HashSet<ICommonSession>> PreSelectedSessions = new();
 
+    // Arcane-Start
+    /// <summary>
+    /// Player slots reserved before jobs for a delayed rule without a ghost fallback.
+    /// Keep the original count so a lost reservation can be replaced without scaling up on late joins.
+    /// </summary>
+    internal Dictionary<ProtoId<AntagSpecifierPrototype>, int>? DelayedPlayerSlots;
+    // Arcane-End
+
     /// <summary>
     /// The minds and original names of the players assigned to be antagonists, as well as their assigned antag.
     /// </summary>

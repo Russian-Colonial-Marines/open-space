@@ -54,6 +54,17 @@ public sealed partial class DiscordRoleSponsorsManager : ISharedSponsorsManager
         return true;
     }
 
+    public string GetServerChatPrefix(NetUserId userId)
+    {
+        if (!SponsorRoleBenefits.TryGetHighestRole(candidate => _roles.HasRole(userId, candidate), out var role))
+            return string.Empty;
+
+        var benefit = SponsorRoleBenefits.All[role];
+        return Loc.GetString("arcane-chat-rank-prefix",
+            ("rank", FormattedMessage.EscapeText(Loc.GetString($"arcane-sponsor-rank-{benefit.TierName.ToLowerInvariant()}"))),
+            ("color", benefit.OocColor));
+    }
+
     public int GetServerExtraCharSlots(NetUserId userId)
     {
         return 0;

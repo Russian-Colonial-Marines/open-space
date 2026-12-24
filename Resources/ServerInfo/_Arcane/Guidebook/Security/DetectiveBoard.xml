@@ -1,0 +1,58 @@
+<Document>
+# Detective evidence board
+<Box>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBoard" Caption="Detective evidence board"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveCase" Caption="Case folder"/>
+</Box>
+
+## Build and stock the board
+Select Detective evidence board in the construction menu and place it on a wall. It takes 2 cloth, 2 wooden planks, 2 metal rods and 2 plastic sheets. DetDrobe stocks empty case folders and loose sheets of paper.
+
+Open the board and click + beside the tabs and confirm the name, or use an empty case folder on the board. The folder holds the original evidence, card positions and threads. You can hand a folder to another investigator. Use it in hand for read-only review, or insert it into a wall board to edit an open case.
+
+## Case controls
+Select a case using the top tabs. Right-click a tab or click … to rename the case, take the folder or seal it. Use ▼ to switch between cases when not all tabs fit. Take folder removes it from the board without closing it. Seal case permanently makes it read-only after confirmation. The evidence and layout stay in the folder. You can still take it, hand it over, and review it in hand or on a board.
+
+## Evidence and notes
+Select the case, put the evidence in your active hand and click Pin held item. With an editable case selected, you can also use the item directly on the wall board. Cards show evidence titles, and only photographs have image previews. Open other cards to see their contents.
+
+<Box>
+  <GuideEntityEmbed Entity="PhotographBlack" Caption="Printed photograph"/>
+  <GuideEntityEmbed Entity="PaintCanvas" Caption="Canvas"/>
+</Box>
+- Photograph: use a print from the travel camera that contains an image. Double-click the card to view the scene.
+- Canvas: pin the physical canvas to show a drawing or a sketch of the scene.
+
+<Box>
+  <GuideEntityEmbed Entity="PaperOffice" Caption="Office paper"/>
+  <GuideEntityEmbed Entity="BookRandomStory" Caption="Book with text"/>
+  <GuideEntityEmbed Entity="PaperNanoTaskItem" Caption="NanoTask printout"/>
+</Box>
+- Paper, written notes and notebooks or books with text: pin an existing document to keep the original and read it from its card.
+- Printed documents: pin a fax, cargo invoice, medical report, access log or scientific printout just like a written note. The board keeps the original document. Only unused plain or office paper goes into the blank-sheet stock.
+- NanoTask printout: pin it with Pin held item, or use it directly on the wall board. If several cases are open and none is selected, the board opens so you can choose a case. The printout stays in your hand until you pin it.
+
+<Box>
+  <GuideEntityEmbed Entity="ForensicPad" Caption="Forensic pad"/>
+  <GuideEntityEmbed Entity="ForensicReportPaper" Caption="Forensic scanner report"/>
+</Box>
+- Forensic pad: use it to collect a sample first; an unused pad cannot be pinned. Open the card to view the sample as evidence.
+- Scanner report: pin the printed full analysis to keep the results with the case.
+
+<Box>
+  <GuideEntityEmbed Entity="CassetteTape" Caption="Tape cassette"/>
+</Box>
+- Tape cassette: remove it from the recorder and pin it. Open the card to read the transcript. Use the recorder for playback.
+
+Pin a blank sheet. Click New note or right-click empty space, enter the text and click Add. Cancel or press Esc to keep the blank sheet. The board uses one real sheet per note. The blank-sheet counter returns one unused sheet when clicked. Removing a card from an open case returns the attached item. Print a forensic report from a full microscope or advanced scanner record. A field check only tells you what kind of sample to collect.
+
+## Card names
+Shift-click a card to see its full name. Double-click to open the evidence, or choose View from the right-click menu. Choose Rename card from the menu, or edit the name in the evidence viewer and select Save. Clear the name and save to restore the default. A custom name belongs to the case card, not to the evidence item.
+
+## Arrange and connect
+Drag the body of a card to move it, or drag an edge or corner to resize it. Left-drag empty space to pan; use the wheel to zoom or fit the board to your view with the toolbar. Right-click a card for its menu: View, Start thread, Rename card, or Remove from case.
+
+Click either pin to start a thread, then click a pin on another card to attach it. Right-click an existing thread and choose Break thread to remove it. Right-click or press Esc to cancel a thread in progress.
+
+To seal, scan and file the original, see [textlink="Handling and storing evidence" link="Forensics"].
+</Document>

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made by murouxlul(705433554602950793) | Resprited by PuroSlavKing (Github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/_Goobstation/Structures/Doors/Airlocks/Standard/janitor.rsi. Historical body states. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Moving leaf details translated intact from closed-pose artwork; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "assembly"
+    },
+    {
+      "name": "closed"
+    },
+    {
+      "name": "closing",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "opening",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    }
+  ]
+}

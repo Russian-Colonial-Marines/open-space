@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "tgstation contributors; scanner.dmi moved by YesterdaysPromise (#80025), electronic belt overlays by tgstation contributors (including ArcaneMusic). Taken from: https://github.com/tgstation/tgstation/blob/b20537555732ebd71054e767f83604fdaac2e13d/icons/obj/devices/scanner.dmi, https://github.com/tgstation/tgstation/blob/b20537555732ebd71054e767f83604fdaac2e13d/icons/mob/inhands/items/devices_lefthand.dmi, https://github.com/tgstation/tgstation/blob/b20537555732ebd71054e767f83604fdaac2e13d/icons/mob/inhands/items/devices_righthand.dmi, https://github.com/tgstation/tgstation/blob/b20537555732ebd71054e767f83604fdaac2e13d/icons/mob/clothing/belt.dmi. Converted forensicnew and electronic DMI states to RSI by Arcane; only blue/cyan display pixels recolored red.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon",
+      "delays": [
+        [
+          0.8,
+          0.2
+        ]
+      ]
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "equipped-BELT",
+      "directions": 4
+    }
+  ]
+}

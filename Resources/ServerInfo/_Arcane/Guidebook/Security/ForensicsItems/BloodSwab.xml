@@ -1,0 +1,17 @@
+<Document>
+# Blood swab
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneBloodSwab" Caption=""/>
+</Box>
+
+## How it works
+Use a clean swab on exposed blood or another compatible DNA trace, then analyze the physical swab. BloodTrak accepts an analyzed, fresh swab outside a bag, not a paper report.
+
+## Example
+Collect blood by the door with a swab and bring the physical sample to the lab.
+
+## Related equipment
+[textlink="Forensic microscope" link="ArcaneForensicsMicroscope"]; [textlink="Advanced forensic scanner" link="ArcaneForensicsAdvancedScanner"]; [textlink="BloodTrak" link="ArcaneBloodTrakGuide"].
+</Document>

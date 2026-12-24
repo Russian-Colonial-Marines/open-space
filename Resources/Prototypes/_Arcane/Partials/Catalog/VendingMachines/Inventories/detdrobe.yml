@@ -1,0 +1,5 @@
+- type: vendingMachineInventory
+  id: DetDrobeInventory
+  startingInventory:
+    ArcaneDetectiveCase: 3
+    Paper: 10

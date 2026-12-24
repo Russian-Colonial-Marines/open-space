@@ -1,6 +1,6 @@
 - type: marking
   id: GauzeLefteyePatch
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Yowie, Tajaran, Rodentia ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Yowie, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: GauzeLowerLegLeft
@@ -8,7 +8,7 @@
 
 - type: marking
   id: GauzeBlindfold
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Yowie, Tajaran, Rodentia ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Yowie, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: GauzeLeftArm
@@ -20,7 +20,7 @@
 
 - type: marking
   id: GauzeLefteyePad
-  groupWhitelist: [ Demon, Felinid, Yowie, Tajaran, Rodentia ]
+  groupWhitelist: [ Demon, Felinid, Yowie, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: GauzeLowerLegRight
@@ -56,7 +56,7 @@
 
 - type: marking
   id: GauzeRighteyePad
-  groupWhitelist: [ Demon, Felinid, Yowie, Tajaran, Rodentia ]
+  groupWhitelist: [ Demon, Felinid, Yowie, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: GauzeHead
@@ -64,7 +64,7 @@
 
 - type: marking
   id: GauzeRighteyePatch
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Yowie, Tajaran, Rodentia ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Yowie, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: GauzeMothBlindfold

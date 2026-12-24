@@ -1,0 +1,2 @@
+arcane-calm-security-lost-case = Security desk: a marked practice case has been misplaced aboard the station. On-duty officers, please locate it and return it to the security desk. This is a drill; crew may carry on as usual.
+arcane-calm-security-tourist = An alien tourist shuttle is requesting docking clearance. On-duty Security, please meet the visitors and give them a station safety briefing. No emergency has been declared.

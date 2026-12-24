@@ -1,0 +1,13 @@
+- type: vendingMachineInventory
+  id: GetmoreChocolateCorpInventory
+  startingInventory:
+    FoodSnackKirikiHam40: 3
+    FoodSnackKirikiHam100: 3
+    FoodSnackKirikiBacon40: 3
+    FoodSnackKirikiBacon100: 3
+    FoodSnackKirikiAspic40: 3
+    FoodSnackKirikiAspic100: 3
+    FoodSnackKirikiSalami40: 3
+    FoodSnackKirikiChicken40: 3
+    FoodSnackKirikiCaviar40: 3
+    FoodSnackKirikiMax40: 3

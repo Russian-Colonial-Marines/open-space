@@ -1,5 +1,6 @@
 - type: marking
   id: MiliraWings
+  wingTipGradient: true
   bodyPart: Wings
   groupWhitelist: [ Milira ]
   sprites:
@@ -24,6 +25,7 @@
 
 - type: marking
   id: MiliraWingsOpen
+  wingTipGradient: true
   bodyPart: Wings
   groupWhitelist: []
   sprites:
@@ -96,3 +98,295 @@
   sprites:
   - sprite: _Arcane/Mobs/Species/Milira/halos.rsi
     state: nimbus_color
+
+- type: marking
+  id: MiliraLeftAntenna
+  bodyPart: HeadTop
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_antenna
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_antenna_led
+
+- type: marking
+  id: MiliraRightAntenna
+  bodyPart: HeadTop
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_antenna
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_antenna_led
+
+- type: marking
+  id: MiliraCrown
+  bodyPart: HeadTop
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: head_crown
+
+- type: marking
+  id: MiliraTorsoStar
+  bodyPart: Chest
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: torso_star
+
+- type: marking
+  id: MiliraTorsoLines
+  bodyPart: Chest
+  renderAfter: bareFeet
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: torso_lines
+
+- type: marking
+  id: MiliraTorsoRays
+  bodyPart: Chest
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: torso_rays
+
+- type: marking
+  id: MiliraSpinalProsthesis
+  bodyPart: Chest
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: torso_spinal_prosthesis
+
+- type: marking
+  id: MiliraScapularProsthesis
+  bodyPart: Chest
+  renderAfter: bareFeet
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: torso_scapular_prosthesis
+
+- type: marking
+  id: MiliraStarglazer
+  bodyPart: Special
+  renderAfter: bareFeet
+  groupWhitelist: [ Milira ]
+  childMarkingsSuffix: [ LeftArm, RightArm, LeftLeg, RightLeg, LeftHand, RightHand ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer
+
+- type: marking
+  id: MiliraStarglazerLeftArm
+  bodyPart: LArm
+  renderAfter: bareFeet
+  requiredOrgan: ArmLeft
+  groupWhitelist: []
+  forcedColoring: true
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer_l_arm
+  coloring:
+    layers:
+      full_body_starglazer_l_arm:
+        type: !type:CategoryColoring
+          category: Special
+          index: 0
+
+- type: marking
+  id: MiliraStarglazerRightArm
+  bodyPart: RArm
+  renderAfter: bareFeet
+  requiredOrgan: ArmRight
+  groupWhitelist: []
+  forcedColoring: true
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer_r_arm
+  coloring:
+    layers:
+      full_body_starglazer_r_arm:
+        type: !type:CategoryColoring
+          category: Special
+          index: 0
+
+- type: marking
+  id: MiliraStarglazerLeftLeg
+  bodyPart: LLeg
+  renderAfter: bareFeet
+  requiredOrgan: LegLeft
+  groupWhitelist: []
+  forcedColoring: true
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer_l_leg
+  coloring:
+    layers:
+      full_body_starglazer_l_leg:
+        type: !type:CategoryColoring
+          category: Special
+          index: 0
+
+- type: marking
+  id: MiliraStarglazerRightLeg
+  bodyPart: RLeg
+  renderAfter: bareFeet
+  requiredOrgan: LegRight
+  groupWhitelist: []
+  forcedColoring: true
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer_r_leg
+  coloring:
+    layers:
+      full_body_starglazer_r_leg:
+        type: !type:CategoryColoring
+          category: Special
+          index: 0
+
+- type: marking
+  id: MiliraStarglazerLeftHand
+  bodyPart: LHand
+  requiredOrgan: HandLeft
+  groupWhitelist: []
+  forcedColoring: true
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer_l_hand
+  coloring:
+    layers:
+      full_body_starglazer_l_hand:
+        type: !type:CategoryColoring
+          category: Special
+          index: 0
+
+- type: marking
+  id: MiliraStarglazerRightHand
+  bodyPart: RHand
+  requiredOrgan: HandRight
+  groupWhitelist: []
+  forcedColoring: true
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: full_body_starglazer_r_hand
+  coloring:
+    layers:
+      full_body_starglazer_r_hand:
+        type: !type:CategoryColoring
+          category: Special
+          index: 0
+
+- type: marking
+  id: MiliraLeftArmProsthesis
+  bodyPart: LArm
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_arm_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_arm_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraLeftArmWeaving
+  bodyPart: LArm
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_arm_weaving
+
+- type: marking
+  id: MiliraRightArmProsthesis
+  bodyPart: RArm
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_arm_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_arm_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraRightArmWeaving
+  bodyPart: RArm
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_arm_weaving
+
+- type: marking
+  id: MiliraLeftHandProsthesis
+  bodyPart: LHand
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_hand_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_hand_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraRightHandProsthesis
+  bodyPart: RHand
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_hand_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_hand_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraLeftLegProsthesis
+  bodyPart: LLeg
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_leg_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_leg_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraLeftLegWeaving
+  bodyPart: LLeg
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_leg_weaving
+
+- type: marking
+  id: MiliraRightLegProsthesis
+  bodyPart: RLeg
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_leg_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_leg_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraRightLegWeaving
+  bodyPart: RLeg
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_leg_weaving
+
+- type: marking
+  id: MiliraLeftFootProsthesis
+  bodyPart: LFoot
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_foot_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: left_foot_classical_prosthesis_color2
+
+- type: marking
+  id: MiliraRightFootProsthesis
+  bodyPart: RFoot
+  groupWhitelist: [ Milira ]
+  sprites:
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_foot_classical_prosthesis_color1
+  - sprite: _Arcane/Mobs/Species/Milira/markings.rsi
+    state: right_foot_classical_prosthesis_color2

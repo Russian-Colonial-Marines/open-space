@@ -21,6 +21,12 @@ using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
+// Arcane-Start
+using Content.Shared._Arcane.Forensics;
+using Content.Shared.Tag;
+using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
+// Arcane-End
 
 namespace Content.Shared.Forensics.Systems;
 
@@ -32,6 +38,11 @@ public sealed partial class ForensicsSystem : EntitySystem
     // <Trauma>
     [Dependency] private IGameTiming _timing = default!;
     // </Trauma>
+    // Arcane-Start
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private TagSystem _tags = default!;
+    private static readonly ProtoId<TagPrototype> Soap = "Soap";
+    // Arcane-End
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
@@ -40,7 +51,9 @@ public sealed partial class ForensicsSystem : EntitySystem
 
     [Dependency] private EntityQuery<DnaComponent> _dnaQuery = default!;
     [Dependency] private EntityQuery<FiberComponent> _fiberQuery = default!;
+    /* // Arcane-Edit-Start
     [Dependency] private EntityQuery<FingerprintComponent> _fingerprintQuery = default!;
+    */ // Arcane-Edit-End
     [Dependency] private EntityQuery<ForensicsComponent> _forensicsQuery = default!;
     [Dependency] private EntityQuery<IgnoresFingerprintsComponent> _ignoresFingerprintsQuery = default!;
     [Dependency] private EntityQuery<InventoryComponent> _inventoryQuery = default!;
@@ -236,6 +249,11 @@ public sealed partial class ForensicsSystem : EntitySystem
     /// <returns>True if the target can be cleaned and has some sort of DNA or fingerprints / fibers and false otherwise.</returns>
     public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEntity, EntityUid user, EntityUid target)
     {
+        // Arcane-Start: Evidence is server-only; predict neither success nor failure.
+        if (_net.IsClient)
+            return false;
+        // Arcane-End
+
         if (!_forensicsQuery.TryComp(target, out var forensicsComp))
         {
             _popupSystem.PopupEntity(Loc.GetString("forensics-cleaning-cannot-clean", ("target", Identity.Entity(target, EntityManager))), user, user, PopupType.MediumCaution);
@@ -262,7 +280,10 @@ public sealed partial class ForensicsSystem : EntitySystem
                 DistanceThreshold = forensicsComp.CleanDistance,
             };
 
-            _doAfterSystem.TryStartDoAfter(doAfterArgs);
+            // Arcane-Edit-Start
+            if (!_doAfterSystem.TryStartDoAfter(doAfterArgs))
+                return false;
+            // Arcane-Edit-End
 
             var userPopupText = Loc.GetString("forensics-cleaning-user", ("target", Identity.Entity(target, EntityManager)));
             var othersPopupText = Loc.GetString("forensics-cleaning-others", ("user", Identity.Entity(user, EntityManager)), ("target", Identity.Entity(target, EntityManager)));
@@ -276,14 +297,18 @@ public sealed partial class ForensicsSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnCleanForensicsDoAfter(Entity<ForensicsComponent> component, ref CleanForensicsDoAfterEvent args)
+    private void OnCleanForensicsDoAfter(Entity<CleansForensicsComponent> component, ref CleanForensicsDoAfterEvent args) // Arcane-Edit: Entity<ForensicsComponent> > Entity<CleansForensicsComponent>
     {
-        if (args.Handled || args.Cancelled || args.Args.Target == null)
+        if (_net.IsClient || args.Handled || args.Cancelled || args.Args.Target == null) // Arcane-Edit: args.Handled || ... > _net.IsClient || args.Handled || ...
             return;
 
         if (!_forensicsQuery.TryComp(args.Target, out var targetComp))
             return;
 
+        // Arcane-Start
+        var soap = _tags.HasTag(component.Owner, Soap);
+        var removedPrints = targetComp.Fingerprints.Count != 0;
+        // Arcane-End
         targetComp.Fibers = [];
         targetComp.Fingerprints = [];
 
@@ -294,8 +319,16 @@ public sealed partial class ForensicsSystem : EntitySystem
         if (_fiberQuery.TryComp(args.Used, out var fiber))
             targetComp.Fibers.Add(string.IsNullOrEmpty(fiber.FiberColor) ? Loc.GetString("forensic-fibers", ("material", fiber.FiberMaterial)) : Loc.GetString("forensic-fibers-colored", ("color", fiber.FiberColor), ("material", fiber.FiberMaterial)));
 
-        if (_residueQuery.TryComp(args.Used, out var residue))
+        if (!soap && _residueQuery.TryComp(args.Used, out var residue)) // Arcane-Edit: TryComp(args.Used, out var residue) > !soap && TryComp(args.Used, out var residue)
             targetComp.Residues.Add(string.IsNullOrEmpty(residue.ResidueColor) ? Loc.GetString("forensic-residue", ("adjective", residue.ResidueAdjective)) : Loc.GetString("forensic-residue-colored", ("color", residue.ResidueColor), ("adjective", residue.ResidueAdjective)));
+
+        // Arcane-Start
+        if (soap && removedPrints)
+        {
+            var cleaned = new ForensicPrintsCleanedEvent(ForensicCleaningAgent.Soap);
+            RaiseLocalEvent(args.Target.Value, ref cleaned);
+        }
+        // Arcane-End
 
         // <Trauma>
         targetComp.Scent = string.Empty; // TODO: move this to using a shower
@@ -338,8 +371,10 @@ public sealed partial class ForensicsSystem : EntitySystem
                 component.Fibers.Add(string.IsNullOrEmpty(fiber.FiberColor) ? Loc.GetString("forensic-fibers", ("material", fiber.FiberMaterial)) : Loc.GetString("forensic-fibers-colored", ("color", fiber.FiberColor), ("material", fiber.FiberMaterial)));
         }
 
-        if (_fingerprintQuery.TryComp(user, out var fingerprint) && CanAccessFingerprint(user, out _))
-            component.Fingerprints.Add(fingerprint.Fingerprint ?? "");
+        // Arcane-Edit-Start: The server selects the actual contributing hand and stores only the visible trace.
+        var fingerprint = new HandFingerprintContactEvent(target, component);
+        RaiseLocalEvent(user, ref fingerprint);
+        // Arcane-Edit-End
 
         Dirty(target, component);
     }

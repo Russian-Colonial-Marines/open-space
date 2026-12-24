@@ -1,0 +1,477 @@
+- type: entity
+  abstract: true
+  parent: [BaseItem]
+  id: FoodSnackKirikiSealedBase
+  description: Crunchy rye crisps from a snack vending machine.
+  components:
+  - type: Sprite
+    state: icon
+    scale: 0.3, 0.3
+  - type: Item
+    size: Tiny
+    shape:
+    - 0,0,0,1
+  - type: Tag
+    tags:
+    - FoodSnack
+  - type: SpawnItemsOnUse
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+
+- type: entity
+  abstract: true
+  parent: [FoodSnackBase]
+  id: FoodSnackKirikiOpenBase
+  description: Crunchy rye crisps from a snack vending machine.
+  components:
+  - type: Sprite
+    state: icon-open
+    scale: 0.3, 0.3
+  - type: Item
+    size: Tiny
+    shape:
+    - 0,0,0,1
+    heldPrefix: open
+
+- type: entity
+  abstract: true
+  parent: [FoodPacketTrash]
+  id: FoodPacketKirikiTrashBase
+  components:
+  - type: Sprite
+    state: trash
+    scale: 0.3, 0.3
+  - type: Item
+    size: Tiny
+    heldPrefix: trash
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiHam40
+  name: Kiriki rye crisps (ham and cheese, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiHam40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiHam40Open
+  name: open packet of Kiriki rye crisps (ham and cheese, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - cheesy
+    - meaty
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiHam40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiHam40Trash
+  name: empty Kiriki packet (ham and cheese, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-40.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiHam100
+  name: Kiriki rye crisps (ham and cheese, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    shape:
+    - 0,0,1,1
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-100.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiHam100Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiHam100Open
+  name: open packet of Kiriki rye crisps (ham and cheese, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    shape:
+    - 0,0,1,1
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-100.rsi
+  - type: FlavorProfile
+    flavors:
+    - cheesy
+    - meaty
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiHam100Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiHam100Trash
+  name: empty Kiriki packet (ham and cheese, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-ham-100.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiBacon40
+  name: Kiriki rye crisps (bacon, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiBacon40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiBacon40Open
+  name: open packet of Kiriki rye crisps (bacon, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - bacon
+    - smokey
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiBacon40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiBacon40Trash
+  name: empty Kiriki packet (bacon, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-40.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiBacon100
+  name: Kiriki rye crisps (bacon, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    shape:
+    - 0,0,1,1
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-100.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiBacon100Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiBacon100Open
+  name: open packet of Kiriki rye crisps (bacon, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    shape:
+    - 0,0,1,1
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-100.rsi
+  - type: FlavorProfile
+    flavors:
+    - bacon
+    - smokey
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiBacon100Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiBacon100Trash
+  name: empty Kiriki packet (bacon, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-bacon-100.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiAspic40
+  name: Kiriki rye crisps (aspic and horseradish, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiAspic40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiAspic40Open
+  name: open packet of Kiriki rye crisps (aspic and horseradish, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - spicy
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiAspic40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiAspic40Trash
+  name: empty Kiriki packet (aspic and horseradish, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-40.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiAspic100
+  name: Kiriki rye crisps (aspic and horseradish, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    shape:
+    - 0,0,1,1
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-100.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiAspic100Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiAspic100Open
+  name: open packet of Kiriki rye crisps (aspic and horseradish, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    shape:
+    - 0,0,1,1
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-100.rsi
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - spicy
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiAspic100Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiAspic100Trash
+  name: empty Kiriki packet (aspic and horseradish, 100 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-100-hd.rsi
+    scale: 0.36, 0.36
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-aspic-100.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiSalami40
+  name: Kiriki rye crisps (salami, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-salami-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-salami-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiSalami40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiSalami40Open
+  name: open packet of Kiriki rye crisps (salami, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-salami-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-salami-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - garlic
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiSalami40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiSalami40Trash
+  name: empty Kiriki packet (salami, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-salami-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-salami-40.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiChicken40
+  name: Kiriki rye crisps (chicken, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-chicken-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-chicken-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiChicken40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiChicken40Open
+  name: open packet of Kiriki rye crisps (chicken, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-chicken-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-chicken-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - chicken
+    - salty
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiChicken40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiChicken40Trash
+  name: empty Kiriki packet (chicken, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-chicken-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-chicken-40.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiCaviar40
+  name: Kiriki rye crisps (red caviar, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-caviar-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-caviar-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiCaviar40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiCaviar40Open
+  name: open packet of Kiriki rye crisps (red caviar, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-caviar-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-caviar-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - fishy
+    - salty
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiCaviar40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiCaviar40Trash
+  name: empty Kiriki packet (red caviar, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-caviar-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-caviar-40.rsi
+
+- type: entity
+  parent: [FoodSnackKirikiSealedBase]
+  id: FoodSnackKirikiMax40
+  name: Kiriki MAX rye crisps (hunter sausage, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-max-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-max-40.rsi
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodSnackKirikiMax40Open
+
+- type: entity
+  parent: [FoodSnackKirikiOpenBase]
+  id: FoodSnackKirikiMax40Open
+  name: open packet of Kiriki MAX rye crisps (hunter sausage, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-max-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-max-40.rsi
+  - type: FlavorProfile
+    flavors:
+    - smokey
+    - spicy
+    - bread
+  - type: Edible
+    trash:
+    - FoodPacketKirikiMax40Trash
+
+- type: entity
+  parent: [FoodPacketKirikiTrashBase]
+  id: FoodPacketKirikiMax40Trash
+  name: empty Kiriki MAX packet (hunter sausage, 40 g)
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-max-40-hd.rsi
+  - type: Item
+    sprite: _Arcane/Objects/Consumable/Food/Kiriki/kiriki-max-40.rsi

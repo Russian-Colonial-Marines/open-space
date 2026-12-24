@@ -9,6 +9,8 @@
     clientExclusive: true
     checkCanInteract: false
     raiseOnUser: true
+  - type: Appearance
+    netsync: false
   - type: Sprite
     layers:
     - sprite: _Arcane/Interface/Actions/ghost_radio_tts.rsi

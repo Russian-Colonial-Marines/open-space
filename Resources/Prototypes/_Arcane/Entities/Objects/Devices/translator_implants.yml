@@ -27,3 +27,17 @@
     - Dwarvish
     requires:
     - TauCetiBasic
+
+- type: entity
+  parent: [BaseSubdermalImplant]
+  id: CorporateVeyaTranslatorImplant
+  name: corporate Veya translator implant
+  description: An implant giving the ability to understand and speak Corporate Veya.
+  components:
+  - type: TranslatorImplant
+    understood:
+    - CorporateVeya
+    spoken:
+    - CorporateVeya
+    requires:
+    - TauCetiBasic

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Arcane.Client.Surgery;
 using Content.Arcane.Shared.Medical.Heart;
 using Content.Arcane.Shared.Surgery;
+using Content.Client._Arcane.Medical;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Medical.Shared.Surgery;
 using Content.Medical.Shared.Surgery.Steps.Parts;
@@ -13,12 +15,65 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Standing;
+using Robust.Client.Graphics;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests._Arcane;
 
 public sealed class SurgeryRevivalPortTest : InteractionTest
 {
     protected override string PlayerPrototype => "MobHuman";
+
+    [Test]
+    public async Task GroinChartSelectsReviverPreparationFromImplants()
+    {
+        await SpawnTarget("MobHuman");
+        await Server.WaitPost(() =>
+        {
+            Server.System<StandingStateSystem>().Down(STarget!.Value);
+            SUiSys.OpenUi(STarget.Value, SurgeryUIKey.Key, SPlayer);
+        });
+        await Pair.RunUntilSynced();
+
+        MedicalChartButton implants = null!;
+        SurgeryChartRow reviver = null!;
+        await Client.WaitAssertion(() =>
+        {
+            var chart = GetControlFromChildren<SurgeryChartWindow>(_ => true, UiMan.WindowRoot);
+            chart.SelectDollPart(Content.Medical.Common.Targeting.TargetBodyPart.Groin);
+            implants = GetControlFromChildren<MedicalChartButton>(
+                b => b.Text?.Contains(Loc.GetString("arcane-surgery-chart-group-implants")) == true, chart.Operations);
+            reviver = GetControlFromChildren<SurgeryChartRow>(
+                row => row.OperationName.Text == Loc.GetString("arcane-surgery-chart-device-reviver"), chart.Operations);
+            Assert.That(reviver.Visible, Is.False);
+        });
+        await ClickControl(implants);
+        await Client.WaitAssertion(() => Assert.That(reviver.Visible, Is.True));
+        await ClickControl(reviver.Header);
+        await Pair.RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            var row = GetControlFromChildren<SurgeryChartRow>(r => r.Chain.Visible, UiMan.WindowRoot);
+            Assert.That(row.Chain.ChildCount, Is.GreaterThan(1));
+            var first = GetControlFromChildren<ContainerButton>(row.Chain, recursive: true);
+            var current = (StyleBoxTexture) first.StyleBoxOverride!;
+            foreach (var child in row.Chain.Children)
+            {
+                var button = child as ContainerButton ?? GetControlFromChildren<ContainerButton>(child, recursive: true);
+                var box = (StyleBoxTexture) button.StyleBoxOverride!;
+                Assert.That(box.Texture, Is.SameAs(current.Texture));
+                if (button != first)
+                    Assert.That(box.Modulate, Is.Not.EqualTo(current.Modulate));
+            }
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var plan = SComp<ArcaneSurgeryPlanComponent>(SPlayer);
+            Assert.That(plan.Part, Is.EqualTo(Server.System<BodySystem>().GetOrgan(STarget!.Value, "Torso")));
+            Assert.That(plan.Surgery?.Id, Is.EqualTo("SurgeryOpenReviverCavity"));
+        });
+    }
 
     [TestCase(false)]
     [TestCase(true)]

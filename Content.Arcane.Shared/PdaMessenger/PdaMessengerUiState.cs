@@ -1,3 +1,4 @@
+using Content.Arcane.Shared.NanoGallery;
 using Robust.Shared.Serialization;
 
 namespace Content.Arcane.Shared.PdaMessenger;
@@ -77,4 +78,22 @@ public sealed class PdaMessengerUiState(
     /// Localization ID explaining why the holder cannot send messages, or <see langword="null"/> if permitted.
     /// </summary>
     public readonly LocId? SendBlocked = sendBlocked;
+
+    public List<PdaMessengerContact> ActiveParticipants = new();
+
+    /// <summary>
+    /// Members of the active group with registered PDAs; null when the directory is unavailable.
+    /// </summary>
+    public int? ActiveGroupOnlineCount;
+    public int? PinnedMessageId;
+    public int? FirstUnreadMessageId;
+
+    /// <summary>
+    /// Changes when a game chat shortcut explicitly requests focus, even for the same conversation.
+    /// </summary>
+    public int ReplyFocusVersion;
+
+    public HashSet<string> MutedConversationIds = new();
+    public HashSet<string> BlockedUserIds = new();
+    public List<PdaMediaEntry> Gallery = new();
 }

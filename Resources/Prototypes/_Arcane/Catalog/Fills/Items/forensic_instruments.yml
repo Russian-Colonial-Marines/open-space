@@ -1,0 +1,238 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: ArcaneBaseFieldSample
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Forensics/field_samples.rsi
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: ArcaneBaseFieldSample
+  id: ArcaneFingerprintLift
+  name: fingerprint lift
+  description: Single-use film for lifting a fingerprint from a surface.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsFingerprintLift
+  - type: Sprite
+    state: film
+  - type: ArcaneFieldSample
+    kind: FingerprintLift
+
+- type: entity
+  parent: ArcaneBaseFieldSample
+  id: ArcaneFiberCollector
+  name: fiber collector
+  description: Single-use strip for lifting fibers and cleaning residues from exposed surfaces.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsFiberCollector
+  - type: Sprite
+    state: fiber
+  - type: ArcaneFieldSample
+    kind: FiberCollector
+
+- type: entity
+  parent: ArcaneBaseFieldSample
+  id: ArcaneBloodSwab
+  name: blood swab
+  description: Single-use sterile swab for sampling blood and other DNA traces.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsBloodSwab
+  - type: Sprite
+    state: swab
+  - type: ArcaneFieldSample
+    kind: BloodSwab
+
+- type: entity
+  parent: ForensicScanner
+  id: ArcaneAdvancedForensicScanner
+  name: advanced forensic scanner
+  description: A researched handheld scanner that can analyze physical samples away from the laboratory.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsAdvancedScanner
+  - type: ForensicScanner
+    scanDelay: 1.25
+  - type: ArcaneForensicHistory
+    analyzeSamples: true
+
+- type: entity
+  parent: [BaseMachinePowered, BaseMachineDestructible]
+  id: ArcaneForensicMicroscope
+  name: forensic microscope
+  description: An anchored laboratory instrument for reading collected evidence without consuming the original sample.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Forensics/microscope.rsi
+    state: icon
+    drawdepth: LargeObjects
+    offset: 0.0,0.4
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.17,0,0.20,0.4"
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: ArcaneForensicMicroscope
+  - type: ArcaneForensicHistory
+  - type: ActivatableUIRequiresAnchor
+  - type: ActivatableUI
+    key: enum.ForensicScannerUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ForensicScannerUiKey.Key:
+        type: ArcaneForensicHistoryBoundUserInterface
+  - type: ItemSlots
+    slots:
+      forensic_sample:
+        name: arcane-forensic-sample-slot
+        insertSound: /Audio/Machines/id_insert.ogg
+        ejectOnBreak: true
+        swap: false
+        whitelist:
+          components:
+          - ArcaneFieldSample
+  - type: ContainerContainer
+    containers:
+      forensic_sample: !type:ContainerSlot
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsMicroscope
+
+- type: entity
+  parent: BaseFlatpack
+  id: ArcaneForensicMicroscopeFlatpack
+  name: forensic microscope flatpack
+  description: Unpack with a multitool on a free floor tile near a station power source.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsMicroscopeFlatpack
+  - type: Flatpack
+    entity: ArcaneForensicMicroscope
+
+- type: entity
+  parent: BoxCardboard
+  id: ArcaneForensicFieldKit
+  name: field sampling kit
+  description: Two each of the fingerprint lifts, fiber collectors and blood swabs used in forensic sampling.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsFieldKit
+  - type: Sprite
+    sprite: _Arcane/Objects/Forensics/field_kit.rsi
+    layers:
+    - state: icon
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,5,1
+    whitelist:
+      components:
+      - ArcaneFieldSample
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ArcaneFingerprintLift
+          amount: 2
+        - id: ArcaneFiberCollector
+          amount: 2
+        - id: ArcaneBloodSwab
+          amount: 2
+
+- type: entity
+  parent: CrateSecgear
+  id: ArcaneCrateForensicLab
+  name: forensic laboratory crate
+  description: A powered microscope and a resupply of field sampling tools.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: ArcaneForensicMicroscopeFlatpack
+        - id: ArcaneForensicFieldKit
+          amount: 2
+        - id: ArcaneBoxEvidenceBag
+
+- type: cargoProduct
+  id: ArcaneForensicLabSupply
+  name: cargoproduct-name-ArcaneForensicLabSupply
+  description: cargoproduct-description-ArcaneForensicLabSupply
+  icon:
+    sprite: _Arcane/Objects/Forensics/microscope.rsi
+    state: icon
+  product: ArcaneCrateForensicLab
+  cost: 1800
+  category: cargoproduct-category-name-security
+  group: market
+
+- type: entity
+  parent: CrateSecgear
+  id: ArcaneCrateForensicMicroscope
+  name: forensic microscope crate
+  description: Contains one packaged forensic microscope.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: ArcaneForensicMicroscopeFlatpack
+
+- type: cargoProduct
+  id: ArcaneForensicMicroscopeSupply
+  name: cargoproduct-name-ArcaneForensicMicroscopeSupply
+  description: cargoproduct-description-ArcaneForensicMicroscopeSupply
+  icon:
+    sprite: _Arcane/Objects/Forensics/microscope.rsi
+    state: icon
+  product: ArcaneCrateForensicMicroscope
+  cost: 1200
+  category: cargoproduct-category-name-security
+  group: market
+
+- type: entity
+  parent: [BaseItem, BaseSyndicateContraband]
+  id: ArcaneForensicSpoofer
+  name: forensic spoofer
+  description: Red-screen imitation scanner that can copy existing traces and plant them elsewhere. It cannot erase anything.
+  components:
+  - type: GuideHelp
+    guides:
+    - ArcaneForensicsTraceSpoofer
+  - type: Sprite
+    sprite: _Arcane/Objects/Devices/forensic_spoofer.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: _Arcane/Objects/Devices/forensic_spoofer.rsi
+  - type: Clothing
+    sprite: _Arcane/Objects/Devices/forensic_spoofer.rsi
+    quickEquip: false
+    slots:
+    - Belt
+  - type: UseDelay
+    delays:
+      forensic-trace:
+        length: 2
+  - type: UserInterface
+    interfaces:
+      enum.ForensicSpooferUiKey.Key:
+        type: ArcaneForensicSpooferBoundUserInterface
+  - type: ArcaneForensicSpoofer

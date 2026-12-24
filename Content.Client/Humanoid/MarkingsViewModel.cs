@@ -4,6 +4,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Robust.Client.UserInterface.Controls; // Arcane
 
 namespace Content.Client.Humanoid;
 
@@ -14,6 +15,8 @@ public sealed partial class MarkingsViewModel
 {
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+
+    internal BoxContainer? WingGradientControls { get; set; } // Arcane
 
     private bool _enforceLimits = true;
 
@@ -357,8 +360,17 @@ public sealed partial class MarkingsViewModel
         if (count == 0)
             return false;
 
-        if (EnforceLimits && limits is not null && limits.Required && (layerMarkings.Count - count) <= 0)
-            return false;
+        // Arcane-Edit-Start
+        ProtoId<MarkingPrototype>? replacement = null;
+        if (EnforceLimits && limits is { Required: true } && layerMarkings.Count == count)
+        {
+            if (!groupPrototype.RestoreDefaultOnDeselect || limits.Limit != 1 ||
+                limits.Default is not [var fallback] || fallback == markingId)
+                return false;
+
+            replacement = fallback;
+        }
+        // Arcane-Edit-End
 
         if (layerMarkings.Find(marking => marking.MarkingId == markingId) is { } removingMarking)
         {
@@ -367,6 +379,10 @@ public sealed partial class MarkingsViewModel
             _previousLayerColors[(organ, layer)] = removingMarking.MarkingColors.ToList();
             // Arcane-Edit-End
         }
+        // Arcane-Start
+        if (replacement is { } defaultMarking)
+            return TrySelectMarking(organ, layer, defaultMarking);
+        // Arcane-End
         layerMarkings.RemoveAll(marking => marking.MarkingId == markingId);
         MarkingsChanged?.Invoke(organ, layer);
 

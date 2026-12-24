@@ -24,5 +24,5 @@ public sealed partial class ArcanePdaMessengerCVars
     /// Maximum number of messages kept per conversation on the server and on each PDA.
     /// </summary>
     public static readonly CVarDef<int> HistoryCap =
-        CVarDef.Create("pda_messenger.history_cap", 100, CVar.SERVERONLY);
+        CVarDef.Create("pda_messenger.history_cap", 100, CVar.SERVER | CVar.REPLICATED);
 }

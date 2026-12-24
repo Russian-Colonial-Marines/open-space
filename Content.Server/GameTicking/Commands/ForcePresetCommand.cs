@@ -37,6 +37,14 @@ namespace Content.Server.GameTicking.Commands
                 return;
             }
 
+            // Arcane-Start
+            if (!_ticker.CanForceSecretPlusOnPreloadedMap(type))
+            {
+                shell.WriteError(Loc.GetString("cmd-forcepreset-secret-plus-incompatible-map", ("preset", name)));
+                return;
+            }
+            // Arcane-End
+
             _ticker.SetGamePreset(type, true);
             shell.WriteLine(Loc.GetString($"cmd-forcepreset-success", ("preset", name)));
             _ticker.UpdateInfoText();

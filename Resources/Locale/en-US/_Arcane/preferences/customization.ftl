@@ -1,4 +1,5 @@
 humanoid-profile-editor-custom-species-name-label = Custom Species Name:
+humanoid-profile-editor-wing-tips = Wing tip gradient
 humanoid-profile-editor-hair-gradient-btn-analogous = Harmony
 humanoid-profile-editor-hair-gradient-btn-analogous-tooltip = Pick a neighbouring hue. Press again for another shade
 humanoid-profile-editor-hair-gradient-btn-contrast = Contrast

@@ -182,6 +182,18 @@
     keysExtractionMethod: Prying
     keySlots: 10
   - type: TelecomServer
+  # Arcane-Start: The ordinary powered relay also supplies NanoMax to its station.
+  - type: PdaMessengerServer
+  - type: SingletonDeviceNetServer
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    transmitFrequencyId: PDA
+    receiveFrequencyId: PdaMessengerServer
+    prefix: device-address-prefix-pda-messenger-server
+    autoConnect: false
+  - type: WirelessNetworkConnection
+    range: 500
+  # Arcane-End
   - type: ContainerContainer
     containers:
       key_slots: !type:Container

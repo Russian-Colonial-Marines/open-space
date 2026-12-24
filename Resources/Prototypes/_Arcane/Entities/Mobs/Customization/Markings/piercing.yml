@@ -19,7 +19,7 @@
 - type: marking
   id: PiercingNose
   bodyPart: Head
-  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy, Milira ]
+  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy ]
   sprites:
   - sprite: _Arcane/Mobs/Customization/piercing.rsi
     state: piercing_nose
@@ -27,7 +27,7 @@
 - type: marking
   id: PiercingPubis
   bodyPart: Chest
-  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy, Milira ]
+  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy ]
   sprites:
   - sprite: _Arcane/Mobs/Customization/piercing.rsi
     state: piercing_pubis
@@ -35,7 +35,7 @@
 - type: marking
   id: PiercingNipples
   bodyPart: Chest
-  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy, Milira ]
+  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy ]
   sprites:
   - sprite: _Arcane/Mobs/Customization/piercing.rsi
     state: piercing_nipples
@@ -43,7 +43,7 @@
 - type: marking
   id: PiercingBellybutton
   bodyPart: Chest
-  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy, Milira ]
+  groupWhitelist: [ Human, Slime, Reptilian, Rodentia, Tajaran, Oni, Shadowkin, Vulpkanin, Demon, Felinid, Harpy ]
   sprites:
   - sprite: _Arcane/Mobs/Customization/piercing.rsi
     state: piercing_bellybutton

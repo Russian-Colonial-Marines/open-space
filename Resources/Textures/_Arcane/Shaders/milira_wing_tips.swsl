@@ -1,0 +1,11 @@
+uniform highp vec4 baseTint;
+uniform highp vec4 tipTint;
+
+void fragment() {
+    // The alternate RSI stores feather shading in red and the per-frame tip weight in green.
+    highp vec4 feather = zTexture(UV);
+    if (feather.a == 0.0) {
+        discard;
+    }
+    COLOR = vec4(feather.r * mix(baseTint.rgb, tipTint.rgb, feather.g), feather.a);
+}

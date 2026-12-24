@@ -2,18 +2,18 @@
   id: HeadEarrings
   underHair: true
 
-  groupWhitelist: [ Felinid, Vulpkanin, Oni, Tajaran, Rodentia ]
+  groupWhitelist: [ Felinid, Vulpkanin, Oni, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: HeadEarringsDrop
   underHair: true
 
-  groupWhitelist: [ Felinid, Vulpkanin, Oni, Tajaran, Rodentia ]
+  groupWhitelist: [ Felinid, Vulpkanin, Oni, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: HeadEarringsWeights
   underHair: true
-  groupWhitelist: [ Felinid, Vulpkanin, Oni, Tajaran, Rodentia ]
+  groupWhitelist: [ Felinid, Vulpkanin, Oni, Tajaran, Rodentia, Milira ]
 
 - type: marking
   id: ArmDollJointsTattooLeft
@@ -57,7 +57,7 @@
 
 - type: marking
   id: ChestHeavyTattoos
-  groupWhitelist: [ Felinid, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin ]
+  groupWhitelist: [ Felinid, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin, Milira ]
 
 - type: marking
   id: ChestNecklace
@@ -101,11 +101,11 @@
 
 - type: marking
   id: FootHeavyTattoosLeft
-  groupWhitelist: [ Felinid, Reptilian, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin ]
+  groupWhitelist: [ Felinid, Reptilian, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin, Milira ]
 
 - type: marking
   id: FootHeavyTattoosRight
-  groupWhitelist: [ Felinid, Reptilian, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin ]
+  groupWhitelist: [ Felinid, Reptilian, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin, Milira ]
 
 - type: marking
   id: HandBraceletLeft
@@ -265,7 +265,7 @@
 
 - type: marking
   id: TattooVinesHumanoid
-  groupWhitelist: [ Felinid, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin ]
+  groupWhitelist: [ Felinid, Vulpkanin, Oni, Yowie, Tajaran, Rodentia, Shadowkin, Milira ]
 
 - type: marking
   id: TorsoIncision

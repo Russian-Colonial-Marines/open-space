@@ -54,6 +54,7 @@
     - saveconfig
     - chatwindow
     - achievements # Arcane
+    - loglevel # Arcane
 
 - Flags: DEBUG
   Commands:

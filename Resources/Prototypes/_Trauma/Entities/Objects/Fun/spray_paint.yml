@@ -39,6 +39,7 @@
     whitelist:
       components:
       - Item # 1984
+      - Pitbike # Arcane
     blacklist:
       components:
       - Body # no painting people mice borgs etc

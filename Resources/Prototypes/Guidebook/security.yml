@@ -6,6 +6,11 @@
   - Forensics
   - Defusal
   - CriminalRecords
+  # Arcane-Start
+  - ArcaneScenePhotography
+  - ArcaneDetectiveBoardGuide
+  - ArcaneEvidenceHandlingGuide
+  # Arcane-End
 
 - type: guideEntry
   id: Forensics

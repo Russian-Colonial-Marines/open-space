@@ -1,3 +1,9 @@
+ent-LanguageCorporateCodespeak = Язык
+    .desc = Умение говорить на языке и понимать его.
+
+ent-LanguageCorporateVeya = Язык
+    .desc = Умение говорить на языке и понимать его.
+
 ent-LanguageDwarvish = Язык
     .desc = Умение говорить на языке и понимать его.
 

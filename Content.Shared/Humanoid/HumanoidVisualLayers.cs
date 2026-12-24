@@ -44,6 +44,10 @@ namespace Content.Shared.Humanoid
         // Arcane-Start
         WingsOverlay,
         WingsOverlayBehind,
+        RLegShape,
+        LLegShape,
+        RFootShape,
+        LFootShape,
         // Arcane-End
 
     }

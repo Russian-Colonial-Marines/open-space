@@ -3,6 +3,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.GameWindow;
+using Content.Shared.Ghost.Components; // Arcane
 using Content.Shared.Players;
 using Content.Shared.Preferences;
 using JetBrains.Annotations;
@@ -138,6 +139,11 @@ namespace Content.Server.GameTicking
                     if (mindId != null)
                     {
                         _pvsOverride.RemoveSessionOverride(mindId.Value, session);
+
+                        // Arcane-Start: Stop visiting a ghost before reconnect can fall back to a new observer.
+                        if (mind?.VisitingEntity is { } ghost && HasComp<GhostComponent>(ghost))
+                            Mind.UnVisit(mindId.Value, mind);
+                        // Arcane-End
                     }
 
                     _userDb.ClientDisconnected(session);

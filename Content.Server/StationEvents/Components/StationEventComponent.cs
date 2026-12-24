@@ -93,6 +93,13 @@ public sealed partial class StationEventComponent : Component
     /// </summary>
     [DataField]
     public ProtoId<JobPrototype>? RequiredActiveJob;
+
+    /// <summary>
+    /// A ghost-antagonist event without a timer can recur after its offers close and its antagonists are gone.
+    /// The original rule stays available for objective summaries.
+    /// </summary>
+    [DataField]
+    public bool RepeatAfterGhostAntagsGone;
     // Arcane-End
 
     /// <summary>

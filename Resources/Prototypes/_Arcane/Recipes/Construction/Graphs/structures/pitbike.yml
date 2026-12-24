@@ -1,0 +1,217 @@
+- type: constructionGraph
+  id: ArcanePitbike
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: stage01
+      steps:
+      - tag: ArcanePitbikeFrame
+        name: construction-step-arcane-pitbike-frame
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-frame
+        doAfter: 2
+  - node: stage01
+    entity: ArcanePitbikeAssembly01
+    edges:
+    - to: stage02
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tag: ArcanePitbikeFork
+        name: construction-step-arcane-pitbike-fork
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-fork
+        doAfter: 2
+    - to: start
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeFrame
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage02
+    entity: ArcanePitbikeAssembly02
+    edges:
+    - to: stage03
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+      - tag: ArcanePitbikeFrontWheel
+        name: construction-step-arcane-pitbike-front-wheel
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-front-wheel
+        doAfter: 2
+    - to: stage01
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeFork
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage03
+    entity: ArcanePitbikeAssembly03
+    edges:
+    - to: stage04
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+      - tag: ArcanePitbikeRearWheel
+        name: construction-step-arcane-pitbike-rear-wheel
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-rear-wheel
+        doAfter: 2
+    - to: stage02
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeFrontWheel
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage04
+    entity: ArcanePitbikeAssembly04
+    edges:
+    - to: stage05
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+      - tag: ArcanePitbikeEngine
+        name: construction-step-arcane-pitbike-engine
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-engine
+        doAfter: 2
+    - to: stage03
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeRearWheel
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage05
+    entity: ArcanePitbikeAssembly05
+    edges:
+    - to: stage06
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tag: ArcanePitbikeBar
+        name: construction-step-arcane-pitbike-bar
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-bar
+        doAfter: 2
+    - to: stage04
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeEngine
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage06
+    entity: ArcanePitbikeAssembly06
+    edges:
+    - to: stage07
+      steps:
+      - tag: ArcanePitbikeBody
+        name: construction-step-arcane-pitbike-body
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-body
+        doAfter: 2
+    - to: stage05
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeBar
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage07
+    entity: ArcanePitbikeAssembly07
+    edges:
+    - to: stage08
+      steps:
+      - tool: Screwing
+        doAfter: 2
+      - tag: ArcanePitbikeGuards
+        name: construction-step-arcane-pitbike-guards
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-guards
+        doAfter: 2
+    - to: stage06
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeBody
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage08
+    entity: ArcanePitbikeAssembly08
+    edges:
+    - to: stage09
+      steps:
+      - tag: ArcanePitbikeSeat
+        name: construction-step-arcane-pitbike-seat
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-seat
+        doAfter: 2
+    - to: stage07
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeGuards
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage09
+    entity: ArcanePitbikeAssembly09
+    edges:
+    - to: stage10
+      steps:
+      - tag: ArcanePitbikeTrim
+        name: construction-step-arcane-pitbike-trim
+        icon:
+          sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+          state: part-trim
+        doAfter: 2
+    - to: stage08
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeSeat
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: stage10
+    entity: ArcanePitbikeAssembly10
+    edges:
+    - to: pitbike
+      steps:
+      - tool: Anchoring
+        doAfter: 3
+    - to: stage09
+      completed:
+      - !type:GivePrototype
+        prototype: ArcanePitbikeTrim
+        amount: 1
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: pitbike
+    entity: ArcanePitbike

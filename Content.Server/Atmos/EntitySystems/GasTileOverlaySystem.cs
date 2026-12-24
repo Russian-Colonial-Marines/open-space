@@ -58,10 +58,12 @@ namespace Content.Server.Atmos.EntitySystems
         private float _updateInterval;
 
         private int _thresholds;
+        private byte[] _emptyOpacity = Array.Empty<byte>();
 
         public override void Initialize()
         {
             base.Initialize();
+            _emptyOpacity = new byte[VisibleGasId.Length];
 
             _updateJob = new UpdatePlayerJob()
             {
@@ -174,27 +176,25 @@ namespace Content.Server.Atmos.EntitySystems
             else
                 byteTemp = new(mixture.Temperature);
 
-            var data = new GasOverlayData(0, new byte[VisibleGasId.Length], byteTemp);
+            byte[]? opacityArray = null;
 
             for (var i = 0; i < VisibleGasId.Length; i++)
             {
                 var id = VisibleGasId[i];
                 var gas = _atmosphereSystem.GetGas(id);
                 var moles = mixture?[id] ?? 0f;
-                ref var opacity = ref data.Opacity[i];
 
                 if (moles < gas.GasMolesVisible)
-                {
                     continue;
-                }
 
-                opacity = (byte) (ContentHelpers.RoundToLevels(
+                opacityArray ??= new byte[VisibleGasId.Length];
+                opacityArray[i] = (byte) (ContentHelpers.RoundToLevels(
                     MathHelper.Clamp01((moles - gas.GasMolesVisible) /
                                        (gas.GasMolesVisibleMax - gas.GasMolesVisible)) * 255, byte.MaxValue,
                     _thresholds) * 255 / (_thresholds - 1));
             }
 
-            return data;
+            return new GasOverlayData(0, opacityArray ?? _emptyOpacity, byteTemp);
         }
 
         /// <summary>
@@ -224,33 +224,40 @@ namespace Content.Server.Atmos.EntitySystems
             else if (!tile.Space && tile.Air != null)
                 newByteTemp = new(tile.Air.Temperature);
 
+            var currentOpacity = oldData.Opacity;
+            var isSharedEmpty = currentOpacity is null || currentOpacity.Length == 0 || ReferenceEquals(currentOpacity, _emptyOpacity);
+
             if (oldData.Equals(default))
             {
                 changed = true;
-                oldData = new GasOverlayData(tile.Hotspot.State, new byte[VisibleGasId.Length], newByteTemp);
+                currentOpacity = _emptyOpacity;
+                isSharedEmpty = true;
+                oldData = new GasOverlayData(tile.Hotspot.State, currentOpacity, newByteTemp);
             }
             else if (oldData.FireState != tile.Hotspot.State ||
-                     Math.Abs(oldData.ByteGasTemperature.Value - newByteTemp.Value) > 1 || // Dirty Temperature when there is more then 1 byte difference. That should measure up to minimum 4 degreese difference, 6 degreese on average.
-                     (oldData.ByteGasTemperature.Value != newByteTemp.Value && newByteTemp.Value > ThermalByte.TempResolution)) // change of special ThermalByte value
+                     Math.Abs(oldData.ByteGasTemperature.Value - newByteTemp.Value) > 3 ||
+                     (oldData.ByteGasTemperature.Value != newByteTemp.Value && newByteTemp.Value > ThermalByte.TempResolution))
             {
                 changed = true;
-                oldData = new GasOverlayData(tile.Hotspot.State, oldData.Opacity, newByteTemp);
+                oldData = new GasOverlayData(tile.Hotspot.State, currentOpacity ?? _emptyOpacity, newByteTemp);
             }
 
             if (tile is {Air: not null, NoGridTile: false})
             {
+                var hasAnyVisible = false;
+
                 for (var i = 0; i < VisibleGasId.Length; i++)
                 {
                     var id = VisibleGasId[i];
                     var gas = _atmosphereSystem.GetGas(id);
                     var moles = tile.Air[id];
-                    ref var oldOpacity = ref oldData.Opacity[i];
+                    var oldVal = isSharedEmpty || currentOpacity is null ? (byte) 0 : currentOpacity[i];
 
                     if (moles < gas.GasMolesVisible)
                     {
-                        if (oldOpacity != 0)
+                        if (oldVal != 0 && currentOpacity is not null)
                         {
-                            oldOpacity = 0;
+                            currentOpacity[i] = 0;
                             changed = true;
                         }
 
@@ -258,21 +265,32 @@ namespace Content.Server.Atmos.EntitySystems
                     }
 
                     var opacity = GetOpacity(moles, gas.GasMolesVisible, gas.GasMolesVisibleMax);
+                    if (opacity > 0)
+                        hasAnyVisible = true;
 
-                    if (oldOpacity == opacity)
+                    if (oldVal == opacity)
                         continue;
 
-                    oldOpacity = opacity;
+                    if (isSharedEmpty || currentOpacity is null)
+                    {
+                        currentOpacity = new byte[VisibleGasId.Length];
+                        isSharedEmpty = false;
+                        oldData = new GasOverlayData(oldData.FireState, currentOpacity, oldData.ByteGasTemperature);
+                    }
+
+                    currentOpacity[i] = opacity;
                     changed = true;
                 }
-            }
-            else
-            {
-                for (var i = 0; i < VisibleGasId.Length; i++)
+
+                if (!hasAnyVisible && !isSharedEmpty)
                 {
-                    changed |= oldData.Opacity[i] != 0;
-                    oldData.Opacity[i] = 0;
+                    oldData = new GasOverlayData(oldData.FireState, _emptyOpacity, oldData.ByteGasTemperature);
                 }
+            }
+            else if (!isSharedEmpty)
+            {
+                oldData = new GasOverlayData(oldData.FireState, _emptyOpacity, oldData.ByteGasTemperature);
+                changed = true;
             }
 
             if (!changed)
@@ -440,7 +458,6 @@ namespace Content.Server.Atmos.EntitySystems
                         continue;
 
                     List<GasOverlayChunk> dataToSend = new();
-                    ev.UpdatedChunks[netGrid] = dataToSend;
 
                     previouslySent.TryGetValue(netGrid, out var previousChunks);
 
@@ -460,6 +477,9 @@ namespace Content.Server.Atmos.EntitySystems
                         if (previousChunks == null || !previousChunks.Contains(gIndex))
                             dataToSend.Add(value);
                     }
+
+                    if (dataToSend.Count > 0)
+                        ev.UpdatedChunks[netGrid] = dataToSend;
 
                     previouslySent[netGrid] = gridChunks;
                     if (previousChunks != null)

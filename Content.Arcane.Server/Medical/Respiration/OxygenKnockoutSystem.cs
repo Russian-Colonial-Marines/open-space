@@ -68,7 +68,12 @@ public sealed partial class OxygenKnockoutSystem : EntitySystem
 
     private void RemoveOxygenSleep(EntityUid patient)
     {
-        if (!TerminatingOrDeleted(patient) && _status.TryGetStatusEffect(patient, OxygenSleep, out var effect))
-            Del(effect.Value);
+        if (TerminatingOrDeleted(patient) || !_status.TryGetStatusEffect(patient, OxygenSleep, out var effect))
+            return;
+
+        Del(effect.Value);
+        RaiseLocalEvent(new OxygenKnockoutEndedEvent(patient));
     }
 }
+
+internal readonly record struct OxygenKnockoutEndedEvent(EntityUid Patient);

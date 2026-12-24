@@ -34,6 +34,7 @@ public sealed partial class TapeRecorderComponent : Component
     /// <summary>
     /// Cooldown of print button
     /// </summary>
+
     [DataField]
     public TimeSpan PrintCooldown = TimeSpan.FromSeconds(4);
 

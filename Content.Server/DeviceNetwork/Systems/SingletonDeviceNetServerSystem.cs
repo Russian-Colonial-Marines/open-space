@@ -38,9 +38,10 @@ public sealed partial class SingletonDeviceNetServerSystem : EntitySystem
     /// </summary>
     /// <param name="stationId">The entityUid of the station</param>
     /// <param name="address">The address of the active server if it exists</param>
+    /// <param name="allowPriorityPreemption">Whether a higher-priority available server can replace the active server.</param> <!-- Arcane -->
     /// <typeparam name="TComp">The component type that determines what type of server you're getting the address of</typeparam>
     /// <returns>True if there is an active serve. False otherwise</returns>
-    public bool TryGetActiveServerAddress<TComp>(EntityUid stationId, [NotNullWhen(true)] out string? address) where TComp : IComponent
+    public bool TryGetActiveServerAddress<TComp>(EntityUid stationId, [NotNullWhen(true)] out string? address, bool allowPriorityPreemption = false) where TComp : IComponent // Arcane-Edit: optional priority preemption
     {
         var servers = EntityQueryEnumerator<
             SingletonDeviceNetServerComponent,
@@ -49,6 +50,7 @@ public sealed partial class SingletonDeviceNetServerSystem : EntitySystem
         >();
 
         (EntityUid id, SingletonDeviceNetServerComponent server, DeviceNetworkComponent device)? last = default;
+        (EntityUid id, SingletonDeviceNetServerComponent server, DeviceNetworkComponent device)? active = default; // Arcane
 
         while (servers.MoveNext(out var uid, out var server, out var device, out _))
         {
@@ -57,18 +59,46 @@ public sealed partial class SingletonDeviceNetServerSystem : EntitySystem
 
             if (!server.Available)
             {
-                DisconnectServer(uid,server, device);
+                // Arcane-Edit-Start: Inactive NanoMax candidates need no repeated disconnect notification.
+                if (!allowPriorityPreemption || server.Active)
+                    DisconnectServer(uid, server, device);
+                // Arcane-Edit-End
                 continue;
             }
 
-            last = (uid, server, device);
+            // Arcane-Edit-Start: Preserve last-candidate ordering among equally ranked servers.
+            if (!allowPriorityPreemption || last is not { } previous || server.SelectionPriority >= previous.server.SelectionPriority)
+                last = (uid, server, device);
+            // Arcane-Edit-End
 
             if (!server.Active || string.IsNullOrEmpty(device.Address))
                 continue;
 
+            // Arcane-Start
+            if (allowPriorityPreemption)
+            {
+                if (active is not { } current || server.SelectionPriority > current.server.SelectionPriority)
+                    active = (uid, server, device);
+                continue;
+            }
+            // Arcane-End
+
             address = device.Address;
             return true;
         }
+
+        // Arcane-Start: Keep the active server unless another candidate has strictly higher priority.
+        if (active is { } currentServer)
+        {
+            if (last is not { } candidate || currentServer.server.SelectionPriority >= candidate.server.SelectionPriority)
+            {
+                address = currentServer.device.Address;
+                return true;
+            }
+
+            DisconnectServer(currentServer.id, currentServer.server, currentServer.device);
+        }
+        // Arcane-End
 
         //If there was no active server for the station make the last available inactive one active
         if (last.HasValue)

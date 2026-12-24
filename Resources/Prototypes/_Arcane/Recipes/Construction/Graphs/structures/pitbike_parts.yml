@@ -1,0 +1,304 @@
+- type: constructionGraph
+  id: ArcanePitbikeMakeFrame
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 12
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankFrame
+    edges:
+    - to: finished
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tool: Anchoring
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeFrame
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeFrame
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeFork
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 8
+        doAfter: 1
+      - material: Plastic
+        amount: 1
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankFork
+    edges:
+    - to: finished
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tool: Anchoring
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeFork
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeFork
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeFrontWheel
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 6
+        doAfter: 1
+      - material: Plastic
+        amount: 3
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankFrontWheel
+    edges:
+    - to: finished
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeFrontWheel
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeFrontWheel
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeRearWheel
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 6
+        doAfter: 1
+      - material: Plastic
+        amount: 3
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankRearWheel
+    edges:
+    - to: finished
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tool: Anchoring
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeRearWheel
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeRearWheel
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeEngine
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 13
+        doAfter: 1
+      - material: Plastic
+        amount: 4
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankEngine
+    edges:
+    - to: finished
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tool: Anchoring
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeEngine
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeEngine
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeBar
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 5
+        doAfter: 1
+      - material: Plastic
+        amount: 2
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankBar
+    edges:
+    - to: finished
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeBar
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeBar
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeBody
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 5
+        doAfter: 1
+      - material: Plastic
+        amount: 6
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankBody
+    edges:
+    - to: finished
+      steps:
+      - tool: Welding
+        doAfter: 3
+        fuel: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeBody
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeBody
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeGuards
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 4
+        doAfter: 1
+      - material: Plastic
+        amount: 4
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankGuards
+    edges:
+    - to: finished
+      steps:
+      - tool: Cutting
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeGuards
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeGuards
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeSeat
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 3
+        doAfter: 1
+      - material: Plastic
+        amount: 6
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankSeat
+    edges:
+    - to: finished
+      steps:
+      - tool: Cutting
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeSeat
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeSeat
+
+- type: constructionGraph
+  id: ArcanePitbikeMakeTrim
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Steel
+        amount: 3
+        doAfter: 1
+      - material: Plastic
+        amount: 3
+        doAfter: 1
+  - node: blank
+    entity: ArcanePitbikeBlankTrim
+    edges:
+    - to: finished
+      steps:
+      - tool: Cutting
+        doAfter: 2
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: ArcanePitbikeTrim
+      - !type:DeleteEntity {}
+  - node: finished
+    entity: ArcanePitbikeTrim

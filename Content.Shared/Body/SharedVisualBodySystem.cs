@@ -5,6 +5,7 @@ using Content.Shared.Humanoid;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared.Humanoid.Markings.ColoringTypes; // Arcane
 
 namespace Content.Shared.Body;
 
@@ -111,6 +112,15 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
         if (!other.Layer.Equals(ent.Comp.Layer))
             return;
 
+        // Arcane-Start: Shape-driven organs must copy their base and required shape together.
+        TryComp<VisualOrganMarkingsComponent>(args.Args.Organ, out var sourceMarkings);
+        TryComp<VisualOrganMarkingsComponent>(ent, out var targetMarkings);
+        if (sourceMarkings?.ShapeLayer != targetMarkings?.ShapeLayer ||
+            sourceMarkings?.ShapeLayer != null && targetMarkings != null &&
+            !sourceMarkings.MarkingData.Layers.SetEquals(targetMarkings.MarkingData.Layers))
+            return;
+        // Arcane-End
+
         SetOrganAppearance(ent, other.Data, other.Displacement);
     }
 
@@ -138,6 +148,7 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             return;
 
         ent.Comp.Profile = data;
+        RefreshShapeSkinColor(ent, data.SkinColor); // Arcane
 
         if (ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes))
             SetOrganColor(ent, ent.Comp.Profile.EyeColor);
@@ -150,6 +161,40 @@ public abstract partial class SharedVisualBodySystem : EntitySystem
             SetOrganAppearance(ent, ent.Comp.Data, ent.Comp.Displacement);
         }
     }
+
+    // Arcane-Start
+    private void RefreshShapeSkinColor(EntityUid organ, Color skinColor)
+    {
+        if (!TryComp<VisualOrganMarkingsComponent>(organ, out var markings) ||
+            markings.ShapeLayer is not { } shape ||
+            !markings.Markings.TryGetValue(shape, out var shapes))
+            return;
+
+        List<Marking>? updatedShapes = null;
+        for (var i = 0; i < shapes.Count; i++)
+        {
+            var marking = shapes[i];
+            // Only solid, skin-driven shapes follow the organ. Hooves have a player-selected tint.
+            if (!_marking.TryGetMarking(marking, out var proto) || !proto.ForcedColoring ||
+                proto.Coloring.Layers != null || proto.Coloring.Default.Type is not SkinColoring)
+                continue;
+
+            var color = proto.Coloring.Default.GetColor(skinColor, null, shapes);
+            if (marking.MarkingColors.All(c => c == color))
+                continue;
+
+            // Copies of an appearance can share the original marking collections.
+            (updatedShapes ??= new List<Marking>(shapes))[i] = marking.WithColor(color);
+        }
+
+        if (updatedShapes is null)
+            return;
+
+        var updatedMarkings = markings.Markings.ShallowClone();
+        updatedMarkings[shape] = updatedShapes;
+        SetOrganMarkings((organ, markings), updatedMarkings, markings.MarkingsDisplacement);
+    }
+    // Arcane-End
 
     private void OnMarkingsOrganApplyMarkings(Entity<VisualOrganMarkingsComponent> ent, ref BodyRelayedEvent<ApplyOrganMarkingsEvent> args)
     {

@@ -1,0 +1,10 @@
+ent-ArcanePoliceTapeStrip = полицейская лента
+    .desc = Наклейте на закрытый шлюз, чтобы заблокировать его обычное открытие. Сорвать ленту можно рукой.
+ent-ArcanePoliceTapeRoll = { ent-ArcanePoliceTapeStrip }
+    .desc = { ent-ArcanePoliceTapeStrip.desc }
+    .suffix = Полный
+ent-ArcanePoliceTapeDoorVisual = полицейская лента на шлюзе
+stack-arcane-police-tape = полицейская лента
+police-tape-tear = Сорвать полицейскую ленту
+police-tape-examine = Шлюз перекрыт полицейской лентой.
+police-tape-examine-stamped = Печать: { $stamp }

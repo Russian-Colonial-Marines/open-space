@@ -75,6 +75,7 @@
   - Detective
   - SecurityOfficer
   - SecurityCadet
+  - Brigmedic # Arcane
 
 - type: antagSpecifier
   abstract: true

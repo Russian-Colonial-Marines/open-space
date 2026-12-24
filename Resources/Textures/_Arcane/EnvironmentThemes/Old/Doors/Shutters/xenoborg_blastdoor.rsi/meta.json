@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by Samuka-C (github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Shutters/xenoborg_blastdoor.rsi.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "assembly"
+    },
+    {
+      "name": "closing",
+      "delays": [
+        [
+          0.090909,
+          0.090909,
+          0.090909,
+          0.090909,
+          0.090909,
+          0.090909,
+          0.090909,
+          0.363637
+        ]
+      ]
+    },
+    {
+      "name": "opening",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.4
+        ]
+      ]
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "closed"
+    },
+    {
+      "name": "welded"
+    }
+  ]
+}

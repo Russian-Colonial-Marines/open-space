@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "By azra and Vengeance (ckey). Adapted from sprites supplied for Arcane Station.",
+    "copyright": "Ear sprites by azra and Vengeance (ckey). Adapted from sprites supplied for Arcane Station. All other states by azra. The full-body pattern was split into body and hand layers.",
     "size": {
         "x": 32,
         "y": 32
@@ -17,6 +17,154 @@
         },
         {
             "name": "milira_wide_ears",
+            "directions": 4
+        },
+        {
+            "name": "left_antenna",
+            "directions": 4
+        },
+        {
+            "name": "left_antenna_led",
+            "directions": 4
+        },
+        {
+            "name": "right_antenna",
+            "directions": 4
+        },
+        {
+            "name": "right_antenna_led",
+            "directions": 4
+        },
+        {
+            "name": "head_crown",
+            "directions": 4
+        },
+        {
+            "name": "torso_star",
+            "directions": 4
+        },
+        {
+            "name": "torso_lines",
+            "directions": 4
+        },
+        {
+            "name": "torso_rays",
+            "directions": 4
+        },
+        {
+            "name": "torso_spinal_prosthesis",
+            "directions": 4
+        },
+        {
+            "name": "torso_scapular_prosthesis",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer_l_arm",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer_r_arm",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer_l_leg",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer_r_leg",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer_l_hand",
+            "directions": 4
+        },
+        {
+            "name": "full_body_starglazer_r_hand",
+            "directions": 4
+        },
+        {
+            "name": "left_arm_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "left_arm_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "left_arm_weaving",
+            "directions": 4
+        },
+        {
+            "name": "right_arm_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "right_arm_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "right_arm_weaving",
+            "directions": 4
+        },
+        {
+            "name": "left_hand_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "left_hand_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "right_hand_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "right_hand_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "left_leg_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "left_leg_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "left_leg_weaving",
+            "directions": 4
+        },
+        {
+            "name": "right_leg_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "right_leg_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "right_leg_weaving",
+            "directions": 4
+        },
+        {
+            "name": "left_foot_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "left_foot_classical_prosthesis_color2",
+            "directions": 4
+        },
+        {
+            "name": "right_foot_classical_prosthesis_color1",
+            "directions": 4
+        },
+        {
+            "name": "right_foot_classical_prosthesis_color2",
             "directions": 4
         }
     ]

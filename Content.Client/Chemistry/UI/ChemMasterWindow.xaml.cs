@@ -152,20 +152,21 @@ namespace Content.Client.Chemistry.UI
         public void UpdateState(BoundUserInterfaceState state)
         {
             var castState = (ChemMasterBoundUserInterfaceState)state;
+            var bufferVolume = $"{castState.BufferCurrentVolume ?? FixedPoint2.Zero}/{castState.BufferMaxVolume}u"; // Arcane
 
             if (castState.UpdateLabel)
                 LabelLine = GenerateLabel(castState);
 
             // Ensure the Panel Info is updated, including UI elements for Buffer Volume, Output Container and so on
-            UpdatePanelInfo(castState);
+            UpdatePanelInfo(castState, bufferVolume); // Arcane-Edit: State > state and formatted buffer volume
 
             switch (castState.DrawSource)
             {
                 case ChemMasterDrawSource.Internal:
-                    SetBufferText(castState.BufferCurrentVolume, "chem-master-output-buffer-draw");
+                    SetBufferText(bufferVolume, "chem-master-output-buffer-draw"); // Arcane-Edit: Current volume > current volume and capacity
                     break;
                 case ChemMasterDrawSource.External:
-                    SetBufferText(castState.InputContainerInfo?.CurrentVolume, "chem-master-output-beaker-draw");
+                    SetBufferText($"{castState.InputContainerInfo?.CurrentVolume ?? FixedPoint2.Zero}u", "chem-master-output-beaker-draw"); // Arcane-Edit: Raw > formatted beaker volume
                     break;
                 default:
                     throw new($"Chemmaster {castState.OutputContainerInfo} draw source is not set");
@@ -247,7 +248,8 @@ namespace Content.Client.Chemistry.UI
         /// Update the container, buffer, and packaging panels.
         /// </summary>
         /// <param name="state">State data for the dispenser.</param>
-        private void UpdatePanelInfo(ChemMasterBoundUserInterfaceState state)
+        /// <param name="bufferVolume">Current and maximum internal buffer volume.</param> <!-- Arcane -->
+        private void UpdatePanelInfo(ChemMasterBoundUserInterfaceState state, string bufferVolume) // Arcane-Edit: State > state and formatted buffer volume
         {
             BufferTransferButton.Pressed = state.Mode == ChemMasterMode.Transfer;
             BufferDiscardButton.Pressed = state.Mode == ChemMasterMode.Discard;
@@ -273,7 +275,7 @@ namespace Content.Client.Chemistry.UI
             if (!state.BufferReagents.Any())
             {
                 _displayedBufferReagents.Clear(); // Arcane
-                BufferInfo.Children.Add(new Label { Text = Loc.GetString("chem-master-window-buffer-empty-text") });
+                BufferInfo.Children.Add(new Label { Text = $"{Loc.GetString("chem-master-window-buffer-empty-text")} {bufferVolume}" }); // Arcane-Edit: Empty message > empty message and capacity
 
                 return;
             }
@@ -288,7 +290,7 @@ namespace Content.Client.Chemistry.UI
             bufferHBox.AddChild(bufferLabel);
             var bufferVol = new Label
             {
-                Text = $"{state.BufferCurrentVolume}u",
+                Text = bufferVolume, // Arcane-Edit: Current volume > current volume and capacity
                 StyleClasses = { StyleClass.LabelWeak }
             };
             bufferHBox.AddChild(bufferVol);
@@ -484,9 +486,9 @@ namespace Content.Client.Chemistry.UI
             set => LabelLineEdit.Text = value;
         }
 
-        private void SetBufferText(FixedPoint2? volume, string text)
+        private void SetBufferText(string volume, string text) // Arcane-Edit: Raw > formatted volume
         {
-            BufferCurrentVolume.Text = $" {volume ?? FixedPoint2.Zero}u";
+            BufferCurrentVolume.Text = $" {volume}"; // Arcane-Edit: Raw > formatted volume
             DrawSource.Text = Loc.GetString(text);
         }
     }

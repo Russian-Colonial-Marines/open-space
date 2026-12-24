@@ -1,4 +1,4 @@
-ent-PdaMessengerCartridge = messenger cartridge
+ent-PdaMessengerCartridge = NanoMax cartridge
     .desc = A program for messaging other PDAs.
 ent-PdaMessengerServerMachineCircuitboard = PDA messenger server machine board
     .desc = A machine printed circuit board for a PDA messenger server.

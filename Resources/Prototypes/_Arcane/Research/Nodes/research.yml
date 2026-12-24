@@ -126,6 +126,7 @@
   - StationTeleporterMachineCircuitboard
   - TeleporterChipBlank
   - BluespaceGroundingImplanter
+  - ExileImplanter
   position: -1,6
 
 - type: technology

@@ -1,24 +1,30 @@
 - type: markingsGroup
   parent: Undergarments
   id: Milira
+  onlyGroupWhitelisted: true
   limits:
     enum.HumanoidVisualLayers.Hair:
+      onlyGroupWhitelisted: false
       limit: 1
       required: false
     enum.HumanoidVisualLayers.FacialHair:
+      onlyGroupWhitelisted: false
       limit: 1
       required: false
     enum.HumanoidVisualLayers.HeadTop:
-      limit: 1
+      limit: 3
       required: false
     enum.HumanoidVisualLayers.HeadSide:
-      limit: 1
+      limit: 4
       required: false
     enum.HumanoidVisualLayers.Eyes:
       limit: 4
       required: false
     enum.HumanoidVisualLayers.Chest:
       limit: 10
+      required: false
+    enum.HumanoidVisualLayers.Special:
+      limit: 1
       required: false
     enum.HumanoidVisualLayers.Wings:
       limit: 1

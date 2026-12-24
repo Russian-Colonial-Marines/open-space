@@ -1,0 +1,21 @@
+- type: customGhost
+  parent: ArcaneSponsorGhost
+  id: arcaneSponsorMouse
+  entity: MobObserverArcaneSponsorMouse
+  name: custom-ghost-sponsor-mouse-name
+  description: custom-ghost-sponsor-mouse-desc
+  restrictions:
+  - !type:SponsorGhostRestriction
+    role: SponsorTier3
+
+- type: entity
+  parent: MobObserver
+  id: MobObserverArcaneSponsorMouse
+  categories:
+  - HideSpawnMenu
+  components:
+  - type: Sprite
+    sprite: _Arcane/Ghosts/sponsor/mouse.rsi
+    layers:
+    - state: mouse
+      shader: unshaded

@@ -1,0 +1,17 @@
+<Document>
+# Police tape strip
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcanePoliceTapeStrip" Caption=""/>
+</Box>
+
+## How it works
+Use a strip on a closed airlock to block normal opening. Anyone can tear it down. The recovered strip can be reused, but the original stamp is lost.
+
+## Example
+A reapplied strip without a stamp did not recover its old seal.
+
+## Related equipment
+[textlink="Police tape" link="ArcaneForensicsPoliceTape"]; [textlink="Detective stamp" link="ArcaneForensicsDetectiveStamp"].
+</Document>

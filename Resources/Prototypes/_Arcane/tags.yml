@@ -1,4 +1,3 @@
-
 - type: Tag
   id: AnomalyCore
 
@@ -213,3 +212,42 @@
 
 - type: Tag
   id: MedicalScannerMutation
+
+- type: Tag
+  id: HerculeanSpine
+
+- type: Tag
+  id: GravityAnomalyCore
+
+- type: Tag
+  id: ArcanePitbikeKey
+
+- type: Tag
+  id: ArcanePitbikeFrame
+
+- type: Tag
+  id: ArcanePitbikeFork
+
+- type: Tag
+  id: ArcanePitbikeFrontWheel
+
+- type: Tag
+  id: ArcanePitbikeRearWheel
+
+- type: Tag
+  id: ArcanePitbikeEngine
+
+- type: Tag
+  id: ArcanePitbikeBar
+
+- type: Tag
+  id: ArcanePitbikeBody
+
+- type: Tag
+  id: ArcanePitbikeGuards
+
+- type: Tag
+  id: ArcanePitbikeSeat
+
+- type: Tag
+  id: ArcanePitbikeTrim

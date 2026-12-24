@@ -1,0 +1,17 @@
+<Document>
+# Forensic trace spoofer
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicSpoofer" Caption=""/>
+</Box>
+
+## How it works
+Contraband. Open the handheld UI and choose Read traces, then use it on an exposed surface. It stores up to five existing prints and five fibers. Use Rename or Delete next to a numbered slot to manage its stored copy. To apply a copy, select its slot, switch to Plant trace and click another surface. It does not erase older traces, invent identities or display raw codes.
+
+## Example
+A note such as Captain (1) is a name for a slot, not proof of whose trace it is.
+
+## Related equipment
+[textlink="Forensic field scanner" link="ArcaneForensicsFieldScanner"]; [textlink="Fingerprint reference pad" link="ArcaneForensicControlGuide"].
+</Document>

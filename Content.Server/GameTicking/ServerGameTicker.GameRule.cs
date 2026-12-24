@@ -43,6 +43,7 @@ public sealed partial class ServerGameTicker
             ListGameRuleCommand);
 
         SubscribeLocalEvent<RoundStartAttemptEvent>(OnStartAttempt);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnSecretPlusPresetRunLevelChanged); // Arcane
     }
 
     private void ShutdownGameRules()

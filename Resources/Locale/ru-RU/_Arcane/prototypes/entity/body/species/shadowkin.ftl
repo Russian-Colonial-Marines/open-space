@@ -6,6 +6,8 @@ ent-OrganShadowkinBrain = мозг
 ent-OrganShadowkinEyes = глаза
     .desc = Я вижу то, что тебе никогда не узреть!
 
+ent-StatusEffectShadowkinNightVision = { ent-StatusEffectNightVision }
+
 ent-OrganShadowkinEars = уши
     .desc = Эй, слушай!
 

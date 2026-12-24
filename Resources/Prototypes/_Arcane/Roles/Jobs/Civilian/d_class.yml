@@ -1,0 +1,11 @@
+- type: jobAlternateTitle
+  id: DClassSlave
+  name: job-name-alt-d-class-1
+
+- type: jobAlternateTitle
+  id: DClassPersonnel
+  name: job-name-alt-d-class-2
+
+- type: jobAlternateTitle
+  id: DClassExpendable
+  name: job-name-alt-d-class-3

@@ -22,4 +22,11 @@ public struct IsRoleAllowedEvent(
     public readonly List<ProtoId<AntagPrototype>>? Antags = antags;
     public bool Cancelled = cancelled;
     public bool IgnoreUpperPlaytimeLimits; // Arcane
+
+    // Arcane-Start
+    /// <summary>
+    /// Whether this check is for a station job assignment that may use the Discord playtime exemption.
+    /// </summary>
+    public bool ApplyJobPlaytimeUnlock;
+    // Arcane-End
 }

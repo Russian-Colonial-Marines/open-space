@@ -76,7 +76,8 @@ public sealed record ArrivalPortraitSnapshot(
     ProtoId<JobPrototype> Job,
     ArrivalHairGradient? HairGradient = null,
     ProtoId<JobAlternateTitlePrototype>? AlternateTitle = null,
-    Gender? Gender = null);
+    Gender? Gender = null,
+    Color? WingTipColor = null);
 
 /// <summary>
 /// A station name and alert prototype for resolving the heading in the receiving client's culture.

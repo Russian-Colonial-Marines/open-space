@@ -84,7 +84,9 @@ public sealed partial class PollVotingWindow : FancyWindow
         .ThenBy(p => p.PollId);
         foreach (var poll in sortedPolls)
         {
+            /* // Arcane-Edit-Start: Player votes are batched in MsgActivePollsResponse
             _pollManager.RequestPollDetails(poll.PollId);
+            */ // Arcane-Edit-End
             var pollControl = new PollControl(poll, _pollManager);
             PollsList.AddChild(pollControl);
             // Arcane-Start

@@ -9,13 +9,15 @@ public sealed class ListenEvent : EntityEventArgs
     public string Message; // Trauma - removed readonly
     public readonly EntityUid Source;
     public readonly ProtoId<LanguagePrototype> Language; // Trauma
+    public readonly bool IsRadioTransmission; // Arcane
 
     public ListenEvent(string message, EntityUid source,
-        ProtoId<LanguagePrototype> language) // Trauma
+        ProtoId<LanguagePrototype> language, bool isRadioTransmission = false) // Arcane-Edit: language) > language, bool isRadioTransmission = false)
     {
         Message = message;
         Source = source;
         Language = language; // Trauma
+        IsRadioTransmission = isRadioTransmission; // Arcane
     }
 }
 

@@ -1,0 +1,17 @@
+<Document>
+# Нуару‑мат и расходники детектива
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="VendingMachineDetDrobe" Caption=""/>
+</Box>
+
+## Как работает
+Проверьте автомат детектива, когда закончились чистые листы или папки для доски. Для сбора следов берите расходники из запасов в шкафу или печатайте их после исследования. Автомат не заменяет полевой набор или лабораторию.
+
+## Пример
+Возьмите новую папку для следующего дела и пару листов для заметок.
+
+## Что используется вместе
+[textlink="Бумага для дела" link="ArcaneForensicsOfficePaper"]; [textlink="Папка дела" link="ArcaneForensicsCaseFolder"]; [textlink="Снабжение детектива и печать расходников" link="ArcaneForensicsForensicSupplies"].
+</Document>

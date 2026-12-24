@@ -1,0 +1,114 @@
+- type: entity
+  abstract: true
+  id: ArcanePitbikeAssembly
+  categories:
+  - HideSpawnMenu
+  name: unfinished pit bike
+  description: A pit bike under construction. Examine it to check the next assembly step.
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: true
+  - type: Construction
+    graph: ArcanePitbike
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly01
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-01
+  - type: Construction
+    node: stage01
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly02
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-02
+  - type: Construction
+    node: stage02
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly03
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-03
+  - type: Construction
+    node: stage03
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly04
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-04
+  - type: Construction
+    node: stage04
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly05
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-05
+  - type: Construction
+    node: stage05
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly06
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-06
+  - type: Construction
+    node: stage06
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly07
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-07
+  - type: Construction
+    node: stage07
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly08
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-08
+  - type: Construction
+    node: stage08
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly09
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-09
+  - type: Construction
+    node: stage09
+
+- type: entity
+  parent: [ArcanePitbikeAssembly]
+  id: ArcanePitbikeAssembly10
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: stage-10
+  - type: Construction
+    node: stage10

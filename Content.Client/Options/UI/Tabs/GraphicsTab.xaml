@@ -39,7 +39,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <!-- Quality -->
                 <Label Name="QualityLabel" Text="{Loc 'ui-options-quality-label'}" StyleClasses="LabelKeyText"/> <!-- Arcane-Edit: unnamed > QualityLabel -->
                 <ui:OptionDropDown Name="DropDownLightingQuality" Title="{Loc 'ui-options-lighting-label'}" />
-                <ui:OptionDropDown Name="DropDownLightingShaderQuality" Title="{Loc 'arcane-ui-options-lighting-shader-quality'}" /> <!-- Arcane -->
+                <ui:OptionDropDown Name="DropDownLightingShaderQuality" Title="{Loc 'arcane-ui-options-lighting-shader-quality'}" />
+                <ui:OptionDropDown Name="DropDownLightingHaloSamples" Title="{Loc 'arcane-ui-options-lighting-halo-samples'}" /> <!-- Arcane -->
                 <ui:OptionDropDown Name="DropDownParticleQuality" Title="{Loc 'ui-options-particles-label'}" /> <!-- Starfall: Particles -->
                 <CheckBox Name="ViewportLowResCheckBox" Text="{Loc 'ui-options-vp-low-res'}" />
                 <CheckBox Name="ParallaxLowQualityCheckBox" Text="{Loc 'ui-options-parallax-low-quality'}" />
@@ -63,6 +64,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <!-- Misc -->
                 <Label Name="MiscLabel" Text="{Loc 'ui-options-misc-label'}" StyleClasses="LabelKeyText"/> <!-- Arcane-Edit: unnamed > MiscLabel -->
                 <CheckBox Name="FpsCounterCheckBox" Text="{Loc 'ui-options-fps-counter'}" />
+                <BoxContainer Name="AdditionalOptions" Access="Public" Orientation="Vertical" /> <!-- Arcane -->
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

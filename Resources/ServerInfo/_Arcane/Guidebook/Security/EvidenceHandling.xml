@@ -1,0 +1,130 @@
+<Document>
+# Forensics
+
+Document the scene, collect the right sample, analyze it and file the result. The steps below describe the full workflow. Each equipment link opens a separate article explaining what it works with and what to expect.
+
+[textlink="Detective equipment: what to take and where to find it" link="ArcaneForensicEquipmentGuide"]
+
+[textlink="Practice case: follow an investigation from start to finish" link="ArcaneDetectiveWalkthrough"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneEvidenceBag" Caption="Evidence bag"/>
+  <GuideEntityEmbed Entity="ArcaneBoxEvidenceBag" Caption="Five empty bags"/>
+  <GuideEntityEmbed Entity="ArcaneBriefcaseDetective" Caption="Detective's briefcase"/>
+</Box>
+
+## Before collecting anything
+[textlink="Briefcase" link="ArcaneForensicsBriefcase"] · [textlink="Evidence markers" link="ArcaneForensicsEvidenceMarkers"] · [textlink="Police tape" link="ArcaneForensicsPoliceTape"]
+
+The locker also has five spare bags, nine reference pads and a field kit (two lifts, two fiber strips and two swabs). The briefcase still carries the starter set.
+
+Open the detective's locker and take the briefcase. Inside are bags, a forensic scanner, sampling pads, a field sampling kit, a travel camera, evidence markers, a hand labeler, a security holographic projector and a blood tracker. The recorder box is separate. Mark positions and photograph the scene before moving objects. Keep a note of where and when each item was found.
+
+<Box>
+  <GuideEntityEmbed Entity="BoxEvidenceMarkers" Caption="Numbered evidence markers"/>
+  <GuideEntityEmbed Entity="HoloprojectorSecurity" Caption="Security holoprojector"/>
+  <GuideEntityEmbed Entity="HandLabeler" Caption="Hand labeler"/>
+</Box>
+<Box>
+  <GuideEntityEmbed Entity="BloodTrak" Caption="Blood tracker"/>
+  </Box>
+
+The numbered markers show where objects originally lay. A security holographic projector gives you a visible perimeter while you work. The hand labeler marks equipment; for the removable paper on an evidence bag, use the bag's paper-label action instead.
+
+
+## Seal and label one item
+[textlink="Evidence bag" link="ArcaneForensicsEvidenceBag"] · [textlink="Hand labeler" link="ArcaneForensicsHandLabeler"] · [textlink="Filing cabinet" link="ArcaneForensicsFilingCabinet"]
+
+Put the bag within reach. Hold the evidence in your active hand and use it on the empty bag. After a successful insertion the bag seals automatically. It holds one item up to Large. Storage containers, other evidence bags, scanners and oversized items cannot go inside. The bag depicts its contents; use Examine to check what is inside and whether the seal is intact.
+
+Write a location, time and case name on an ordinary sheet. Attach it using the paper-label action in the bag's right-click menu. The label is outside the seal: you can remove or replace it separately. The label helps keep track of the item, but does not prove who previously handled it.
+
+## Collect a trace, not just an object
+[textlink="Fingerprint lift" link="ArcaneForensicsFingerprintLift"] · [textlink="Fiber strip" link="ArcaneForensicsFiberCollector"] · [textlink="Blood swab" link="ArcaneForensicsBloodSwab"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneFingerprintLift" Caption="Fingerprint lift"/>
+  <GuideEntityEmbed Entity="ArcaneFiberCollector" Caption="Fiber collector"/>
+  <GuideEntityEmbed Entity="ArcaneBloodSwab" Caption="Blood swab"/>
+</Box>
+Start with a field check. Apply either the standard or advanced scanner to an object, a stain, or a sealed evidence bag. A bag can be checked without breaking the seal; the scanner reads the item inside. The field check only shows whether there are traces and what type they are. It reveals no fingerprint codes, specific fibers, or DNA, and does not produce a printable report.
+
+Use the matching collector from your active hand on an exposed source without touching the evidence directly. Film lifts fingerprints, a fiber collector gathers textile fibers and cleaning residues, and a swab takes blood or other compatible DNA traces. Hold still until the action finishes. A failed or interrupted attempt leaves the collector unused. The physical sample gets its own number and a source number shared by samples from that source. The source name and collection time stay with the sample even if the source is destroyed. The trace remains in place: collecting it again or analyzing it twice is not independent evidence.
+
+Bare left and right hands leave distinct prints. A mechanical replacement's trace belongs to that physical hand. Most protective gloves leave only a small fragment, latex or nitrile gloves leave less, and forensic, black and janitorial gloves can leave none. A concealed part of the trace cannot be recovered. A full analysis with access to station records may show several possible matches, or “not enough data”. The code does not reveal unknown portions of a trace. A print only shows contact; it does not identify a culprit.
+
+## Check the sample and print the selected scan
+[textlink="Microscope" link="ArcaneForensicsMicroscope"] · [textlink="Advanced scanner" link="ArcaneForensicsAdvancedScanner"] · [textlink="Paper report" link="ArcaneForensicsForensicReport"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicFieldKit" Caption="Field sampling kit"/>
+  <GuideEntityEmbed Entity="ArcaneForensicMicroscope" Caption="Laboratory microscope"/>
+  <GuideEntityEmbed Entity="ForensicReportPaper" Caption="Printed report"/>
+</Box>
+The detective’s locker also contains a microscope flatpack. Place it on a free floor tile in the office and unpack it with a multitool. With the microscope anchored and powered, insert the collected sample, open the window, and select “Analyze sample”. The microscope only reads what you collected. Eject the sample afterwards; it is not consumed. You can attach it to the board or keep it in the filing cabinet. Find field kits in the detective's briefcase; the security techfab makes individual collectors from shift start. Order a forensic laboratory crate through Cargo for a microscope, two spare kits, and bags.
+
+<Box>
+  <GuideEntityEmbed Entity="ForensicScanner" Caption="Forensic scanner"/>
+  <GuideEntityEmbed Entity="ArcaneAdvancedForensicScanner" Caption="Advanced scanner"/>
+</Box>
+The ordinary scanner cannot fully analyze a physical sample. Research unlocks an advanced scanner that works faster and can fully analyze a separate sample outside a bag. For a control fingerprint, hold a used sampling pad in the active hand. At the microscope or advanced scanner, select a full result and choose “Compare control”. A compatible fragment is not proof of identity.
+
+[textlink="Fingerprint lift vs. reference pad: follow a comparison step by step" link="ArcaneForensicControlGuide"]
+
+BloodTrak only tracks from a fresh physical blood sample that has already been analyzed. Age is measured from the original trace; reanalyzing an archived sample cannot make it fresh. BloodTrak cannot read a puddle directly or read through a sealed bag.
+
+[textlink="BloodTrak: prepare a sample and follow the arrow" link="ArcaneBloodTrakGuide"]
+
+Each instrument keeps its most recent 20 scans, newest first. Select a full result, expand the sections you need, and press “Print selected scan” to make a separate report for the evidence board. The report retains the source, identifiers and round time. DNA trace age is shown only when known. A full analysis does not determine who is guilty. Clearing the history after confirmation only affects the instrument; printed reports and physical samples remain.
+
+## Record sound inside the game
+[textlink="Recorder" link="ArcaneForensicsTapeRecorder"] · [textlink="Bug" link="ArcaneForensicsListeningBug"] · [textlink="Receiver" link="ArcaneForensicsListeningReceiver"]
+
+<Box>
+  <GuideEntityEmbed Entity="TapeRecorderFilled" Caption="Recorder"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBug" Caption="Room bug"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveReceiver" Caption="Paired receiver"/>
+</Box>
+Put a cassette in the recorder and start recording. It captures nearby audible local speech, voiced emotes and the sound of shots as timed text. It does not record silent gestures, radio, sounds blocked by walls, or anything while stopped. Stop before taking the cassette out. A cassette holds up to 256 entries and can be pinned to the board for reading; playback requires a recorder.
+
+[textlink="Link the bug and receiver: step-by-step instructions" link="ArcaneDetectiveBugGuide"]
+
+## Other explanations for a trace
+<Box>
+  <GuideEntityEmbed Entity="ArcaneForensicSpoofer" Caption="Red-screen spoofer"/>
+</Box>
+The red-screen spoofer is a contraband tool. Use it in your active hand (Z by default) to open its memory. Choose “Read traces” and use it on a surface to save existing traces. Select a numbered slot, choose “Plant trace”, and use it on another reachable surface. You can label the selected slot with a note, such as “Captain (1)”. The device stores up to five prints and five fibers; it does not display the traces themselves. It cannot invent an identity, erase old traces, alter a sealed payload or change an existing report.
+
+The optional Detective interface theme is in the normal interface settings. It changes the HUD's appearance, not its actions. No HUD theme appears in scene photographs.
+
+## File the original and the report separately
+<Box>
+  <GuideEntityEmbed Entity="filingCabinet" Caption="Filing cabinet"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBoard" Caption="Evidence board"/>
+  <GuideEntityEmbed Entity="BoxTapeRecorder" Caption="Recorder box"/>
+</Box>
+Store the sealed original in a filing cabinet. Filing cabinets accept Large items as long as they fit in the grid. Pin the printed report to the [textlink="evidence board" link="ArcaneDetectiveBoardGuide"] together with [textlink="scene photographs" link="ArcaneForensicsPrintedPhotograph"], notes and interview tapes. The report can travel in a case folder while the original stays sealed. The recorder box takes a tape recorder and four cassettes; the board can show a cassette transcript, but listening still requires the recorder.
+
+When you need the original, hold the bag and press the use-in-hand key (Z by default), or choose Tear open from its right-click menu. Opening takes two seconds and destroys the bag. The original and any attached label are returned separately. Inspect both before moving on. Use a fresh bag if the original needs sealing again. Spare bags are in the security supplies crate or can be made from plastic in the security techfab from round start.
+
+
+## Equipment and features by stage
+
+### Scene survey and perimeter
+[textlink="Detective’s briefcase" link="ArcaneForensicsBriefcase"] · [textlink="Numbered evidence markers" link="ArcaneForensicsEvidenceMarkers"] · [textlink="Security holoprojector" link="ArcaneForensicsSecurityHoloprojector"] · [textlink="Police tape" link="ArcaneForensicsPoliceTape"] · [textlink="Police tape strip" link="ArcaneForensicsPoliceTapeStrip"] · [textlink="Detective stamp" link="ArcaneForensicsDetectiveStamp"] · [textlink="Hand labeler" link="ArcaneForensicsHandLabeler"] · [textlink="Forensic field scanner" link="ArcaneForensicsFieldScanner"]
+
+### Sampling and packaging
+[textlink="Forensic field kit" link="ArcaneForensicsFieldKit"] · [textlink="Fingerprint lift" link="ArcaneForensicsFingerprintLift"] · [textlink="Fiber collector" link="ArcaneForensicsFiberCollector"] · [textlink="Blood swab" link="ArcaneForensicsBloodSwab"] · [textlink="Evidence bag" link="ArcaneForensicsEvidenceBag"] · [textlink="Evidence bag box" link="ArcaneForensicsEvidenceBagBox"] · [textlink="Prints, gloves and prostheses" link="ArcaneForensicsTraceComparison"]
+
+### Lab analysis, comparison and tracking
+[textlink="Forensic microscope" link="ArcaneForensicsMicroscope"] · [textlink="Forensic microscope flatpack" link="ArcaneForensicsMicroscopeFlatpack"] · [textlink="Advanced forensic scanner" link="ArcaneForensicsAdvancedScanner"] · [textlink="Fingerprint reference pad" link="ArcaneForensicControlGuide"] · [textlink="Box of reference pads" link="ArcaneForensicsReferencePadBox"] · [textlink="Forensic analysis report" link="ArcaneForensicsForensicReport"] · [textlink="BloodTrak" link="ArcaneBloodTrakGuide"] · [textlink="Forensic trace spoofer" link="ArcaneForensicsTraceSpoofer"]
+
+### Interviews and remote audio
+[textlink="Tape recorder" link="ArcaneForensicsTapeRecorder"] · [textlink="Tape recorder box" link="ArcaneForensicsTapeBox"] · [textlink="Cassette" link="ArcaneForensicsCassette"] · [textlink="Detective listening bug" link="ArcaneForensicsListeningBug"] · [textlink="Detective receiver" link="ArcaneForensicsListeningReceiver"] · [textlink="Linking the bug and receiver" link="ArcaneDetectiveBugGuide"]
+
+### Case materials and archiving
+[textlink="Evidence board" link="ArcaneDetectiveBoardGuide"] · [textlink="Case folder" link="ArcaneForensicsCaseFolder"] · [textlink="Filing cabinet" link="ArcaneForensicsFilingCabinet"] · [textlink="Photographic evidence" link="ArcaneForensicsPrintedPhotograph"] · [textlink="Case paper" link="ArcaneForensicsOfficePaper"] · [textlink="Printouts and existing documents" link="ArcaneForensicsNanoTaskPrintout"] · [textlink="Canvas as evidence" link="ArcaneForensicsCanvas"] · [textlink="Book as evidence" link="ArcaneForensicsCaseBook"] · [textlink="Photograph audit viewer" link="ArcaneForensicsPhotoAudit"]
+
+### Supplies and interface
+[textlink="Detective supplies and printing" link="ArcaneForensicsForensicSupplies"] · [textlink="Cargo order: forensic laboratory" link="ArcaneForensicsLabCrate"] · [textlink="Cargo order: standalone microscope" link="ArcaneForensicsMicroscopeCrate"] · [textlink="Detective vending machine" link="ArcaneForensicsDetectiveVendor"] · [textlink="Detective interface theme" link="ArcaneForensicsDetectiveHud"] · [textlink="Equipment catalog" link="ArcaneForensicEquipmentGuide"] · [textlink="Practice case" link="ArcaneDetectiveWalkthrough"]
+</Document>

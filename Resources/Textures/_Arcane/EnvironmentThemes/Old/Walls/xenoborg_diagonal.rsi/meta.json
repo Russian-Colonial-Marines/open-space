@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by Samuka-C (github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Walls/xenoborg_diagonal.rsi.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "state0",
+      "directions": 4
+    },
+    {
+      "name": "state1",
+      "directions": 4
+    }
+  ]
+}

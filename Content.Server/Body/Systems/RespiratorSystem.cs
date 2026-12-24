@@ -53,6 +53,7 @@ public sealed partial class RespiratorSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
 
     private static readonly ProtoId<MetabolismStagePrototype> RespirationStage = new("Respiration");
+    private static readonly ProtoId<OrganCategoryPrototype> Lungs = "Lungs"; // Arcane
 
     public override void Initialize()
     {
@@ -110,7 +111,13 @@ public sealed partial class RespiratorSystem : EntitySystem
             if (_mobState.IsDead(uid) || HasComp<BreathingImmunityComponent>(uid) || HasComp<SpecialBreathingImmunityComponent>(uid)) // Shitmed: BreathingImmunity
                 continue;
 
-            UpdateSaturation(uid, -(float)respirator.UpdateInterval.TotalSeconds, respirator);
+            // Arcane-Start: Preserve ordinary oxygen depletion when the lung is missing.
+            var saturationLoss = respirator.SaturationLoss != 1f &&
+                _body.GetOrgan(uid, Lungs) is { } lungs && HasComp<LungComponent>(lungs)
+                ? respirator.SaturationLoss
+                : 1f;
+            // Arcane-End
+            UpdateSaturation(uid, -saturationLoss * (float)respirator.UpdateInterval.TotalSeconds, respirator); // Arcane-Edit: Fixed loss > Configurable loss
 
             if (!_mobState.IsHardCrit(uid) && !HasComp<DebrainedComponent>(uid)) // Trauma - Cannot breathe in hardcrit or when no brain.
             {

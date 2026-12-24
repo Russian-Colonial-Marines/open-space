@@ -1,0 +1,24 @@
+- files:
+  - material_read.svg
+  - material_read.png
+  license: Apache-2.0
+  copyright: Google LLC; PNG rendered in white by the Arcane SS14 contributors.
+  source: https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/src/action/visibility/materialiconsoutlined/24px.svg
+- files:
+  - material_write.svg
+  - material_write.png
+  license: Apache-2.0
+  copyright: Google LLC; PNG rendered in white by the Arcane SS14 contributors.
+  source: https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/src/image/edit/materialiconsoutlined/24px.svg
+- files:
+  - material_sign.svg
+  - material_sign.png
+  license: Apache-2.0
+  copyright: Google LLC; PNG rendered in white by the Arcane SS14 contributors.
+  source: https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/src/action/done/materialiconsoutlined/24px.svg
+- files:
+  - material_rename.svg
+  - material_rename.png
+  license: Apache-2.0
+  copyright: Google LLC; PNG rendered in white by the Arcane SS14 contributors.
+  source: https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/src/action/label/materialiconsoutlined/24px.svg

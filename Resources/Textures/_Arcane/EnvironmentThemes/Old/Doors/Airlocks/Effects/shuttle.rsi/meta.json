@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from CEV-Eris at commit https://github.com/discordia-space/CEV-Eris/commit/14517938186858388656a6aee14bf47af9e9649f - then modified by 20kdc & AJCM-git | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/shuttle.rsi. Split effect states for EnvironmentThemes. Added standard sparks from Structures/Doors/Airlocks/Standard/basic.rsi. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Taken from CEV-Eris at commit https://github.com/discordia-space/CEV-Eris/commit/14517938186858388656a6aee14bf47af9e9649f - then modified by Samuka-C (github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/shuttle_xenoborg.rsi. Split effect states for EnvironmentThemes. Added transparent open_unlit. Added standard sparks from Structures/Doors/Airlocks/Standard/basic.rsi. | Moving light and wire modules translated with their intact leaf; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "bolted_unlit"
+    },
+    {
+      "name": "closed_unlit"
+    },
+    {
+      "name": "open_unlit"
+    },
+    {
+      "name": "closing_unlit",
+      "delays": [
+        [
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.025,
+          0.025,
+          0.025,
+          0.038,
+          0.037,
+          0.075
+        ]
+      ]
+    },
+    {
+      "name": "deny_unlit",
+      "delays": [
+        [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ]
+      ]
+    },
+    {
+      "name": "opening_unlit",
+      "delays": [
+        [
+          0.038,
+          0.037,
+          0.025,
+          0.025,
+          0.025,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.075
+        ]
+      ]
+    },
+    {
+      "name": "panel_closing",
+      "delays": [
+        [
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.025,
+          0.025,
+          0.025,
+          0.038,
+          0.037,
+          0.075
+        ]
+      ]
+    },
+    {
+      "name": "panel_open"
+    },
+    {
+      "name": "panel_opening",
+      "delays": [
+        [
+          0.038,
+          0.037,
+          0.025,
+          0.025,
+          0.025,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.038,
+          0.037,
+          0.075
+        ]
+      ]
+    },
+    {
+      "name": "emergency_unlit",
+      "delays": [
+        [
+          0.4,
+          0.4
+        ]
+      ]
+    },
+    {
+      "name": "sparks",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_door_closed"
+    }
+  ]
+}

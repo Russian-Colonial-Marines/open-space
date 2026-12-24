@@ -310,11 +310,18 @@ public sealed partial class ParticleSystem : EntitySystem
         {
             var emitter = _emitters[i];
 
-            // Check if attached entity was deleted even when off-screen.
-            if (emitter.AttachedEntity is { } attachedEnt && Deleted(attachedEnt))
+            // Проверяем привязанную сущность и обновляем её координаты даже за пределами экрана
+            if (emitter.AttachedEntity is { } attachedEnt)
             {
-                emitter.Exhausted = true;
-                emitter.AttachedEntity = null;
+                if (Deleted(attachedEnt))
+                {
+                    emitter.Exhausted = true;
+                    emitter.AttachedEntity = null;
+                }
+                else
+                {
+                    emitter.MapCoords = _transform.GetMapCoordinates(attachedEnt);
+                }
             }
 
             var inView = emitter.MapCoords.MapId == currentMapId
@@ -326,6 +333,30 @@ public sealed partial class ParticleSystem : EntitySystem
                 remainingBudget -= emitter.LiveParticleCount;
                 // Arcane-Edit-End
                 TickEmitter(emitter, frameTime, eyeAngle, ref remainingBudget, ageCheck);
+            }
+            else
+            {
+                // За экраном не симулируем физику частиц, но продвигаем таймер жизни эмиттера,
+                // чтобы одноразовые эффекты не зависали в памяти до конца раунда.
+                emitter.Age += ageCheck;
+                var duration = (float)(emitter.Overrides?.Duration ?? emitter.Proto.Duration).TotalSeconds;
+                if (emitter.Proto.Burst || (duration > 0f && emitter.Age.TotalSeconds >= duration))
+                    emitter.Exhausted = true;
+
+                if (emitter.HasLiveParticles())
+                {
+                    foreach (var p in emitter.Particles)
+                    {
+                        if (!p.Alive)
+                            continue;
+
+                        p.Age += ageCheck;
+                        if (p.Age >= p.Lifetime)
+                        {
+                            KillParticle(p, emitter, eyeAngle); // Arcane
+                        }
+                    }
+                }
             }
 
             if (emitter.Exhausted && !emitter.HasLiveParticles())
@@ -524,15 +555,9 @@ public sealed partial class ParticleSystem : EntitySystem
 
             if (p.Age >= p.Lifetime)
             {
-                if (proto.SubEmitterOnDeath.HasValue)
-                {
-                    var worldPos = ComputeParticleWorldPos(p, emitter, eyeAngle);
-                    _pendingSubEmitters.Add((proto.SubEmitterOnDeath.Value,
-                        new MapCoordinates(worldPos, emitter.MapCoords.MapId)));
-                }
-
-                p.Alive = false;
-                emitter.FreePool.Enqueue(p);
+                // Arcane-Edit-Start
+                KillParticle(p, emitter, eyeAngle);
+                // Arcane-Edit-End
                 liveCount--;
                 continue;
             }
@@ -789,6 +814,20 @@ public sealed partial class ParticleSystem : EntitySystem
         var origin = emitter.Proto.WorldSpace ? p.SpawnOrigin : emitter.MapCoords.Position;
         return origin + worldOffset;
     }
+
+    // Arcane-Start
+    private void KillParticle(ParticleData particle, ActiveEmitter emitter, float eyeAngle)
+    {
+        if (emitter.Proto.SubEmitterOnDeath is { } subEmitter)
+        {
+            var worldPos = ComputeParticleWorldPos(particle, emitter, eyeAngle);
+            _pendingSubEmitters.Add((subEmitter, new MapCoordinates(worldPos, emitter.MapCoords.MapId)));
+        }
+
+        particle.Alive = false;
+        emitter.FreePool.Enqueue(particle);
+    }
+    // Arcane-End
 
     private void ResolveFrames(ActiveEmitter emitter)
     {

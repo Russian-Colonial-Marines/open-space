@@ -39,9 +39,10 @@
     glow_brightness: 25
     outline_width: 4.0
     outline_alpha: 1
+    ray_count: 32
+    halo_boost: 1.0
 
-# Drawn by GlowHaloOverlay around every plain unshaded layer. The engine draws those layers itself, it handles
-# the unshaded shader by name, so prototypes keep using it unchanged.
+# Drawn by GlowHaloOverlay around every plain unshaded layer.
 - type: shader
   id: UnshadedGlowHalo
   kind: source
@@ -50,6 +51,8 @@
     glow_brightness: 1
     outline_width: 3.0
     outline_alpha: 0.5
+    ray_count: 32
+    halo_boost: 1.0
 
 - type: shader
   id: LightingHighlights
@@ -69,6 +72,8 @@
     glow_brightness: 1
     outline_width: 3
     outline_alpha: 0.5
+    ray_count: 32
+    halo_boost: 1.0
 
 - type: shader
   id: LightSpriteHalo
@@ -78,6 +83,8 @@
     glow_brightness: 25
     outline_width: 4
     outline_alpha: 1
+    ray_count: 32
+    halo_boost: 1.0
 
 - type: shader
   id: ArcaneHairGradient
@@ -108,3 +115,8 @@
   id: ArcaneStorageContentsMask
   kind: source
   path: "/Textures/_Arcane/Shaders/storage_contents_mask.swsl"
+
+- type: shader
+  id: ArcaneMiliraWingTips
+  kind: source
+  path: "/Textures/_Arcane/Shaders/milira_wing_tips.swsl"

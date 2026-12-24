@@ -14,6 +14,7 @@ using Content.Shared.Body;
 using Content.Medical.Common.Body;
 using Content.Medical.Shared.Body;
 using System.Linq;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Buckle;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -126,8 +127,8 @@ public abstract partial class SharedSurgeryToolSystem : EntitySystem
     }
 
     // Planned steps that need no tool, like taking an item out of a cavity, are done with an empty hand.
-    // An empty-hand click would otherwise unbuckle the patient from the operating table.
-    [SubscribeLocalEvent(before: [typeof(SharedBuckleSystem)])]
+    // Otherwise the same click may wake the patient or unbuckle them from the operating table.
+    [SubscribeLocalEvent(before: [typeof(SharedBuckleSystem), typeof(SleepingSystem)])]
     private void OnInteractHand(Entity<SurgeryTargetComponent> ent, ref InteractHandEvent args)
     {
         if (args.Handled
@@ -137,6 +138,7 @@ public abstract partial class SharedSurgeryToolSystem : EntitySystem
             return;
 
         args.Handled = true;
+        args.SuppressWake = true;
         // Putting an item into a cavity needs one in hand, so an empty hand does nothing and keeps the plan.
         if (_timing.IsFirstTimePredicted && !IsCavityInsert(planned.Step))
             Perform(ent, part, args.User, new List<SurgeryToolOption> { planned });

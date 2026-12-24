@@ -1,0 +1,17 @@
+<Document>
+# Police tape
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcanePoliceTapeRoll" Caption=""/>
+</Box>
+
+## How it works
+Take the roll from the detective’s briefcase and use it on a closed airlock. Tape prevents normal opening, but can be torn through the context menu. Tearing recovers one strip and removes the stamp impression.
+
+## Example
+Close and tape the airlock to the scene. Examine the airlock before returning.
+
+## Related equipment
+[textlink="Police tape strip" link="ArcaneForensicsPoliceTapeStrip"]; [textlink="Detective stamp" link="ArcaneForensicsDetectiveStamp"]; [textlink="Security holoprojector" link="ArcaneForensicsSecurityHoloprojector"].
+</Document>

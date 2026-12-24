@@ -43,7 +43,8 @@ public sealed partial class GibActionSystem : EntitySystem
         }
 
         // If they aren't given the action, remove it.
-        _actionsSystem.RemoveAction(uid, comp.ActionEntity);
+        if (_actionsSystem.GetAction(comp.ActionEntity, logError: false) is { } action && action.Comp.AttachedEntity == uid) // Arcane
+            _actionsSystem.RemoveAction(uid, comp.ActionEntity);
     }
 
     private void OnGibAction(EntityUid uid, GibActionComponent comp, GibActionEvent args)

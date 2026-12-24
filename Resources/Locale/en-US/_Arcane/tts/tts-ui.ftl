@@ -20,3 +20,6 @@ tts-rate-limited = You're generating TTS too fast!
 tts-voice-change-window-title = Voice selection
 ent-ActionTTSVoiceChange = Change Voice
 ent-ActionTTSVoiceChange-desc = Open the voice selection menu.
+
+tts-voice-sponsor-title = Tier 3 voices
+tts-voice-sponsor-requirement = Requires a Tier 3 subscription. You can listen to a preview.

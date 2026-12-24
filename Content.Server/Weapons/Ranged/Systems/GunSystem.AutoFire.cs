@@ -33,7 +33,10 @@ public sealed partial class GunSystem
             {
                 var parent = TransformSystem.GetParentUid(uid);
                 gun.ShootCoordinates ??= new EntityCoordinates(uid, gun.DefaultDirection); // Arcane
-                if (HasComp<DamageableComponent>(parent))
+                // Arcane-Edit-Start: Preserve the predicted shooter for a held gun even if the holder has no Damageable
+                if (HasComp<DamageableComponent>(parent)
+                    || (TryGetGun(parent, out var heldGun) && heldGun.Owner == uid))
+                // Arcane-Edit-End
                     AttemptShoot(parent, (uid, gun)); // Arcane-Edit: trigger helper resets ShotCounter > continue the same burst
                 else
                     AttemptShoot(uid, (uid, gun)); // Arcane-Edit: trigger helper resets ShotCounter > continue the same burst

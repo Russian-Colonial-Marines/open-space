@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Humanoid;
 using Robust.Shared.Prototypes;
 
@@ -28,4 +29,10 @@ public sealed partial class TTSVoicePrototype : IPrototype
     /// </summary>
     [DataField("roundStart")]
     public bool RoundStart { get; private set; } = true;
+
+    [DataField]
+    public bool Sponsor { get; private set; }
+
+    public bool CanUse(IReadOnlyCollection<string>? sponsorPrototypes) =>
+        !Sponsor || sponsorPrototypes?.Contains(ID) == true;
 }

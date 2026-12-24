@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "TauCetiClassic police tape sprites by Richard Jones (https://github.com/TauCetiStation/TauCetiClassic/pull/2762), extracted without redrawing from icons/obj/tape.dmi at https://github.com/TauCetiStation/TauCetiClassic/blob/23fb06f8a77caee68c0b892ab67cae46198f33a0/icons/obj/tape.dmi; stamp_overlay mask by ArcaneSS14.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "roll"
+        },
+        {
+            "name": "airlock"
+        },
+        {
+            "name": "strip"
+        },
+        {
+            "name": "stamp_overlay"
+        }
+    ]
+}

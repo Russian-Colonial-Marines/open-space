@@ -1,0 +1,4 @@
+- type: traitCategory
+  id: LanguageTraits
+  maxTraitPointsBySpecies:
+    Milira: 3

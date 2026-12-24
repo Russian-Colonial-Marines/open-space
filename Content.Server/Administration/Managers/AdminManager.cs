@@ -579,6 +579,14 @@ namespace Content.Server.Administration.Managers
 
         public bool CheckInvokable(CommandSpec command, ICommonSession? user, out IConError? error)
         {
+            // Arcane-Start: Guard against stack exhaustion from deeply nested Toolshed expressions
+            if (!System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            {
+                error = new ToolshedStackLimitError(command);
+                return false;
+            }
+            // Arcane-End
+
             if (user is null)
             {
                 error = null;

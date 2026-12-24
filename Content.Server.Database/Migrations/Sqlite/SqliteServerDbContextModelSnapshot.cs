@@ -1388,6 +1388,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("hair_gradient_data");
 
+                    b.Property<string>("WingGradientData")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("wing_gradient_data");
+
                     b.Property<bool>("HairGradientEnabled")
                         .HasColumnType("INTEGER")
                         .HasColumnName("hair_gradient_enabled");

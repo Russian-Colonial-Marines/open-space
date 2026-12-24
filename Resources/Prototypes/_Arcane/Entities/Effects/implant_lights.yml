@@ -1,0 +1,11 @@
+- type: entity
+  id: GlowCyberneticEyesBeam
+  categories:
+  - HideSpawnMenu
+  components:
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+  - type: Tag
+    tags:
+    - HideContextMenu

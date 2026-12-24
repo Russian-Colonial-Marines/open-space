@@ -3,6 +3,7 @@
 using Content.Arcane.Shared.Surgery;
 using Content.Medical.Shared.Surgery;
 using Content.Medical.Shared.Surgery.Steps.Parts;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Body;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item.ItemToggle;
@@ -17,6 +18,43 @@ namespace Content.IntegrationTests.Tests._Arcane;
 public sealed class SurgeryCavityPortTest : GameTest
 {
     private static readonly EntProtoId Surgery = "SurgeryKnowledge";
+
+    [Test]
+    public async Task ForgedScrewdriverOpensIpcShell()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid torso = default;
+        await Server.WaitAssertion(() =>
+        {
+            var surgeon = SSpawnAtPosition("MobHuman", map.GridCoords);
+            var patient = SSpawnAtPosition("MobIPC", map.GridCoords);
+            var knowledge = Server.System<SharedKnowledgeSystem>();
+            knowledge.EnsureKnowledge(knowledge.GetContainer(surgeon)!.Value, Surgery);
+            torso = Server.System<BodySystem>().GetOrgan(patient, "Torso")!.Value;
+            Server.System<StandingStateSystem>().Down(patient);
+            SEntMan.EnsureComponent<SurgerySpeedModifierComponent>(surgeon).SpeedModifier = 100;
+            var tool = SSpawnAtPosition("ForgedScrewdriver", map.GridCoords);
+            Assert.That(Server.System<SharedHandsSystem>().TryPickup(surgeon, tool, checkActionBlocker: false), Is.True);
+            Assert.That(Server.System<SurgerySystem>().TryDoSurgeryStep(patient, torso, surgeon,
+                "SurgeryRoboticOpenShell", "SurgeryStepUnscrewShell", out var error), Is.True, error.ToString());
+        });
+        await Pair.RunTicksSync(60);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<IncisionOpenComponent>(torso), Is.True));
+    }
+
+    [Test]
+    public async Task EmptyHandWithoutPlanWakesPatient()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var user = SSpawnAtPosition("MobHuman", map.GridCoords);
+            var patient = SSpawnAtPosition("MobHuman", map.GridCoords);
+            Assert.That(Server.System<SleepingSystem>().TrySleeping(patient), Is.True);
+            Assert.That(Server.System<SharedInteractionSystem>().InteractHand(user, patient), Is.True);
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(patient), Is.False);
+        });
+    }
 
     [Test]
     public async Task SurgerySkillCanSpeedUpACappedStepWithoutChangingFailureRisk()
@@ -83,7 +121,11 @@ public sealed class SurgeryCavityPortTest : GameTest
         });
         // Completing extraction must release the empty-hand surgery plan.
         await Server.WaitAssertion(() =>
-            Assert.That(Server.System<SharedInteractionSystem>().InteractHand(surgeon, patient), Is.True));
+        {
+            Assert.That(Server.System<SleepingSystem>().TrySleeping(patient), Is.True);
+            Assert.That(Server.System<SharedInteractionSystem>().InteractHand(surgeon, patient), Is.True);
+            Assert.That(SEntMan.HasComponent<SleepingComponent>(patient), Is.True);
+        });
         await Pair.RunTicksSync(60);
         await Server.WaitAssertion(() =>
         {

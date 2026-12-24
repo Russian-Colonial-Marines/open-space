@@ -24,6 +24,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Content.Trauma.Common.Hands;
+using Content.Shared.Movement.Components; // Arcane
 
 namespace Content.Trauma.Shared.Hands;
 
@@ -163,7 +164,8 @@ public sealed partial class PredictedHandsSystem : EntitySystem
         // </Trauma>
 
         var length = direction.Length();
-        var distance = Math.Clamp(length, minDistance, hands.ThrowRange);
+        var range = hands.ThrowRange + (CompOrNull<HerculeanSpineComponent>(player)?.ThrowRangeBonus ?? 0f); // Arcane
+        var distance = Math.Clamp(length, minDistance, range); // Arcane-Edit: hands.ThrowRange > range
         direction *= distance / length;
 
         var throwSpeed = hands.BaseThrowspeed;

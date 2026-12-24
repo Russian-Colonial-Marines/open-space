@@ -7,6 +7,7 @@ using Content.Shared.Hands;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -17,6 +18,7 @@ namespace Content.Arcane.Client.Flight;
 /// </summary>
 public sealed partial class MiliraWingAnimationSystem : EntitySystem
 {
+    internal static readonly ProtoId<ShaderPrototype> TipShader = "ArcaneMiliraWingTips";
     private const string Idle = "milira_wings_idle";
     private const string Lift = "milira_wings_lift";
     private const string Land = "milira_wings_land";
@@ -28,6 +30,9 @@ public sealed partial class MiliraWingAnimationSystem : EntitySystem
 
     private static readonly ResPath OpenRsi = new("/Textures/_Arcane/Mobs/Species/Milira/wings_open.rsi");
     private static readonly ResPath FoldedRsi = new("/Textures/_Arcane/Mobs/Species/Milira/wings.rsi");
+
+    private const string TipMaskSuffix = "_tips";
+    private readonly Dictionary<ResPath, ResPath> _tipSheets = new();
 
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -183,7 +188,9 @@ public sealed partial class MiliraWingAnimationSystem : EntitySystem
 
     private void SetPair(Entity<SpriteComponent?> target, int main, int behind, RSI sheet, string state, float? time = null)
     {
-        SetLayerState(target, main, sheet, state, time == null);
+        var layer = target.Comp!.LayerData[main];
+        var front = layer.ShaderPrototype?.Id == TipShader.Id ? TipSheet(sheet) : sheet;
+        SetLayerState(target, main, front, state, time == null);
         var rearState = state switch
         {
             Unfold => Unfold + "_behind",
@@ -195,11 +202,40 @@ public sealed partial class MiliraWingAnimationSystem : EntitySystem
             _ => BehindState,
         };
         SetLayerState(target, behind, sheet, rearState, time == null);
-        if (time is not { } elapsed)
+        if (time is { } elapsed)
+        {
+            _sprite.LayerSetAnimationTime(target, main, elapsed);
+            _sprite.LayerSetAnimationTime(target, behind, elapsed);
+        }
+    }
+
+    private RSI TipSheet(RSI sheet)
+    {
+        if (!_tipSheets.TryGetValue(sheet.Path, out var tips))
+        {
+            tips = sheet.Path.WithName($"{sheet.Path.FilenameWithoutExtension}{TipMaskSuffix}.rsi");
+            _tipSheets.Add(sheet.Path, tips);
+        }
+        return _resources.GetResource<RSIResource>(tips).RSI;
+    }
+
+    // Both sheets have matching states and timings. Changing a colour must not restart a wing stroke.
+    internal void SetTipMask(SpriteComponent.Layer layer, bool enabled)
+    {
+        if (layer.ActualRsi is not { } sheet)
             return;
 
-        _sprite.LayerSetAnimationTime(target, main, elapsed);
-        _sprite.LayerSetAnimationTime(target, behind, elapsed);
+        var name = sheet.Path.FilenameWithoutExtension;
+        var masked = name.EndsWith(TipMaskSuffix, StringComparison.Ordinal);
+        if (masked == enabled)
+            return;
+
+        var target = enabled ? TipSheet(sheet) :
+            _resources.GetResource<RSIResource>(sheet.Path.WithName($"{name[..^TipMaskSuffix.Length]}.rsi")).RSI;
+        var time = layer.AnimationTime;
+        _sprite.LayerSetRsi(layer, target, layer.State);
+        if (time > 0)
+            _sprite.LayerSetAnimationTime(layer, time);
     }
 
     private void SetLayerState(Entity<SpriteComponent?> target, int index, RSI sheet, RSI.StateId state, bool autoAnimate)

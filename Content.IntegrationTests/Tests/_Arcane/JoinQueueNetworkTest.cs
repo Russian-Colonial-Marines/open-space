@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using System.Diagnostics;
+using System.Text.Json.Nodes;
 using Content.Arcane.Client.JoinQueue;
 using Content.Arcane.Shared.JoinQueue;
 using Content.Goobstation.Common.CCVar;
@@ -13,12 +14,15 @@ using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Players;
 using Content.Shared.Station.Components;
+using Content.Trauma.Client.UserActions;
+using Moq;
 using Robust.Client;
 using Robust.Client.Console;
 using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Server.Player;
+using Robust.Server.ServerStatus;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Localization;
@@ -172,6 +176,7 @@ public sealed class JoinQueueNetworkTest : GameTest
                 Assert.That(initial.Status, Is.EqualTo(SessionStatus.Connected));
                 Assert.That(queue.ActualPlayersCount, Is.EqualTo(1), "The pending admission reserves one slot.");
                 Assert.That(SEntMan.System<ServerGameTicker>().AdmittedPlayerCount, Is.EqualTo(1), "Admission snapshots must not wait for the UI broadcast.");
+                Assert.That(SEntMan.System<ServerGameTicker>().ReportedPlayerCount, Is.EqualTo(2), "Reservation must not double-count a queued session.");
                 cfg.SetCVar(CCVars.SoftMaxPlayers, 0);
             }
             initial.Channel.Disconnect("FIFO reconnect regression");
@@ -199,8 +204,15 @@ public sealed class JoinQueueNetworkTest : GameTest
             Assert.That(replacement!.Status, Is.EqualTo(SessionStatus.InGame), "Reconnect must preserve the first FIFO place.");
             Assert.That(second!.Status, Is.EqualTo(SessionStatus.Connected));
             Assert.That(SEntMan.System<ServerQueue>().ActualPlayersCount, Is.EqualTo(1));
-            Server.ResolveDependency<IConfigurationManager>().SetCVar(CCVars.SoftMaxPlayers, 2);
+            var status = new JsonObject();
+            Mock.Get(Server.ResolveDependency<IStatusHost>()).Raise(host => host.OnStatusRequest += null, status);
+            Assert.That(status["players"]?.GetValue<int>(), Is.EqualTo(2));
         });
+        await WaitClientRealTime(() =>
+                Client.ResolveDependency<IEntityManager>().System<StatusControlSystem>().Info?.PlayerCount == 2,
+            "The in-game status did not show the admitted player and the queued player.");
+
+        await Server.WaitPost(() => Server.ResolveDependency<IConfigurationManager>().SetCVar(CCVars.SoftMaxPlayers, 2));
         await PumpUntil(() => second!.Status == SessionStatus.InGame);
         await other.Client.WaitPost(() => other.Client.ResolveDependency<IClientNetManager>().ClientDisconnect("FIFO cleanup"));
         await PumpUntil(() => second!.Status == SessionStatus.Disconnected);

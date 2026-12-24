@@ -58,20 +58,23 @@ internal sealed class ArrivalAnnouncementPortrait : PanelContainer
         // Only a local preview profile is constructed; no private preferences or loadouts are transmitted.
         var profile = HumanoidCharacterProfile.DefaultWithSpecies(_portrait.Species, _portrait.Sex)
             .WithCharacterAppearance(_portrait.Appearance);
+        var customization = new CharacterCustomization();
         if (_portrait.HairGradient is { } gradient)
         {
-            var customization = new CharacterCustomization
-            {
-                HairGradientEnabled = true,
-                // Avoid collection expressions: List<T> compiles to CollectionsMarshal.SetCount, forbidden in client sandbox.
-                HairGradientColors = new List<Color> { gradient.RootColor, gradient.TipColor },
-                HairGradientStyle = gradient.Style,
-                HairGradientOffset = gradient.Offset,
-            };
-            profile = profile.WithCustomization(customization);
+            customization.HairGradientEnabled = true;
+            // Avoid collection expressions: CollectionsMarshal.SetCount is forbidden in the client sandbox.
+            customization.HairGradientColors = new List<Color> { gradient.RootColor, gradient.TipColor };
+            customization.HairGradientStyle = gradient.Style;
+            customization.HairGradientOffset = gradient.Offset;
         }
 
-        _preview.LoadPreview(profile, job);
+        if (_portrait.WingTipColor is { } tips)
+        {
+            customization.WingTipsEnabled = true;
+            customization.WingTipColor = tips;
+        }
+
+        _preview.LoadPreview(profile.WithCustomization(customization), job);
     }
 
     protected override void VisibilityChanged(bool newVisible)
