@@ -22,6 +22,7 @@ public sealed partial class HandheldRadioSystem : EntitySystem
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
 
     private HandheldRadioPlan _plan = default!;
@@ -45,6 +46,11 @@ public sealed partial class HandheldRadioSystem : EntitySystem
     private void OnStartup(Entity<HandheldRadioTuningComponent> ent, ref ComponentStartup args)
     {
         _meta.AddFlag(ent, MetaDataFlags.ExtraTransformEvents);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<HandheldRadioTuningComponent> ent, ref MapInitEvent args)
+    {
         if (ent.Comp.Frequency == 0)
             ent.Comp.Frequency = _plan.Default(ent.Comp.Profile);
         _pending.Add(ent);
@@ -137,6 +143,14 @@ public sealed partial class HandheldRadioSystem : EntitySystem
 
     private void SyncDevice(Entity<HandheldRadioTuningComponent> ent)
     {
+        // Map/power/pause events can also be raised while a mapper is editing an uninitialized map.
+        // Leave the serialized frequency untouched until the map is initialized.
+        if (!_maps.IsInitialized(Transform(ent).MapUid))
+        {
+            SetIndex(ent.Comp, null);
+            return;
+        }
+
         var band = _plan.Find(ent.Comp.Frequency);
         if (!CanUse(ent, band))
         {

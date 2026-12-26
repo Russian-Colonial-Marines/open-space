@@ -327,6 +327,75 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
     }
 
     [Test]
+    public async Task UninitializedMapPreservesSavedFrequenciesUntilMapInitialization()
+    {
+        MapId map = default;
+        var defaults = new Dictionary<EntityUid, int>();
+        var custom = EntityUid.Invalid;
+
+        try
+        {
+            await Server.WaitAssertion(() =>
+            {
+                var mapUid = MapSystem.CreateMap(out map, runMapInit: false);
+                var coords = new EntityCoordinates(mapUid, Vector2.Zero);
+                Assert.That(MapSystem.IsInitialized(map), Is.False);
+                foreach (var (prototype, frequency) in new[] { (Common, 145), (Security, 225), (Syndicate, 445) })
+                {
+                    var uid = SEntMan.SpawnEntity(prototype, coords);
+                    defaults.Add(uid, frequency);
+                    Assert.That(SEntMan.GetComponent<HandheldRadioTuningComponent>(uid).Frequency, Is.Zero,
+                        $"{prototype} must retain its serialized prototype value before MapInit.");
+                }
+
+                // Simulate a map-saved component override, applied before component startup.
+                var overrides = new ComponentRegistry
+                {
+                    ["HandheldRadioTuning"] = new EntityPrototype.ComponentRegistryEntry(
+                        new HandheldRadioTuningComponent
+                        {
+                            Profile = HandheldRadioProfile.Security,
+                            Frequency = 226
+                        })
+                };
+                custom = SEntMan.SpawnEntity(Security, coords, overrides);
+                Assert.That(SEntMan.GetComponent<HandheldRadioTuningComponent>(custom).Frequency, Is.EqualTo(226));
+            });
+
+            // Device synchronization runs during normal ticks even while the map is uninitialized.
+            await RunTicks(5);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(MapSystem.IsInitialized(map), Is.False);
+                foreach (var uid in defaults.Keys)
+                    Assert.That(SEntMan.GetComponent<HandheldRadioTuningComponent>(uid).Frequency, Is.Zero);
+                Assert.That(SEntMan.GetComponent<HandheldRadioTuningComponent>(custom).Frequency, Is.EqualTo(226));
+                MapSystem.InitializeMap(map);
+            });
+
+            await RunTicks(5);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(MapSystem.IsInitialized(map), Is.True);
+                var radio = SEntMan.System<HandheldRadioSystem>();
+                foreach (var (uid, expected) in defaults)
+                {
+                    Assert.That(SEntMan.GetComponent<HandheldRadioTuningComponent>(uid).Frequency,
+                        Is.EqualTo(expected), "MapInit must materialize the runtime frequency.");
+                    Assert.That(radio.GetState(uid).Frequency, Is.EqualTo(expected));
+                }
+                Assert.That(radio.GetState(custom).Frequency, Is.EqualTo(226));
+                Assert.That(SEntMan.GetComponent<HandheldRadioTuningComponent>(custom).Frequency, Is.EqualTo(226));
+            });
+        }
+        finally
+        {
+            if (map != MapId.Nullspace)
+                await Server.WaitPost(() => MapSystem.DeleteMap(map));
+        }
+    }
+
+    [Test]
     public async Task SecurityOccupancyFollowsRadioWhenItsContainerMovesBetweenMaps()
     {
         var observer = await OpenRadio(Security);

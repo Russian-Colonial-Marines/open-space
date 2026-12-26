@@ -26,7 +26,7 @@ public sealed partial class HandheldRadioTuningComponent : Component
 
     /// <summary>
     /// The currently tuned frequency, initially configured through the prototype.
-    /// A value of zero at startup selects the configured default frequency for <see cref="Profile"/>.
+    /// A value of zero selects the configured default frequency for <see cref="Profile"/> when the map is initialized.
     /// </summary>
     [DataField, ViewVariables]
     public int Frequency { get; set; }
