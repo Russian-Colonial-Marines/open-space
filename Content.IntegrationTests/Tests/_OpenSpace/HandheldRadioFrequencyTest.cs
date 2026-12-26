@@ -1,6 +1,5 @@
 #nullable enable
 using System.Linq;
-using System.Reflection;
 using Content.IntegrationTests.Tests._Arcane;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.OpenSpace.Client.Radio;
@@ -725,89 +724,86 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
     public async Task SnapshotCooldownSurvivesReopeningAndCleansUp()
     {
         var ordinary = await OpenRadio(Common);
+        var cooldown = TimeSpan.FromMilliseconds(250);
         await RunTicks(90);
         await Pair.RunUntilSynced();
         var uid = ToServer(ordinary);
-        var key = (uid, SPlayer);
         HandheldRadioSnapshotProbeComponent probe = default!;
         await Client.WaitAssertion(() => probe = CEntMan.EnsureComponent<HandheldRadioSnapshotProbeComponent>(ToClient(ordinary)));
-        Dictionary<(EntityUid Radio, EntityUid Actor), TimeSpan> limits = default!;
+
         var firstDeadline = TimeSpan.Zero;
         await Server.WaitAssertion(() =>
         {
             // Client retries are unnecessary noise for this narrowly controlled server
-            // lifecycle regression. The explicit local requests still exercise the real
+            // lifecycle regression. Explicit local requests still exercise the real
             // authorization and targeted network response handlers.
             SEntMan.AddComponent<HandheldRadioDropRequestsComponent>(uid);
-            var field = typeof(HandheldRadioSystem).GetField("_nextRequest", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null);
-            limits = (Dictionary<(EntityUid Radio, EntityUid Actor), TimeSpan>)
-                field!.GetValue(SEntMan.System<HandheldRadioSystem>())!;
-            Assert.That(limits.ContainsKey(key), Is.False, "An expired initial budget must have been cleaned up.");
-
+            firstDeadline = Server.Timing.CurTime + cooldown;
             Request();
-            Assert.That(limits.TryGetValue(key, out firstDeadline), Is.True);
-            Assert.That(firstDeadline, Is.EqualTo(Server.Timing.CurTime + TimeSpan.FromMilliseconds(250)));
             SUiSys.CloseUi(uid, Key, SPlayer);
-            Assert.That(limits[key], Is.EqualTo(firstDeadline));
             Assert.That(SUiSys.TryOpenUi(uid, Key, SPlayer), Is.True);
             Request();
             Request();
-            Assert.That(limits[key], Is.EqualTo(firstDeadline));
         });
         await RunTicks(5);
+        await Server.WaitAssertion(() => Assert.That(Server.Timing.CurTime, Is.LessThan(firstDeadline)));
         await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(1),
-            "Rapid close/reopen and explicit request bursts cannot emit additional private snapshots."));
+            "Rapid close/reopen and explicit request bursts cannot emit additional private snapshots before expiry."));
 
-        // The scheduled open snapshot is delivered at expiry and consumes the same budget.
+        // The scheduled open snapshot must reach the client on expiry without an explicit request.
         await AdvancePast(firstDeadline);
         await RunTicks(3);
-        var secondDeadline = TimeSpan.Zero;
+        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(2),
+            "Reopening must eventually receive its own automatic private snapshot."));
+
+        var initialObservedAt = TimeSpan.Zero;
         await Server.WaitAssertion(() =>
         {
-            Assert.That(limits.TryGetValue(key, out secondDeadline), Is.True);
-            Assert.That(secondDeadline, Is.GreaterThan(firstDeadline));
-            Assert.That(secondDeadline, Is.GreaterThan(Server.Timing.CurTime));
+            initialObservedAt = Server.Timing.CurTime;
+            // The automatic snapshot cannot have been sent before the first deadline.
+            // Therefore this request is within its own cooldown even if delivery took a tick.
+            Assert.That(initialObservedAt, Is.GreaterThanOrEqualTo(firstDeadline));
+            Assert.That(initialObservedAt, Is.LessThan(firstDeadline + cooldown));
             Request();
-            Assert.That(limits[key], Is.EqualTo(secondDeadline));
+            Request();
         });
         await RunTicks(5);
         await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(2),
             "The automatic initial snapshot at expiry is itself rate-limited."));
 
-        // Maintenance expires entries rather than accumulating one for each old viewer.
-        await AdvancePast(secondDeadline + TimeSpan.FromMilliseconds(250));
+        // Its emission time is no later than our observation time, so this guarantees expiry.
+        await AdvancePast(initialObservedAt + cooldown);
+        var thirdDeadline = TimeSpan.Zero;
         await Server.WaitAssertion(() =>
         {
-            Assert.That(limits.ContainsKey(key), Is.False);
+            thirdDeadline = Server.Timing.CurTime + cooldown;
             Request();
-            Assert.That(limits.ContainsKey(key), Is.True);
+
+            // Exercise the real detach/reattach events between two explicit requests in the
+            // same server tick. The second request cannot rely on expiration of the first budget.
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, null);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, SPlayer);
+            if (!SUiSys.IsUiOpen(uid, Key, SPlayer))
+                Assert.That(SUiSys.TryOpenUi(uid, Key, SPlayer), Is.True);
+            Assert.That(Server.Timing.CurTime, Is.LessThan(thirdDeadline));
+            Request();
         });
-        await RunTicks(5);
-        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(3),
-            "An explicit request must recover after its cooldown expires."));
+        await RunTicks(3);
+        await Server.WaitAssertion(() => Assert.That(Server.Timing.CurTime, Is.LessThan(thirdDeadline),
+            "The old cooldown must not expire before these private replies arrive."));
+        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(4),
+            "Both the request after expiry and the immediate request after reattachment must receive one private reply."));
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(limits[key], Is.GreaterThan(Server.Timing.CurTime));
-            // The real player detach event is also raised during a disconnect. Reattach
-            // within this same tick to keep the integration test's session intact.
-            Server.PlayerMan.SetAttachedEntity(ServerSession!, null);
-            try
-            {
-                Assert.That(limits.ContainsKey(key), Is.False, "Detach must remove live request budgets.");
-            }
-            finally
-            {
-                Server.PlayerMan.SetAttachedEntity(ServerSession!, SPlayer);
-            }
-            if (!SUiSys.IsUiOpen(uid, Key, SPlayer))
-                Assert.That(SUiSys.TryOpenUi(uid, Key, SPlayer), Is.True);
-            Request();
-            Assert.That(limits.ContainsKey(key), Is.True);
+            // Queue another delayed initial snapshot, then delete the radio before it is due.
+            SUiSys.CloseUi(uid, Key, SPlayer);
+            Assert.That(SUiSys.TryOpenUi(uid, Key, SPlayer), Is.True);
             SEntMan.DeleteEntity(uid);
-            Assert.That(limits.ContainsKey(key), Is.False, "Radio deletion must remove live request budgets.");
         });
+        await AdvancePast(thirdDeadline + cooldown);
+        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(4),
+            "A deleted radio must not publish any delayed initial snapshot."));
 
         void Request() => SEntMan.EventBus.RaiseLocalEvent(uid,
             new HandheldRadioRequestStateMessage { Actor = SPlayer, UiKey = Key });
