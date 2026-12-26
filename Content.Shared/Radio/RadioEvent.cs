@@ -17,7 +17,15 @@ public readonly record struct RadioReceiveEvent(
     ChatMessage LanguageObfuscatedChatMsg,
     LanguagePrototype Language,
     EntityUid RadioSource
-    );
+    ) // Open-Space-Edit: ); > )
+// Open-Space-Start
+{
+    /// <summary>
+    /// Whether this transmission's speaker relay should be omitted from replay chat.
+    /// </summary>
+    public bool SuppressReplay { get; init; }
+}
+// Open-Space-End
 // </Trauma>
 
 /// <summary>
@@ -47,4 +55,12 @@ public record struct RadioSendAttemptEvent(RadioChannelPrototype Channel, Entity
     public readonly RadioChannelPrototype Channel = Channel;
     public readonly EntityUid RadioSource = RadioSource;
     public bool Cancelled = false;
+
+    // Open-Space-Start
+    /// <summary>
+    /// Whether this transmission and its speaker relays should be omitted from replay chat.
+    /// Does not affect delivery to eligible radio receivers or ordinary administration logs.
+    /// </summary>
+    public bool SuppressReplay;
+    // Open-Space-End
 }

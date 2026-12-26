@@ -366,7 +366,8 @@ public abstract partial class SharedChatSystem : EntitySystem
         bool hideLog = false,
         bool checkEmote = true,
         bool ignoreActionBlocker = false,
-        NetUserId? author = null
+        NetUserId? author = null, // Open-Space-Edit: null > null,
+        bool suppressReplay = false // Open-Space
         )
     { }
 
@@ -410,6 +411,7 @@ public abstract partial class SharedChatSystem : EntitySystem
     /// <param name="player">The player doing the speaking.</param>
     /// <param name="nameOverride">The name to use for the speaking entity. Usually this should just be modified via <see cref="TransformSpeakerNameEvent"/>. If this is set, the event will not get raised.</param>
     /// <param name="ignoreActionBlocker">If set to true, action blocker will not be considered for whether an entity can send this message.</param>
+    /// <param name="suppressReplay">Omit the speech relay from replay chat without changing live delivery or admin logs.</param> <!-- Open-Space -->
     public virtual void TrySendInGameICMessage(
         EntityUid source,
         string message,
@@ -422,7 +424,8 @@ public abstract partial class SharedChatSystem : EntitySystem
         bool checkRadioPrefix = true,
         bool ignoreActionBlocker = false,
         Color? colorOverride = null, // Goobstation
-        LanguagePrototype? languageOverride = null) // EE
+        LanguagePrototype? languageOverride = null, // EE // Open-Space-Edit: null) > null,
+        bool suppressReplay = false) // Open-Space
     { }
 
     /// <summary>

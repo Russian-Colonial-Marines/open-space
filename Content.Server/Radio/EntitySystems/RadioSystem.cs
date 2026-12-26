@@ -101,6 +101,21 @@ public sealed partial class RadioSystem : SharedRadioSystem
         if (!_messages.Add(message))
             return;
 
+        // Open-Space-Start: Release the exact feedback-prevention key even if dispatch transforms the speech or throws
+        try
+        {
+            DispatchRadioMessage(messageSource, message, channel, radioSource, escapeMarkup, language);
+        }
+        finally
+        {
+            _messages.Remove(message);
+        }
+    }
+
+    private void DispatchRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel,
+        EntityUid radioSource, bool escapeMarkup, LanguagePrototype language)
+    {
+        // Open-Space-End
         var evt = new TransformSpeakerNameEvent(messageSource, MetaData(messageSource).EntityName);
         RaiseLocalEvent(messageSource, evt);
 
@@ -165,6 +180,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
         RaiseLocalEvent(ref sendAttemptEv);
         RaiseLocalEvent(radioSource, ref sendAttemptEv);
         RaiseLocalEvent(messageSource, ref sendAttemptEv); // Trauma
+        ev = ev with { SuppressReplay = sendAttemptEv.SuppressReplay }; // Open-Space
         var canSend = !sendAttemptEv.Cancelled;
 
         var sourceMapId = Transform(radioSource).MapID;
@@ -206,8 +222,14 @@ public sealed partial class RadioSystem : SharedRadioSystem
         else
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
 
-        _replay.RecordServerMessage(msg); // Einstein Engines - Language
+        // Open-Space-Edit-Start
+        if (!sendAttemptEv.SuppressReplay)
+            _replay.RecordServerMessage(msg); // Einstein Engines - Language
+        // Open-Space-Edit-End
+
+        /* // Open-Space-Edit-Start: Released by the caller's finally block
         _messages.Remove(message);
+        */ // Open-Space-Edit-End
     }
 
     /// <inheritdoc cref="TelecomServerComponent"/>

@@ -1,0 +1,8 @@
+- type: entity
+  parent: [RadioHandheld, BaseSyndicateContraband]
+  id: RadioHandheldSyndicate
+  name: syndicate handheld radio
+  description: A handheld radio for Syndicate agents.
+  components:
+  - type: HandheldRadioTuning
+    profile: Syndicate

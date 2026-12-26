@@ -71,7 +71,8 @@ public sealed partial class ChatSystem
     /// </summary>
     // Trauma - added name and obfuscated strings
     private void SendInVoiceRange(ChatChannel channel, string name, string message, string wrappedMessage, string obfuscated, string obfuscatedWrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null,
-        LanguagePrototype? languageOverride = null, bool checkLOS = false, SpeechVerbPrototype? speech = null, Color? colorOverride = null) // Trauma
+        LanguagePrototype? languageOverride = null, bool checkLOS = false, SpeechVerbPrototype? speech = null, Color? colorOverride = null, // Trauma // Open-Space-Edit: null) > null,
+        bool suppressReplay = false) // Open-Space
     {
         var language = languageOverride ?? _language.GetLanguage(source); // Trauma
         foreach (var (session, data) in GetRecipients(source, VoiceRange))
@@ -102,7 +103,10 @@ public sealed partial class ChatSystem
             // </Trauma>
         }
 
-        _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        // Open-Space-Edit-Start
+        if (!suppressReplay)
+            _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        // Open-Space-Edit-End
     }
 
     /// <summary>

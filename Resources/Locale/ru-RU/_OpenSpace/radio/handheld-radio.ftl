@@ -1,0 +1,26 @@
+os-handheld-radio-title = Ручная рация
+os-handheld-radio-power = Питание
+os-handheld-radio-on = ВКЛ.
+os-handheld-radio-off = ВЫКЛ.
+os-handheld-radio-current = Текущая частота
+os-handheld-radio-new-frequency = Новая частота
+os-handheld-radio-apply = Применить
+os-handheld-radio-occupied = Занятые частоты
+os-handheld-radio-empty = Нет занятых частот.
+os-handheld-radio-offline = Рация выключена.
+os-handheld-radio-reserved = Закрытая
+os-handheld-radio-current-marker = Текущая
+os-handheld-radio-range = Доступные частоты: { $ranges }
+os-handheld-radio-invalid = Введите доступную частоту.
+os-handheld-radio-denied = Не удалось установить указанную частоту.
+os-handheld-radio-row = { $frequency } ({ $count })
+os-handheld-radio-pick-tooltip = Выберите частоту и нажмите «Применить», чтобы переключиться.
+os-handheld-radio-title-security = Рация СБ
+os-handheld-radio-emagged = Взломано ЕМАГом: ограничения частот сняты.
+
+os-handheld-radio-loading = Подключение...
+os-handheld-radio-no-response = Нет ответа. Откройте рацию заново.
+os-handheld-radio-power-denied = Не удалось изменить питание рации.
+os-handheld-radio-emagged-indicator = ВЗЛОМ
+os-handheld-radio-frequency-placeholder = Частота
+os-handheld-radio-no-available-frequencies = Нет доступных частот.

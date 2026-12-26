@@ -27,7 +27,8 @@ public sealed partial class ChatSystem
         LanguagePrototype language, // Trauma
         bool hideLog = false,
         bool ignoreActionBlocker = false,
-        Color? colorOverride = null // Trauma
+        Color? colorOverride = null, // Trauma // Open-Space-Edit: null > null,
+        bool suppressReplay = false // Open-Space
         )
     {
         if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
@@ -87,7 +88,7 @@ public sealed partial class ChatSystem
         // </Trauma>
 
         SendInVoiceRange(ChatChannel.Local, name, message, wrappedMessage, obfuscated, wrappedObfuscated, source, range, // Trauma - added name and obfuscateds
-            languageOverride: language, checkLOS: typeLOS, speech: speech, colorOverride: colorOverride); // Trauma
+            languageOverride: language, checkLOS: typeLOS, speech: speech, colorOverride: colorOverride, suppressReplay: suppressReplay); // Trauma // Open-Space-Edit: colorOverride: colorOverride > colorOverride: colorOverride, suppressReplay: suppressReplay
 
         var ev = new EntitySpokeEvent(source, message, null, false, language); // Trauma - changed second null to false, added language
         RaiseLocalEvent(source, ev, true);
@@ -124,7 +125,8 @@ public sealed partial class ChatSystem
         LanguagePrototype language, // Trauma
         bool hideLog = false,
         bool ignoreActionBlocker = false,
-        Color? colorOverride = null // Trauma
+        Color? colorOverride = null, // Trauma // Open-Space-Edit: null > null,
+        bool suppressReplay = false // Open-Space
         )
     {
         if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
@@ -216,8 +218,13 @@ public sealed partial class ChatSystem
         }
 
         // <Trauma> - make a new replayWrap message with the language for replays
-        var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, message, language, colorOverride);
-        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, replayWrap, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        // Open-Space-Edit-Start
+        if (!suppressReplay)
+        {
+            var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, message, language, colorOverride);
+            _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, replayWrap, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        }
+        // Open-Space-Edit-End
         // </Trauma>
 
         var ev = new EntitySpokeEvent(source, message, channel, true, language); // Arcane-Edit: false > true for whispers
@@ -250,7 +257,8 @@ public sealed partial class ChatSystem
         bool hideLog = false,
         bool checkEmote = true,
         bool ignoreActionBlocker = false,
-        NetUserId? author = null
+        NetUserId? author = null, // Open-Space-Edit: null > null,
+        bool suppressReplay = false // Open-Space
         )
     {
         if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker)
@@ -271,7 +279,7 @@ public sealed partial class ChatSystem
             return;
 
         // Trauma - add name, empty obfuscation strings and checkLOS
-        SendInVoiceRange(ChatChannel.Emotes, name, action, wrappedMessage, "", "", source, range, author, checkLOS: EmoteRespectsLOS);
+        SendInVoiceRange(ChatChannel.Emotes, name, action, wrappedMessage, "", "", source, range, author, checkLOS: EmoteRespectsLOS, suppressReplay: suppressReplay); // Open-Space-Edit: EmoteRespectsLOS > EmoteRespectsLOS, suppressReplay: suppressReplay
         // Arcane-Start
         var emoteSentEv = new EntityEmoteSentEvent(source);
         RaiseLocalEvent(ref emoteSentEv);
