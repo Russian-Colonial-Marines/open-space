@@ -38,10 +38,7 @@ jobs:
       if: steps.filter.outputs.rsi == 'true'
       uses: Trauma-Station/submodule-dependency@v0.2.2
       with:
-        map: |
-          {
-            "QuietToolbox": "RobustToolbox"
-          }
+        map: '{"Space-Toolbox": "RobustToolbox"}' # Open-Space-Edit: QuietToolbox > Space-Toolbox
     - name: Install Python dependencies
       if: steps.filter.outputs.rsi == 'true'
       run: |

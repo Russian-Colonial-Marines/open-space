@@ -92,6 +92,17 @@ public sealed class ConsoleSecurityAndDiscordLinkTest : GameTest
                     {
                         var ok = toolshed.InvokeCommand(shell, payload, null, out _, out var ctx);
                         Assert.That(ok, Is.False);
+                        // Open-Space-Start
+                        Assert.That(ctx.GetErrors().Any(e => e is InputTooLongError), Is.True);
+                        Assert.That(toolshed.GetCompletions(shell, payload), Is.Null);
+                    }
+
+                    // Exercise permission checks separately, below the engine's input length limit.
+                    foreach (var payload in new[] { "explain i 1", "i { i 1 }", "val List<int>" })
+                    {
+                        var ok = toolshed.InvokeCommand(shell, payload, null, out _, out var ctx);
+                        Assert.That(ok, Is.False);
+                        // Open-Space-End
                         Assert.That(ctx.GetErrors().Any(e => e is NoPermissionError), Is.True);
 
                         var completion = toolshed.GetCompletions(shell, payload);
@@ -135,7 +146,10 @@ public sealed class ConsoleSecurityAndDiscordLinkTest : GameTest
             var ok = toolshed.InvokeCommand(conHost.LocalShell, explainBomb, null, out _, out var ctx);
 
             Assert.That(ok, Is.False);
-            Assert.That(ctx.GetErrors().Any(e => e is ToolshedStackLimitError), Is.True);
+            // Open-Space-Edit-Start
+            Assert.That(ctx.GetErrors().Any(e =>
+                e is Robust.Shared.Toolshed.Syntax.ParseNestingTooDeepError or ToolshedStackLimitError), Is.True);
+            // Open-Space-Edit-End
         });
     }
 
