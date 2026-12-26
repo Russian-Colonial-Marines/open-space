@@ -19,6 +19,12 @@
     - !type:DepartmentTimeRequirement
       department: Command
       time: 2.5h
+    - !type:SpeciesRequirement
+      species:
+      - Human
+      - Tajaran
+      - Dwarf
+      - Harpy
   startingGear: HoPGear
   icon: "JobIconHeadOfPersonnel"
   supervisors: job-supervisors-captain

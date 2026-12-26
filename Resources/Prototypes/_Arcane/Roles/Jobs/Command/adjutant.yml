@@ -16,6 +16,14 @@
   - !type:DepartmentTimeRequirement
     department: Command
     time: 3h
+  # Open-Space-Start
+  - !type:SpeciesRequirement
+    species:
+    - Human
+    - Tajaran
+    - Dwarf
+    - Harpy
+  # Open-Space-End
   startingGear: AdjutantGear
   icon: JobIconAdjutant
   supervisors: job-supervisors-command

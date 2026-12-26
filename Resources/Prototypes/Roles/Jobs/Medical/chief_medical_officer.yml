@@ -15,6 +15,12 @@
     - !type:DepartmentTimeRequirement
       department: Medical
       time: 10h
+    - !type:SpeciesRequirement
+      species:
+      - Human
+      - Tajaran
+      - Dwarf
+      - Harpy
   startingGear: CMOGear
   icon: "JobIconChiefMedicalOfficer"
   supervisors: job-supervisors-captain

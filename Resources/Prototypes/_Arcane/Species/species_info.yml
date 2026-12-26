@@ -86,3 +86,20 @@
 - type: speciesInfo
   id: Plasmaman
   category: Unusual
+
+# Open-Space-Start
+- type: speciesInfo
+  id: Demon
+  category: Unusual
+  description: /ServerInfo/_Arcane/SpeciesDescriptions/Demon.xml
+
+- type: speciesInfo
+  id: HumanoidXeno
+  category: Unusual
+  description: /ServerInfo/_Arcane/SpeciesDescriptions/HumanoidXeno.xml
+
+- type: speciesInfo
+  id: Yowie
+  category: Unusual
+  description: /ServerInfo/_Arcane/SpeciesDescriptions/Yowie.xml
+# Open-Space-End

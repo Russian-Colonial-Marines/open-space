@@ -25,10 +25,20 @@
     - !type:RoleTimeRequirement
       role: JobChiefEngineer
       time: 2h
+    # Open-Space-Start
+    - &command_species_requirement
+      !type:SpeciesRequirement
+      species:
+      - Human
+      - Tajaran
+      - Dwarf
+      - Harpy
+    # Open-Space-End
     Quartermaster:
     - !type:DepartmentTimeRequirement
       department: Cargo
       time: 5h
+    - *command_species_requirement # Open-Space
     HeadOfPersonnel:
     - !type:DepartmentTimeRequirement
       department: Civilian
@@ -36,22 +46,27 @@
     - !type:DepartmentTimeRequirement
       department: Service
       time: 5h
+    - *command_species_requirement # Open-Space
     ChiefEngineer:
     - !type:DepartmentTimeRequirement
       department: Engineering
       time: 5h
+    - *command_species_requirement # Open-Space
     ChiefMedicalOfficer:
     - !type:DepartmentTimeRequirement
       department: Medical
       time: 5h
+    - *command_species_requirement # Open-Space
     ResearchDirector:
     - !type:DepartmentTimeRequirement
       department: Science
       time: 5h
+    - *command_species_requirement # Open-Space
     HeadOfSecurity:
     - !type:DepartmentTimeRequirement
       department: Security
       time: 5h
+    - *command_species_requirement # Open-Space
     #Intern
     SecurityCadet:
     - !type:DepartmentTimeRequirement

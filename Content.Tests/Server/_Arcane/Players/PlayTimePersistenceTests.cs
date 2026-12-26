@@ -31,9 +31,8 @@ public sealed class PlayTimePersistenceTests
     {
 #if USE_SYSTEM_SQLITE
         SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlite3());
-#else
-        SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_e_sqlite3());
 #endif
+        // Open-Space-Edit: removed e_sqlite3 provider init (unavailable in Release; matches ModelSqlite.cs)
     }
 
     [TearDown]
