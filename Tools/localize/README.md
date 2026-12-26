@@ -3,6 +3,7 @@
 Use Python 3.11 or newer from the repository root:
 
 ```sh
+git submodule sync RobustToolbox
 git submodule update --init RobustToolbox
 python3 -m pip install -r Tools/localize/requirements.txt
 python3 -m unittest discover -s Tools/localize -p 'test_*.py'

@@ -8,7 +8,7 @@ using Robust.Shared.Console;
 
 namespace Content.Goobstation.Server.Polls;
 
-[AdminCommand(AdminFlags.Admin)]
+[AdminCommand(AdminFlags.GlobalPoll)] // Open-Space-Edit: AdminFlags.Admin > AdminFlags.GlobalPoll
 public sealed partial class CreatePollCommand : LocalizedEntityCommands
 {
     [Dependency] private PollManager _pollManager = default!;

@@ -45,7 +45,7 @@ public sealed partial class PollVotingWindow : FancyWindow
 
     private void RefreshPolls()
     {
-        StatusLabel.Text = Loc.GetString("poll-voting-window-loading");
+        SetStatus("poll-voting-window-loading"); // Open-Space-Edit: resolve again on language change
         _pollManager.RequestActivePolls();
     }
 
@@ -55,24 +55,16 @@ public sealed partial class PollVotingWindow : FancyWindow
 
         if (polls.Count == 0)
         {
-            StatusLabel.Text = Loc.GetString("poll-voting-window-no-polls");
+            SetStatus("os-community-poll-empty"); // Open-Space-Edit: empty active and closed list
             return;
         }
 
+        // Open-Space-Edit-Start: count the actual cards after building the list; use one expiry boundary to sort.
         var now = DateTime.UtcNow;
-        var activeCount = polls.Count(p => p.Active && (!p.EndTime.HasValue || p.EndTime.Value >= now));
-        var closedCount = polls.Count - activeCount;
-
-        if (closedCount > 0)
-            StatusLabel.Text = $"{activeCount} active, {closedCount} closed";
-        else
-            StatusLabel.Text = Loc.GetString("poll-voting-window-polls-count", ("count", polls.Count));
-
         var sortedPolls = polls.OrderBy(p =>
         {
-            var now = DateTime.UtcNow;
-
-            if (!p.Active || p.EndTime < now)
+            if (!p.Active || p.EndTime <= now)
+            // Open-Space-Edit-End
                 return 3;
 
             if (!p.EndTime.HasValue)
@@ -94,6 +86,7 @@ public sealed partial class PollVotingWindow : FancyWindow
                 _pollManager.NotifyPollDisplayed(poll.PollId);
             // Arcane-End
         }
+        SetSummary(); // Open-Space
     }
 
     private void HandlePollUpdated(PollData poll)
@@ -105,6 +98,7 @@ public sealed partial class PollVotingWindow : FancyWindow
                 var votes = _pollManager.GetPlayerVotes(poll.PollId);
                 pollControl.UpdateWithNewData(poll, votes);
                 pollControl.EnableVoting();
+                RefreshVisibleSummary(); // Open-Space
                 break;
             }
         }
@@ -117,6 +111,7 @@ public sealed partial class PollVotingWindow : FancyWindow
             if (child is PollControl pollControl && pollControl.PollId == pollId)
             {
                 pollControl.MarkClosed();
+                RefreshVisibleSummary(); // Open-Space
                 break;
             }
         }
@@ -140,7 +135,7 @@ public sealed partial class PollVotingWindow : FancyWindow
     {
         if (!success && error != null)
         {
-            StatusLabel.Text = Loc.GetString("poll-voting-window-error", ("error", error));
+            SetStatus("poll-voting-window-error", ("error", error)); // Open-Space-Edit: preserve the translated status
 
             foreach (var child in PollsList.Children)
             {
@@ -158,13 +153,14 @@ public sealed partial class PollVotingWindow : FancyWindow
             {
                 pollControl.UpdateWithNewData(poll, votes);
                 pollControl.EnableVoting();
+                RefreshVisibleSummary(); // Open-Space
                 break;
             }
         }
     }
 }
 
-public sealed class PollControl : BoxContainer
+public sealed partial class PollControl : BoxContainer // Open-Space-Edit: partial for owner-local presentation
 {
     private readonly PollManager _pollManager;
     private PollData _poll;
@@ -190,143 +186,15 @@ public sealed class PollControl : BoxContainer
 
     private void BuildUI()
     {
-        var panel = new PanelContainer
-        {
-            StyleClasses = { "AngleRect" },
-            MinHeight = 120
-        };
-
-        AddChild(panel);
-
-        var container = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            Margin = new Thickness(16),
-            SeparationOverride = 12
-        };
-        panel.AddChild(container);
-
-        var headerBox = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 8
-        };
-        container.AddChild(headerBox);
-
-        var titleLabel = new Label
-        {
-            Text = _poll.Title,
-            StyleClasses = { "LabelHeading" },
-            HorizontalExpand = true,
-            FontColorOverride = new Color(0.95f, 0.95f, 1.0f)
-        };
-        headerBox.AddChild(titleLabel);
-
-        var now = DateTime.UtcNow;
-        var isClosed = !_poll.Active || _poll.EndTime < now;
-
-        var statusLabel = new Label
-        {
-            Text = isClosed ? "[CLOSED]" : "[ACTIVE]",
-            StyleClasses = { "LabelSubText" },
-            FontColorOverride = isClosed ? new Color(1.0f, 0.4f, 0.4f) : new Color(0.5f, 1.0f, 0.5f),
-            Margin = new Thickness(8, 0, 0, 0)
-        };
-        headerBox.AddChild(statusLabel);
-
-        var descLabel = new Label
-        {
-            Text = _poll.Description,
-            FontColorOverride = new Color(0.85f, 0.85f, 0.9f),
-            MaxWidth = 600,
-            HorizontalAlignment = Control.HAlignment.Left,
-            StyleClasses = { "LabelSubText" }
-        };
-        container.AddChild(descLabel);
-
-        var metaBox = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 12
-        };
-        container.AddChild(metaBox);
-
-        if (_poll.CreatedByName != null)
-        {
-            var creatorLabel = new Label
-            {
-                Text = "By: " + _poll.CreatedByName,
-                FontColorOverride = new Color(0.6f, 0.7f, 0.9f),
-                StyleClasses = { "LabelSubText" }
-            };
-            metaBox.AddChild(creatorLabel);
-        }
-
-        if (_poll.EndTime.HasValue)
-        {
-            var timeLeft = _poll.EndTime.Value - DateTime.UtcNow;
-            string timeText;
-            if (timeLeft.TotalSeconds > 0)
-            {
-                var days = (int) timeLeft.TotalDays;
-                timeText = days > 0
-                    ? Loc.GetString("poll-control-ends-in-days", ("days", days))
-                    : Loc.GetString("poll-control-ends-in-hours", ("hours", Math.Max(1, (int) timeLeft.TotalHours)));
-            }
-            else
-            {
-                timeText = Loc.GetString("poll-control-ended");
-            }
-
-            var timeLabel = new Label
-            {
-                Text = timeText,
-                FontColorOverride = timeLeft.TotalSeconds > 0 ? new Color(1.0f, 0.9f, 0.3f) : new Color(0.5f, 0.5f, 0.5f),
-                StyleClasses = { "LabelSubText" }
-            };
-            metaBox.AddChild(timeLabel);
-        }
-
-        if (_poll.AllowMultipleChoices)
-        {
-            var multiLabel = new Label
-            {
-                Text = "Multiple Choice",
-                FontColorOverride = new Color(0.5f, 0.8f, 1.0f),
-                StyleClasses = { "LabelSubText" }
-            };
-            metaBox.AddChild(multiLabel);
-        }
-
-        // Arcane-Start
-        _seenLabel = new Label
-        {
-            Text = Loc.GetString("arcane-poll-control-seen-by", ("count", _poll.SeenCount)),
-            FontColorOverride = new Color(0.7f, 0.7f, 0.8f),
-            StyleClasses = { "LabelSubText" }
-        };
-        metaBox.AddChild(_seenLabel);
-        // Arcane-End
-
-        var separator = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            MinHeight = 2,
-            Margin = new Thickness(0, 4, 0, 4)
-        };
-        separator.AddChild(new PanelContainer
-        {
-            HorizontalExpand = true,
-            MinHeight = 1,
-            PanelOverride = new StyleBoxFlat { BackgroundColor = Color.Gray.WithAlpha(0.3f) }
-        });
-        container.AddChild(separator);
+        // Open-Space-Edit-Start: keep visual layout separate from the existing voting handlers.
+        var container = CreateCard();
+        // Open-Space-Edit-End
 
         var totalVotes = _poll.Options.Sum(o => o.VoteCount);
         var optionsContainer = new BoxContainer
         {
             Orientation = LayoutOrientation.Vertical,
-            SeparationOverride = 8
+            SeparationOverride = 3 // Open-Space-Edit: 8 > 3
         };
         container.AddChild(optionsContainer);
 
@@ -355,23 +223,12 @@ public sealed class PollControl : BoxContainer
         var hasVoted = _playerVotes.Any(v => v.OptionId == option.OptionId);
         var percentage = totalVotes > 0 ? (option.VoteCount * 100.0f / totalVotes) : 0;
 
-        var optionPanel = new PanelContainer
-        {
-            StyleClasses = { "AngleRect" },
-            MinHeight = 56,
-            Modulate = hasVoted ? new Color(0.3f, 0.5f, 0.35f) : new Color(0.9f, 0.9f, 0.95f)
-        };
-
-        var optionContainer = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            Margin = new Thickness(12, 10),
-            SeparationOverride = 12
-        };
-        optionPanel.AddChild(optionContainer);
+        // Open-Space-Edit-Start: render results first and align the action at the right edge.
+        var optionContainer = CreateResultRow(option, percentage, out var optionPanel);
+        // Open-Space-Edit-End
 
         var now = DateTime.UtcNow;
-        var isClosed = !_poll.Active || _poll.EndTime < now;
+        var isClosed = IsClosedAt(now); // Open-Space-Edit: share the expiry boundary with the status badge.
 
         if (!isClosed)
         {
@@ -380,6 +237,10 @@ public sealed class PollControl : BoxContainer
             {
                 var checkbox = new CheckBox
                 {
+                    // Open-Space-Start
+                    Text = Loc.GetString(hasVoted ? "os-community-poll-withdraw" : "os-community-poll-vote"),
+                    MinWidth = 116,
+                    // Open-Space-End
                     Pressed = hasVoted,
                     VerticalAlignment = Control.VAlignment.Center
                 };
@@ -387,7 +248,7 @@ public sealed class PollControl : BoxContainer
                 var optionId = option.OptionId;
                 checkbox.OnToggled += args =>
                 {
-                    if (_isVoting)
+                    if (!CanSubmitVote()) // Open-Space-Edit: revalidate the deadline when clipped or stale controls are clicked.
                         return;
 
                     _isVoting = true;
@@ -421,18 +282,21 @@ public sealed class PollControl : BoxContainer
             {
                 var button = new Button
                 {
-                    Text = "Vote",
+                    // Open-Space-Edit-Start: single-choice votes can be changed but not withdrawn.
+                    Text = Loc.GetString(hasVoted ? "os-community-poll-selected" : "os-community-poll-vote"),
+                    StyleClasses = { hasVoted ? "ButtonColorCentralCommandDepartment" : "ButtonColorCommandDepartment" },
+                    // Open-Space-Edit-End
                     ToggleMode = true,
                     Pressed = hasVoted,
                     Group = buttonGroup,
-                    MinWidth = 60,
+                    MinWidth = 116, // Open-Space-Edit: 60 > 116 for Russian and English captions
                     VerticalAlignment = VAlignment.Center
                 };
 
                 var optionId = option.OptionId;
                 button.OnPressed += _ =>
                 {
-                    if (_isVoting)
+                    if (!CanSubmitVote()) // Open-Space-Edit: revalidate the deadline when clipped or stale controls are clicked.
                         return;
 
                     var alreadyVoted = _playerVotes.Any(v => v.OptionId == optionId);
@@ -463,56 +327,14 @@ public sealed class PollControl : BoxContainer
             }
             optionContainer.AddChild(voteControl);
         }
+        // Open-Space-Start: show the player's original choice after voting closes.
+        else if (hasVoted)
+            optionContainer.AddChild(MetaLabel(Loc.GetString("os-community-poll-selected")));
+        // Open-Space-End
 
-        var infoBox = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-            VerticalAlignment = Control.VAlignment.Center,
-            SeparationOverride = 2
-        };
-        optionContainer.AddChild(infoBox);
-
-        var textBox = new BoxContainer
-        {
-            Orientation = LayoutOrientation.Horizontal,
-            SeparationOverride = 8
-        };
-        infoBox.AddChild(textBox);
-
-        var optionLabel = new Label
-        {
-            Text = option.OptionText,
-            HorizontalExpand = true,
-            FontColorOverride = hasVoted ? new Color(0.6f, 1.0f, 0.7f) : new Color(0.95f, 0.95f, 0.98f)
-        };
-        textBox.AddChild(optionLabel);
-
-        var voteLabel = new Label
-        {
-            Text = $"{option.VoteCount} votes ({percentage:F1}%)",
-            FontColorOverride = hasVoted ? new Color(0.5f, 0.9f, 0.6f) : new Color(0.6f, 0.6f, 0.7f),
-            StyleClasses = { "LabelSubText" }
-        };
-        textBox.AddChild(voteLabel);
-
-        var progressBar = new ProgressBar
-        {
-            MinValue = 0,
-            MaxValue = 100,
-            Value = percentage,
-            MinHeight = 8
-        };
-
-        if (hasVoted)
-            progressBar.Modulate = new Color(0.4f, 1.0f, 0.5f);
-        else if (percentage > 0)
-            progressBar.Modulate = new Color(0.5f, 0.7f, 1.0f);
-        else
-            progressBar.Modulate = new Color(0.4f, 0.4f, 0.5f);
-        infoBox.AddChild(progressBar);
-
+        // Open-Space-Edit-Start: CreateResultRow already added the text, count and bar before the action.
         return optionPanel;
+        // Open-Space-Edit-End
     }
 
     public void UpdatePoll(PollData poll)
@@ -529,7 +351,7 @@ public sealed class PollControl : BoxContainer
     public void UpdateSeenCount(int count)
     {
         _poll.SeenCount = Math.Max(_poll.SeenCount, count);
-        _seenLabel.Text = Loc.GetString("arcane-poll-control-seen-by", ("count", _poll.SeenCount));
+        _seenLabel.Text = Loc.GetString("os-community-poll-views", ("count", _poll.SeenCount)); // Open-Space-Edit: seen-by > compact view count
     }
     // Arcane-End
 

@@ -27,6 +27,11 @@
                 <arcane:AdminActionIcon Asset="/Textures/_Arcane/Interface/AdminMenu/roundstart-jobs.png" />
             </cc:CommandButton>
             <!-- Arcane-End -->
+            <!-- Open-Space-Start -->
+            <cc:CommandButton Command="poll_editor" Text="{Loc os-poll-editor-create}">
+                <arcane:AdminActionIcon Asset="/Textures/Objects/Misc/bureaucracy.rsi" State="paper_dotmatrix_words" />
+            </cc:CommandButton>
+            <!-- Open-Space-End -->
             <!-- Arcane-Edit-Start: Add compact icons to the existing action buttons. -->
             <cc:UICommandButton Command="callshuttle" Text="{Loc admin-player-actions-window-shuttle}"
                                 WindowType="{x:Type at:AdminShuttleWindow}">

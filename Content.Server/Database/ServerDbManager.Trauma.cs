@@ -124,7 +124,7 @@ public sealed partial class ServerDbManager
         return RunDbCommand(() => _db.GetAllPollsAsync(includeInactive, cancel));
     }
 
-    public Task UpdatePollStatusAsync(int pollId, bool active, CancellationToken cancel = default)
+    public Task<bool> UpdatePollStatusAsync(int pollId, bool active, CancellationToken cancel = default) // Open-Space-Edit: Task > Task<bool>
     {
         DbWriteOpsMetric.Inc();
         return RunDbCommand(() => _db.UpdatePollStatusAsync(pollId, active, cancel));

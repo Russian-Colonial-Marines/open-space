@@ -63,7 +63,7 @@ namespace Content.Server.Database
         Task<Poll?> GetPollAsync(int pollId, CancellationToken cancel = default);
         Task<List<Poll>> GetActivePollsAsync(CancellationToken cancel = default);
         Task<List<Poll>> GetAllPollsAsync(bool includeInactive = true, CancellationToken cancel = default);
-        Task UpdatePollStatusAsync(int pollId, bool active, CancellationToken cancel = default);
+        Task<bool> UpdatePollStatusAsync(int pollId, bool active, CancellationToken cancel = default); // Open-Space-Edit: Task > Task<bool>
         Task<bool> AddPollVoteAsync(int pollId, int optionId, NetUserId userId, CancellationToken cancel = default);
         Task<bool> RemovePollVoteAsync(int pollId, int optionId, NetUserId userId, CancellationToken cancel = default);
         Task<List<PollVote>> GetPollVotesAsync(int pollId, CancellationToken cancel = default);

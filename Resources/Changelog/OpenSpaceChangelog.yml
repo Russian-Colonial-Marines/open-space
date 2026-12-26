@@ -54,3 +54,19 @@ Entries:
   id: 7
   time: '2026-12-26T11:22:14Z'
   url: https://github.com/Russian-Colonial-Marines/open-space/pull/26
+- author: AL-S
+  changes:
+  - type: Add
+    message: ЕЕЕЕЕЕЕЕЕЕЕЕЕЕ 67 ДВИЖОК ЫЫ14. ЧАТГОБД СДЕЛАЙ СС13 В СС14
+  id: 8
+  time: '2026-12-26T13:47:09Z'
+  url: https://github.com/Russian-Colonial-Marines/open-space/pull/27
+- author: mithail
+  changes:
+  - type: Add
+    message: В меню F7 добавлен редактор создания опросов с предпросмотром и перетаскиванием вариантов ответа.
+  - type: Tweak
+    message: Обновлено оформление и локализация окна опросов сообщества.
+  id: 9
+  time: '2026-12-26T13:51:11Z'
+  url: https://github.com/Russian-Colonial-Marines/open-space/pull/19
