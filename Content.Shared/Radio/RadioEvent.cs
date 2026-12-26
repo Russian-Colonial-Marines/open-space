@@ -47,4 +47,12 @@ public record struct RadioSendAttemptEvent(RadioChannelPrototype Channel, Entity
     public readonly RadioChannelPrototype Channel = Channel;
     public readonly EntityUid RadioSource = RadioSource;
     public bool Cancelled = false;
+
+    // Open-Space-Start
+    /// <summary>
+    /// Whether this transmission should be omitted from the globally recorded radio chat.
+    /// Does not affect delivery to eligible radio receivers or ordinary administration logs.
+    /// </summary>
+    public bool SuppressReplay;
+    // Open-Space-End
 }

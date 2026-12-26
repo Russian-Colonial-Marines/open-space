@@ -415,9 +415,8 @@ public sealed partial class HandheldFrequencyRadioWindow : BaseWindow
         CurrentFrequency.Text = current;
         CurrentFrequency.FontColorOverride = state.Powered ? ActiveFrequencyColor : IdleFrequencyColor;
         CurrentFrequency.FontOverride = FitReadout(current);
-        FrequencyInput.Editable = state.Powered;
-        FrequencyInput.PlaceHolder = RangeText("os-handheld-radio-range", state);
-        FrequencyInput.ToolTip = FrequencyInput.PlaceHolder;
+        FrequencyInput.Editable = state.Powered && state.AllowedRanges.Length != 0;
+        UpdateRangeHint(state.AllowedRanges);
         RenderRows(state);
         RefreshForm();
     }
@@ -618,7 +617,9 @@ public sealed partial class HandheldFrequencyRadioWindow : BaseWindow
         row.Count.FontOverride = _rowSecondaryFont;
     }
 
-    /// <summary>Fits only the receiver to the viewport after the engine has applied queued layout.</summary>
+    /// <summary>
+    /// Fits only the receiver to the viewport after the engine has applied queued layout.
+    /// </summary>
     internal void FitToViewport()
     {
         if (Parent == null || _viewportFitQueued)
@@ -809,11 +810,12 @@ public sealed partial class HandheldFrequencyRadioWindow : BaseWindow
         ApplyButton.Disabled = !CanMutate || !state.Powered || !valid || frequency == state.Frequency;
         ApplyButton.StyleBoxOverride = ApplyButton.Disabled ? _grayKey : _greenKey;
         ApplyButton.Label.FontColorOverride = ApplyButton.Disabled ? MutedTextColor : ReadoutColor;
-        Feedback.Visible = _feedbackKey != null || state.Powered && !valid && FrequencyInput.Text.Length != 0;
+        var noRanges = state.AllowedRanges.Length == 0;
+        Feedback.Visible = _feedbackKey != null || state.Powered && (noRanges || !valid && FrequencyInput.Text.Length != 0);
         FeedbackPanel.Visible = Feedback.Visible;
         if (Feedback.Visible)
         {
-            var error = _feedbackKey is { } key ? Loc.GetString(key) : RangeText("os-handheld-radio-invalid", state);
+            var error = Loc.GetString(_feedbackKey ?? (noRanges ? "os-handheld-radio-no-available-frequencies" : "os-handheld-radio-invalid"));
             Feedback.SetMessage(error, _feedbackKey == LoadingKey ? MutedTextColor : ReservedTextColor);
             FeedbackPanel.ToolTip = error;
         }
@@ -821,12 +823,42 @@ public sealed partial class HandheldFrequencyRadioWindow : BaseWindow
 
     private bool TryGetDraft(out int frequency)
     {
-        return int.TryParse(FrequencyInput.Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out frequency)
-            && _state is { } state && frequency >= state.Minimum && frequency <= state.Maximum;
+        if (!int.TryParse(FrequencyInput.Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out frequency)
+            || _state is not { } state)
+            return false;
+
+        foreach (var range in state.AllowedRanges)
+        {
+            if (frequency >= range.Start && frequency <= range.End)
+                return true;
+        }
+
+        return false;
     }
 
-    private static string RangeText(string key, HandheldRadioUiState state) =>
-        Loc.GetString(key, ("min", Number(state.Minimum)), ("max", Number(state.Maximum)));
+    private void UpdateRangeHint(HandheldRadioFrequencyRange[] ranges)
+    {
+        // This is the viewer-filtered plan, including free frequencies. Do not infer hidden
+        // ranges from occupied rows, or display the server's overall configured bounds.
+        if (ranges.Length == 0)
+        {
+            FrequencyInput.PlaceHolder = string.Empty;
+            FrequencyInput.ToolTip = Loc.GetString("os-handheld-radio-no-available-frequencies");
+            return;
+        }
+
+        var formatted = new string[ranges.Length];
+        for (var i = 0; i < ranges.Length; i++)
+            formatted[i] = FormatRange(ranges[i]);
+        FrequencyInput.ToolTip = Loc.GetString("os-handheld-radio-range", ("ranges", string.Join(", ", formatted)));
+        FrequencyInput.PlaceHolder = formatted.Length == 1 && formatted[0].Length <= 7
+            ? formatted[0]
+            : Loc.GetString("os-handheld-radio-frequency-placeholder");
+    }
+
+    private static string FormatRange(HandheldRadioFrequencyRange range) => range.Start == range.End
+        ? Number(range.Start)
+        : Number(range.Start) + "\u2013" + Number(range.End);
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

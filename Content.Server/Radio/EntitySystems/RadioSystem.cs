@@ -206,7 +206,10 @@ public sealed partial class RadioSystem : SharedRadioSystem
         else
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
 
-        _replay.RecordServerMessage(msg); // Einstein Engines - Language
+        // Open-Space-Edit-Start
+        if (!sendAttemptEv.SuppressReplay)
+            _replay.RecordServerMessage(msg); // Einstein Engines - Language
+        // Open-Space-Edit-End
         _messages.Remove(message);
     }
 

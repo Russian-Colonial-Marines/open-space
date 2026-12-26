@@ -65,17 +65,26 @@ public sealed partial class HandheldRadioSystem
 
     private void OnRequest(Entity<HandheldRadioTuningComponent> ent, ref HandheldRadioRequestStateMessage args)
     {
-        if (args.UiKey is not HandheldRadioUiKey.Key || !CanControl(ent, args.Actor))
+        if (args.UiKey is not HandheldRadioUiKey.Key || !TryBeginSnapshot(ent, args.Actor))
             return;
 
-        var key = (ent.Owner, args.Actor);
-        if (_nextRequest.TryGetValue(key, out var next) && next > _uiTime.CurTime)
-            return;
-
-        _nextRequest[key] = _uiTime.CurTime + InitialSyncInterval;
-        // An explicit retry is a fresh, authorized request even if we've sent an identical
-        // snapshot while the client was not yet ready. Passive refreshes remain change-only.
+        // An authorized client request can replace the queued initial response. If necessary
+        // the client retries after the same cooldown. Passive refreshes remain change-only.
+        _initialSnapshots.Remove((ent.Owner, args.Actor));
         SendChanged(ent, args.Actor, force: true);
+    }
+
+    private bool TryBeginSnapshot(EntityUid radio, EntityUid actor)
+    {
+        var key = (radio, actor);
+        if (_nextRequest.TryGetValue(key, out var next) && next > _uiTime.CurTime)
+            return false;
+        if (!CanControl(radio, actor))
+            return false;
+
+        // Both explicit requests and automatic initial snapshots consume the same budget.
+        _nextRequest[key] = _uiTime.CurTime + InitialSyncInterval;
+        return true;
     }
 
     private void SyncInitialSnapshots()
@@ -86,9 +95,16 @@ public sealed partial class HandheldRadioSystem
         foreach (var key in _initialSnapshots.Where(entry => entry.Value <= _uiTime.CurTime)
                      .Select(entry => entry.Key).ToArray())
         {
+            if (_nextRequest.TryGetValue(key, out var next) && next > _uiTime.CurTime)
+            {
+                _initialSnapshots[key] = next;
+                continue;
+            }
+
             _initialSnapshots.Remove(key);
-            if (CanControl(key.Radio, key.Actor) && TryComp<HandheldRadioTuningComponent>(key.Radio, out var device))
-                SendChanged((key.Radio, device), key.Actor);
+            if (TryComp<HandheldRadioTuningComponent>(key.Radio, out var device)
+                && TryBeginSnapshot(key.Radio, key.Actor))
+                SendChanged((key.Radio, device), key.Actor, force: true);
         }
     }
 
@@ -184,19 +200,18 @@ public sealed partial class HandheldRadioSystem
     {
         // The engine may recreate the client's window while preserving an open server-side BUI.
         ForgetViewers(key => key.Actor == args.Entity);
-        ForgetMutationLimits(key => key.Actor == args.Entity);
+        ForgetLimits(key => key.Actor == args.Entity);
     }
 
     private void ForgetViewer((EntityUid Radio, EntityUid Actor) key)
     {
         _viewers.Remove(key);
-        _nextRequest.Remove(key);
         _initialSnapshots.Remove(key);
     }
 
     private void ForgetViewers(Func<(EntityUid Radio, EntityUid Actor), bool> predicate)
     {
-        foreach (var key in _viewers.Keys.Concat(_nextRequest.Keys).Concat(_initialSnapshots.Keys)
+        foreach (var key in _viewers.Keys.Concat(_initialSnapshots.Keys)
                      .Where(predicate).Distinct().ToArray())
             ForgetViewer(key);
     }
@@ -204,11 +219,13 @@ public sealed partial class HandheldRadioSystem
     private void ForgetViewers(EntityUid radio)
     {
         ForgetViewers(key => key.Radio == radio);
-        ForgetMutationLimits(key => key.Radio == radio);
+        ForgetLimits(key => key.Radio == radio);
     }
 
-    private void ForgetMutationLimits(Func<(EntityUid Radio, EntityUid Actor), bool> predicate)
+    private void ForgetLimits(Func<(EntityUid Radio, EntityUid Actor), bool> predicate)
     {
+        foreach (var key in _nextRequest.Keys.Where(predicate).ToArray())
+            _nextRequest.Remove(key);
         foreach (var key in _nextMutation.Keys.Where(predicate).ToArray())
             _nextMutation.Remove(key);
     }
@@ -231,7 +248,9 @@ public sealed partial class HandheldRadioSystem
                 _ui.CloseUi(key.Radio, Key, key.Actor);
         }
 
-        // Closing and reopening a BUI cannot reset the short mutation cooldown.
+        // Closing and reopening a BUI cannot reset either short cooldown.
+        foreach (var key in _nextRequest.Where(entry => entry.Value <= _uiTime.CurTime).Select(entry => entry.Key).ToArray())
+            _nextRequest.Remove(key);
         foreach (var key in _nextMutation.Where(entry => entry.Value <= _uiTime.CurTime).Select(entry => entry.Key).ToArray())
             _nextMutation.Remove(key);
     }
@@ -250,8 +269,8 @@ public sealed partial class HandheldRadioSystem
         var key = (ent.Owner, actor);
         var state = GetState(ent);
         if (!force && _viewers.TryGetValue(key, out var old) && old.Powered == state.Powered
-            && old.Frequency == state.Frequency && old.Minimum == state.Minimum && old.Maximum == state.Maximum
-            && old.Emagged == state.Emagged
+            && old.Frequency == state.Frequency && old.Emagged == state.Emagged
+            && old.AllowedRanges.AsSpan().SequenceEqual(state.AllowedRanges)
             && old.Frequencies.AsSpan().SequenceEqual(state.Frequencies))
             return;
 
@@ -259,7 +278,9 @@ public sealed partial class HandheldRadioSystem
         _ui.ServerSendUiMessage(ent.Owner, Key, new HandheldRadioSnapshotMessage(state), actor);
     }
 
-    /// <summary>Device-scoped diagnostic snapshot. Does not publish any data to the network.</summary>
+    /// <summary>
+    /// Device-scoped diagnostic snapshot. Does not publish any data to the network.
+    /// </summary>
     public HandheldRadioUiState GetState(EntityUid radio) =>
         GetState((radio, Comp<HandheldRadioTuningComponent>(radio)));
 
@@ -269,8 +290,9 @@ public sealed partial class HandheldRadioSystem
         var local = Transform(ent).MapID;
         var powered = Powered(ent) && _plan.Valid;
         var emagged = _emag.CheckFlag(ent, EmagType.Interaction);
+        var allowedRanges = _plan.GetAllowedRanges(band => CanUse(ent, band));
         if (!powered || local == MapId.Nullspace)
-            return new HandheldRadioUiState(powered, current, _plan.Minimum, _plan.Maximum, [], emagged);
+            return new HandheldRadioUiState(powered, current, allowedRanges, [], emagged);
 
         var visible = new Dictionary<int, HandheldRadioFrequencyRow>();
         bool? localRelay = null;
@@ -299,7 +321,7 @@ public sealed partial class HandheldRadioSystem
             }
         }
 
-        return new HandheldRadioUiState(powered, current, _plan.Minimum, _plan.Maximum,
+        return new HandheldRadioUiState(powered, current, allowedRanges,
             visible.Values.OrderBy(row => row.Frequency).ToArray(), emagged);
     }
 }

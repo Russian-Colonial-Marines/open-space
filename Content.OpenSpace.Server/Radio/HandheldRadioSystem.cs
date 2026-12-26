@@ -12,7 +12,9 @@ using Robust.Shared.Map;
 
 namespace Content.OpenSpace.Server.Radio;
 
-/// <summary>Tunes existing radio microphones and speakers; RadioSystem remains the sole message transport.</summary>
+/// <summary>
+/// Tunes existing radio microphones and speakers; RadioSystem remains the sole message transport.
+/// </summary>
 public sealed partial class HandheldRadioSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
@@ -208,6 +210,11 @@ public sealed partial class HandheldRadioSystem : EntitySystem
             return;
 
         var band = _plan.Find(ent.Comp.Frequency);
+        // Non-default restricted slots are private device-to-device channels. Keep native default
+        // and public radio recordings unchanged, but never publish private transmissions globally.
+        if (band is { Profile: not HandheldRadioProfile.Common } && ent.Comp.Frequency != band.Default)
+            args.SuppressReplay = true;
+
         if (band == null || args.Channel.ID != band.Carrier.Id || !CanUse(ent, band)
             || !Powered(ent) || Transform(ent).MapID == MapId.Nullspace)
             args.Cancelled = true;
@@ -232,11 +239,11 @@ public sealed partial class HandheldRadioSystem : EntitySystem
         }
 
         // Custom slots are device-to-device even when they use the same physical radio carrier.
-        // Public default retains legacy observers; a closed default requires actual channel membership.
+        // Default slots retain native channel membership and the legacy ReceiveAllChannels privilege.
         var txBand = _plan.Find(source!.Frequency);
         if (txBand == null || source.Frequency != txBand.Default
             || !TryComp<ActiveRadioComponent>(args.RadioReceiver, out var active)
-            || !active.Channels.Contains(txBand.Carrier) && !(active.ReceiveAllChannels && txBand.Profile == HandheldRadioProfile.Common))
+            || !active.ReceiveAllChannels && !active.Channels.Contains(txBand.Carrier))
             args.Cancelled = true;
     }
 

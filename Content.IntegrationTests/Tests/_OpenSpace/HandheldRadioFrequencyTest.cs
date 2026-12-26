@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq;
+using System.Reflection;
 using Content.IntegrationTests.Tests._Arcane;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.OpenSpace.Client.Radio;
@@ -11,11 +12,13 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Radio.Components;
 using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Speech;
+using Moq;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared;
 using Robust.Shared.Map;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._OpenSpace;
 
@@ -72,6 +75,27 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         => Assert.That(state.Frequencies.Select(row => (row.Frequency, row.Count, row.Reserved)),
             Is.EqualTo(expected.OrderBy(entry => entry.Frequency)));
 
+    private static HandheldRadioFrequencyRange[] AllowedFor(string prototype, bool emagged)
+    {
+        var ranges = new List<HandheldRadioFrequencyRange> { new(140, 159) };
+        if (emagged || prototype == Security)
+            ranges.Add(new HandheldRadioFrequencyRange(220, 229));
+        if (emagged || prototype == Syndicate)
+            ranges.Add(new HandheldRadioFrequencyRange(440, 449));
+        return ranges.ToArray();
+    }
+
+    private static void AssertAllowed(HandheldRadioUiState state, string prototype, bool emagged)
+        => Assert.That(state.AllowedRanges, Is.EqualTo(AllowedFor(prototype, emagged)));
+
+    private static void AssertRangeHint(HandheldFrequencyRadioWindow window, string prototype, bool emagged)
+    {
+        var ranges = AllowedFor(prototype, emagged);
+        var formatted = string.Join(", ", ranges.Select(range => $"{range.Start}\u2013{range.End}"));
+        var input = window.FindControl<LineEdit>("FrequencyInput");
+        Assert.That(input.ToolTip, Is.EqualTo(Loc.GetString("os-handheld-radio-range", ("ranges", formatted))));
+    }
+
     [Test]
     public async Task TuningAndOccupancyAreFilteredForEachDevice()
     {
@@ -90,6 +114,9 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             security = State(guard).Frequency;
             syndicate = State(syndie).Frequency;
             Assert.That(new[] { common, security, syndicate }.Distinct().Count(), Is.EqualTo(3));
+            AssertAllowed(State(ordinary), Common, false);
+            AssertAllowed(State(guard), Security, false);
+            AssertAllowed(State(syndie), Syndicate, false);
             Rows(State(ordinary), (common, 1, false));
             Rows(State(guard), (common, 1, false), (security, 1, true));
             Rows(State(syndie), (common, 1, false), (syndicate, 1, true));
@@ -166,10 +193,22 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(indicator.Visible, Is.False);
+            AssertRangeHint(targetWindow, prototype, false);
             Assert.That(shell.Texture, Is.SameAs(Client.ResolveDependency<IResourceCache>().GetResource<TextureResource>(normalShell).Texture));
             targetProbe = CEntMan.EnsureComponent<HandheldRadioSnapshotProbeComponent>(ToClient(target));
             otherProbe = CEntMan.EnsureComponent<HandheldRadioSnapshotProbeComponent>(ToClient(other));
             Assert.That(CUiSys.TryGetUiState<BoundUserInterfaceState>(ToClient(target), Key, out _), Is.False);
+        });
+
+        // Request the actual off-state snapshot to prove that allowed ranges are private
+        // device permissions, rather than a list derived from powered occupants.
+        await RunTicks(30);
+        await SendBui(Key, new HandheldRadioRequestStateMessage(), target);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(targetProbe.Snapshots, Is.Not.Empty);
+            Assert.That(targetProbe.Snapshots[^1].Powered, Is.False);
+            AssertAllowed(targetProbe.Snapshots[^1], prototype, false);
         });
 
         // Keep another clean radio subscribed while the target is cracked. Its private
@@ -181,6 +220,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         {
             Assert.That(otherProbe.Snapshots, Is.Not.Empty);
             Assert.That(otherProbe.Snapshots[^1].Emagged, Is.False);
+            AssertAllowed(otherProbe.Snapshots[^1], prototype, false);
             targetProbe.Snapshots.Clear();
             otherProbe.Snapshots.Clear();
         });
@@ -196,6 +236,8 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             clandestine = State(syndie).Frequency;
             defaultFrequency = State(target).Frequency;
             Assert.That(State(target).Emagged, Is.False);
+            AssertAllowed(State(target), prototype, false);
+            AssertAllowed(State(other), prototype, false);
             Assert.That(State(other).Emagged, Is.False);
             var charges = SEntMan.System<SharedChargesSystem>();
             var hack = SEntMan.System<EmagSystem>();
@@ -208,6 +250,8 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Assert.That(State(target).Frequency, Is.EqualTo(defaultFrequency));
             Assert.That(State(target).Powered, Is.False);
             Assert.That(State(target).Emagged, Is.True);
+            AssertAllowed(State(target), prototype, true);
+            AssertAllowed(State(other), prototype, false);
             Assert.That(State(other).Emagged, Is.False);
         });
 
@@ -219,10 +263,12 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         {
             Assert.That(targetProbe.Snapshots, Is.Not.Empty);
             Assert.That(targetProbe.Snapshots[^1].Emagged, Is.True);
+            AssertAllowed(targetProbe.Snapshots[^1], prototype, true);
             Assert.That(targetProbe.Snapshots[^1].Powered, Is.False);
             Assert.That(targetProbe.Snapshots[^1].Frequency, Is.EqualTo(defaultFrequency));
             Assert.That(otherProbe.Snapshots.All(snapshot => !snapshot.Emagged), Is.True);
             Assert.That(indicator.Visible, Is.True);
+            AssertRangeHint(targetWindow, prototype, true);
             Assert.That(indicator.Text, Is.Not.Empty);
             Assert.That(shell.Texture, Is.SameAs(Client.ResolveDependency<IResourceCache>().GetResource<TextureResource>(emaggedShell).Texture));
             Assert.That(CUiSys.TryGetUiState<BoundUserInterfaceState>(ToClient(target), Key, out _), Is.False);
@@ -240,6 +286,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(indicator.Visible, Is.True);
+            AssertRangeHint(targetWindow, prototype, true);
             Assert.That(shell.Texture, Is.SameAs(Client.ResolveDependency<IResourceCache>().GetResource<TextureResource>(emaggedShell).Texture));
         });
         await CloseBui(Key, target);
@@ -251,15 +298,19 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             var cleanWindow = GetWindow<HandheldFrequencyRadioWindow>();
             var cleanIndicator = cleanWindow.FindControl<Label>("EmagIndicator");
             Assert.That(cleanIndicator.Visible, Is.False);
+            AssertRangeHint(cleanWindow, prototype, false);
             var cleanShell = cleanWindow.FindControl<TextureRect>("DeviceShell");
             Assert.That(cleanShell.Texture, Is.SameAs(Client.ResolveDependency<IResourceCache>().GetResource<TextureResource>(normalShell).Texture));
             Assert.That(otherProbe.Snapshots, Is.Not.Empty);
             Assert.That(otherProbe.Snapshots[^1].Emagged, Is.False);
+            AssertAllowed(otherProbe.Snapshots[^1], prototype, false);
         });
         await Server.WaitAssertion(() =>
         {
             Assert.That(State(target).Frequency, Is.EqualTo(clandestine));
             Assert.That(State(target).Emagged, Is.True);
+            AssertAllowed(State(target), prototype, true);
+            AssertAllowed(State(other), prototype, false);
             Assert.That(State(other).Emagged, Is.False);
             Assert.That(State(target).Frequencies.Any(row => row.Frequency == secure && row.Reserved), Is.True);
             Assert.That(State(target).Frequencies.Any(row => row.Frequency == clandestine && row.Reserved), Is.True);
@@ -268,6 +319,8 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
                 checkActionBlocker: false), Is.True);
             Assert.That(State(target).Frequency, Is.EqualTo(clandestine));
             Assert.That(State(target).Emagged, Is.True);
+            AssertAllowed(State(target), prototype, true);
+            AssertAllowed(State(other), prototype, false);
             Assert.That(State(other).Emagged, Is.False);
             Assert.That(State(other).Frequencies.Any(row => row.Frequency == secure), Is.EqualTo(prototype == Security));
             Assert.That(State(other).Frequencies.Any(row => row.Frequency == clandestine), Is.EqualTo(prototype == Syndicate));
@@ -366,6 +419,71 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         await Speak("Echo", 3, 2, 1);
     }
 
+    private static readonly TimeSpan MutationCooldown = TimeSpan.FromMilliseconds(250);
+
+    private sealed class ControlledUiClock(Func<Task> restore) : IAsyncDisposable
+    {
+        public TimeSpan Now;
+
+        public ValueTask DisposeAsync() => new(restore());
+    }
+
+    private async Task<ControlledUiClock> ControlWindowRealTime(HandheldFrequencyRadioWindow window)
+    {
+        var clock = new ControlledUiClock(() => Client.WaitPost(() =>
+        {
+            // No global clock is changed; restore only the live window's dependencies.
+            if (!window.Disposed)
+                Client.InstanceDependencyCollection.InjectDependencies(window, oneOff: true);
+        }));
+        await Client.WaitPost(() =>
+        {
+            var gameTiming = Client.ResolveDependency<IGameTiming>();
+            clock.Now = gameTiming.RealTime;
+            var controlled = new Mock<IGameTiming>();
+            controlled.SetupGet(timing => timing.RealTime).Returns(() => clock.Now);
+            controlled.SetupGet(timing => timing.CurTime).Returns(() => gameTiming.CurTime);
+            controlled.SetupGet(timing => timing.TickPeriod).Returns(() => gameTiming.TickPeriod);
+
+            // Use an independent dependency collection, following the vote timing tests.
+            // Only the radio window sees the deterministic RealTime; the client loop and
+            // network continue to use their real engine timing.
+            var dependencies = IDependencyCollection.CreateFrom(Client.InstanceDependencyCollection);
+            dependencies.RegisterInstance<IGameTiming>(controlled.Object);
+            dependencies.BuildGraph();
+            dependencies.InjectDependencies(window, oneOff: true);
+            Assert.That(dependencies.Resolve<IGameTiming>(), Is.SameAs(controlled.Object));
+            Assert.That(Client.ResolveDependency<IGameTiming>(), Is.SameAs(gameTiming));
+        });
+        return clock;
+    }
+
+    private async Task AdvanceMutationCooldown(ControlledUiClock clock, Button power)
+    {
+        var serverBefore = TimeSpan.Zero;
+        await Server.WaitAssertion(() => serverBefore = Server.Timing.CurTime);
+        await Client.WaitAssertion(() => Assert.That(power.Disabled, Is.True));
+
+        // The server gate is simulation-time based. Advance enough real simulation ticks
+        // to cross its cooldown while the window's injected real-time clock stays frozen.
+        var ticks = (int) Math.Ceiling(MutationCooldown.TotalSeconds / Server.Timing.TickPeriod.TotalSeconds) + 1;
+        await RunTicks(ticks);
+        await Pair.RunUntilSynced();
+        await Server.WaitAssertion(() => Assert.That(Server.Timing.CurTime - serverBefore,
+            Is.GreaterThanOrEqualTo(MutationCooldown)));
+        await Client.WaitAssertion(() => Assert.That(power.Disabled, Is.True,
+            "Server simulation time alone must not release the client cooldown."));
+
+        await Client.WaitPost(() => clock.Now += MutationCooldown - TimeSpan.FromMilliseconds(1));
+        await RunTicks(2);
+        await Client.WaitAssertion(() => Assert.That(power.Disabled, Is.True,
+            "The client remains locked before the real-time cooldown boundary."));
+        await Client.WaitPost(() => clock.Now += TimeSpan.FromMilliseconds(1));
+        await RunTicks(2);
+        await Client.WaitAssertion(() => Assert.That(power.Disabled, Is.False,
+            "The client unlocks at the deterministic cooldown boundary."));
+    }
+
     [Test]
     public async Task PrivateWindowTracksOnlyVisibleRowsAndAppliesAnExplicitDraft()
     {
@@ -386,6 +504,8 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         var window = GetWindow<HandheldFrequencyRadioWindow>();
         var draft = window.FindControl<LineEdit>("FrequencyInput");
         var apply = window.FindControl<Button>("ApplyButton");
+        var power = window.FindControl<Button>("PowerButton");
+        await using var clock = await ControlWindowRealTime(window);
         var current = window.FindControl<Label>("CurrentFrequency");
         var list = window.FindControl<BoxContainer>("FrequencyList");
         var feedback = window.FindControl<RichTextLabel>("Feedback");
@@ -409,9 +529,18 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             draft.SetText("oops", true);
             Assert.That(apply.Disabled, Is.True);
             Assert.That(feedback.Visible, Is.True);
+            AssertRangeHint(window, Common, false);
+            var invalid = feedback.Visible;
             draft.SetText(restricted.ToString(), true);
-            Assert.That(apply.Disabled, Is.False);
+            Assert.That(apply.Disabled, Is.True, "A known restricted number is outside this device's disclosed plan.");
+            Assert.That(feedback.Visible, Is.EqualTo(invalid));
+            draft.SetText("200", true);
+            Assert.That(apply.Disabled, Is.True, "An unassigned number is rejected locally in the same way.");
+            Assert.That(feedback.Visible, Is.EqualTo(invalid));
             Assert.That(current.Text, Is.EqualTo(common.ToString()));
+            draft.SetText((common + 1).ToString(), true);
+            Assert.That(apply.Disabled, Is.False);
+            Assert.That(feedback.Visible, Is.False);
         });
 
         await ClickControl(apply);
@@ -419,21 +548,20 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         await Pair.RunUntilSynced();
         await Client.WaitAssertion(() =>
         {
-            Assert.That(feedback.Visible, Is.True);
-            Assert.That(current.Text, Is.EqualTo(common.ToString()));
+            Assert.That(feedback.Visible, Is.False);
+            Assert.That(current.Text, Is.EqualTo((common + 1).ToString()));
             Assert.That(list.ChildCount, Is.EqualTo(1));
-            draft.SetText((common + 1).ToString(), true);
+            draft.SetText((common + 2).ToString(), true);
+            Assert.That(apply.Disabled, Is.True, "Client cooldown must temporarily block a valid new draft.");
         });
-        await Task.Delay(300);
-        await RunTicks(3);
+        await AdvanceMutationCooldown(clock, power);
         await ClickControl(apply);
         await RunTicks(20);
         await Pair.RunUntilSynced();
         await Client.WaitAssertion(() =>
-            Assert.That(current.Text, Is.EqualTo((common + 1).ToString())));
+            Assert.That(current.Text, Is.EqualTo((common + 2).ToString())));
 
-        await Task.Delay(300);
-        await RunTicks(3);
+        await AdvanceMutationCooldown(clock, power);
         await ClickControl(window.FindControl<Button>("PowerButton"));
         await RunTicks(20);
         await Pair.RunUntilSynced();
@@ -442,7 +570,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Assert.That(draft.Editable, Is.False);
             Assert.That(list.ChildCount, Is.Zero);
             Assert.That(window.FindControl<RichTextLabel>("EmptyMessage").Visible, Is.True);
-            Assert.That(current.Text, Is.EqualTo((common + 1).ToString()));
+            Assert.That(current.Text, Is.EqualTo((common + 2).ToString()));
         });
         await CloseBui(Key, ordinary);
         await Pair.RunUntilSynced();
@@ -492,6 +620,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         var radio = await OpenRadio(Security);
         await Power(radio, true);
         EntityUid native = default;
+        EntityUid observer = default;
         var secure = 0;
         await Server.WaitAssertion(() =>
         {
@@ -501,9 +630,18 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             SEntMan.AddComponent<ActiveRadioComponent>(native).Channels.Add("Security");
             SEntMan.AddComponent<P09RadioProbeComponent>(native).ExpectedSource = ToServer(radio);
             SEntMan.AddComponent<P09RadioProbeComponent>(ToServer(radio)).ExpectedSource = native;
+            // Existing privileged observers receive all native channels without listing
+            // them individually, but must not receive isolated numeric subfrequencies.
+            observer = SEntMan.SpawnAtPosition(null, ToServer(PlayerCoords));
+            SEntMan.AddComponent<TelecomExemptComponent>(observer);
+            var observerRadio = SEntMan.AddComponent<ActiveRadioComponent>(observer);
+            observerRadio.ReceiveAllChannels = true;
+            Assert.That(observerRadio.Channels, Is.Empty);
+            SEntMan.AddComponent<P09RadioProbeComponent>(observer).ExpectedSource = ToServer(radio);
 
             Exchange("Default outbound", "Default inbound");
             Assert.That(SEntMan.GetComponent<P09RadioProbeComponent>(native).Messages, Has.Count.EqualTo(1));
+            Assert.That(SEntMan.GetComponent<P09RadioProbeComponent>(observer).Messages, Has.Count.EqualTo(1));
             Assert.That(Comp<P09RadioProbeComponent>(radio).Messages, Has.Count.EqualTo(1));
         });
 
@@ -513,6 +651,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Assert.That(State(radio).Frequency, Is.EqualTo(secure + 1));
             Exchange("Other slot outbound", "Other slot inbound");
             Assert.That(SEntMan.GetComponent<P09RadioProbeComponent>(native).Messages, Has.Count.EqualTo(1));
+            Assert.That(SEntMan.GetComponent<P09RadioProbeComponent>(observer).Messages, Has.Count.EqualTo(1));
             Assert.That(Comp<P09RadioProbeComponent>(radio).Messages, Has.Count.EqualTo(1));
         });
 
@@ -553,6 +692,8 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Assert.That(probe.Snapshots, Is.Not.Empty);
             Assert.That(probe.Snapshots[^1].Frequency, Is.EqualTo(frequency));
             Assert.That(probe.Snapshots[^1].Powered, Is.False);
+            AssertAllowed(probe.Snapshots[^1], Common, false);
+            AssertRangeHint(window, Common, false);
             Assert.That(current.Text, Is.EqualTo(frequency.ToString()));
             Assert.That(power.Disabled, Is.False);
             Assert.That(window.FindControl<LineEdit>("FrequencyInput").Editable, Is.False);
@@ -578,6 +719,106 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Rows(result.State, (frequency, 1, false));
             Assert.That(window.FindControl<LineEdit>("FrequencyInput").Editable, Is.True);
         });
+    }
+
+    [Test]
+    public async Task SnapshotCooldownSurvivesReopeningAndCleansUp()
+    {
+        var ordinary = await OpenRadio(Common);
+        await RunTicks(90);
+        await Pair.RunUntilSynced();
+        var uid = ToServer(ordinary);
+        var key = (uid, SPlayer);
+        HandheldRadioSnapshotProbeComponent probe = default!;
+        await Client.WaitAssertion(() => probe = CEntMan.EnsureComponent<HandheldRadioSnapshotProbeComponent>(ToClient(ordinary)));
+        Dictionary<(EntityUid Radio, EntityUid Actor), TimeSpan> limits = default!;
+        var firstDeadline = TimeSpan.Zero;
+        await Server.WaitAssertion(() =>
+        {
+            // Client retries are unnecessary noise for this narrowly controlled server
+            // lifecycle regression. The explicit local requests still exercise the real
+            // authorization and targeted network response handlers.
+            SEntMan.AddComponent<HandheldRadioDropRequestsComponent>(uid);
+            var field = typeof(HandheldRadioSystem).GetField("_nextRequest", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null);
+            limits = (Dictionary<(EntityUid Radio, EntityUid Actor), TimeSpan>)
+                field!.GetValue(SEntMan.System<HandheldRadioSystem>())!;
+            Assert.That(limits.ContainsKey(key), Is.False, "An expired initial budget must have been cleaned up.");
+
+            Request();
+            Assert.That(limits.TryGetValue(key, out firstDeadline), Is.True);
+            Assert.That(firstDeadline, Is.EqualTo(Server.Timing.CurTime + TimeSpan.FromMilliseconds(250)));
+            SUiSys.CloseUi(uid, Key, SPlayer);
+            Assert.That(limits[key], Is.EqualTo(firstDeadline));
+            Assert.That(SUiSys.TryOpenUi(uid, Key, SPlayer), Is.True);
+            Request();
+            Request();
+            Assert.That(limits[key], Is.EqualTo(firstDeadline));
+        });
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(1),
+            "Rapid close/reopen and explicit request bursts cannot emit additional private snapshots."));
+
+        // The scheduled open snapshot is delivered at expiry and consumes the same budget.
+        await AdvancePast(firstDeadline);
+        await RunTicks(3);
+        var secondDeadline = TimeSpan.Zero;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(limits.TryGetValue(key, out secondDeadline), Is.True);
+            Assert.That(secondDeadline, Is.GreaterThan(firstDeadline));
+            Assert.That(secondDeadline, Is.GreaterThan(Server.Timing.CurTime));
+            Request();
+            Assert.That(limits[key], Is.EqualTo(secondDeadline));
+        });
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(2),
+            "The automatic initial snapshot at expiry is itself rate-limited."));
+
+        // Maintenance expires entries rather than accumulating one for each old viewer.
+        await AdvancePast(secondDeadline + TimeSpan.FromMilliseconds(250));
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(limits.ContainsKey(key), Is.False);
+            Request();
+            Assert.That(limits.ContainsKey(key), Is.True);
+        });
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(probe.Snapshots, Has.Count.EqualTo(3),
+            "An explicit request must recover after its cooldown expires."));
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(limits[key], Is.GreaterThan(Server.Timing.CurTime));
+            // The real player detach event is also raised during a disconnect. Reattach
+            // within this same tick to keep the integration test's session intact.
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, null);
+            try
+            {
+                Assert.That(limits.ContainsKey(key), Is.False, "Detach must remove live request budgets.");
+            }
+            finally
+            {
+                Server.PlayerMan.SetAttachedEntity(ServerSession!, SPlayer);
+            }
+            if (!SUiSys.IsUiOpen(uid, Key, SPlayer))
+                Assert.That(SUiSys.TryOpenUi(uid, Key, SPlayer), Is.True);
+            Request();
+            Assert.That(limits.ContainsKey(key), Is.True);
+            SEntMan.DeleteEntity(uid);
+            Assert.That(limits.ContainsKey(key), Is.False, "Radio deletion must remove live request budgets.");
+        });
+
+        void Request() => SEntMan.EventBus.RaiseLocalEvent(uid,
+            new HandheldRadioRequestStateMessage { Actor = SPlayer, UiKey = Key });
+
+        async Task AdvancePast(TimeSpan deadline)
+        {
+            var remaining = TimeSpan.Zero;
+            await Server.WaitAssertion(() => remaining = deadline - Server.Timing.CurTime);
+            var ticks = Math.Max(1, (int) Math.Ceiling(remaining.TotalSeconds / Server.Timing.TickPeriod.TotalSeconds) + 1);
+            await RunTicks(ticks);
+        }
     }
 
     [Test]
@@ -659,6 +900,25 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Assert.That(CUiSys.TryGetUiState<BoundUserInterfaceState>(ToClient(ordinary), Key, out _), Is.False);
         });
 
+        // The server must still reject a crafted direct request for an unavailable
+        // frequency. Its result exposes the same permitted plan and state for a closed
+        // number and an unassigned number; the request ID is the only distinction.
+        await RunTicks(30);
+        await SendBui(Key, new HandheldRadioTuneMessage(200, 109), ordinary);
+        await Client.WaitAssertion(() =>
+        {
+            var closed = firstProbe.Mutations.Single(result => result.RequestId == 104);
+            var unassigned = firstProbe.Mutations.Single(result => result.RequestId == 109);
+            Assert.That(closed.Accepted, Is.False);
+            Assert.That(unassigned.Accepted, Is.False);
+            AssertAllowed(closed.State, Common, false);
+            AssertAllowed(unassigned.State, Common, false);
+            Assert.That(unassigned.State.Frequency, Is.EqualTo(closed.State.Frequency));
+            Assert.That(unassigned.State.Powered, Is.EqualTo(closed.State.Powered));
+            Assert.That(unassigned.State.Emagged, Is.EqualTo(closed.State.Emagged));
+            Assert.That(unassigned.State.Frequencies, Is.EqualTo(closed.State.Frequencies));
+        });
+
         // Closing and reopening within the same simulation tick must not bypass the cooldown.
         await RunTicks(30);
         await Server.WaitAssertion(() =>
@@ -684,6 +944,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
         var draft = window.FindControl<LineEdit>("FrequencyInput");
         var apply = window.FindControl<Button>("ApplyButton");
         var power = window.FindControl<Button>("PowerButton");
+        await using var clock = await ControlWindowRealTime(window);
         var current = window.FindControl<Label>("CurrentFrequency");
         var feedback = window.FindControl<RichTextLabel>("Feedback");
         HandheldRadioUiState initial = default!;
@@ -742,8 +1003,7 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             new HandheldRadioMutationResultMessage(requestId, true, observed), SPlayer));
         await RunTicks(15);
         await Pair.RunUntilSynced();
-        await Task.Delay(300);
-        await RunTicks(5);
+        await AdvanceMutationCooldown(clock, power);
         await Client.WaitAssertion(() =>
         {
             Assert.That(power.Disabled, Is.False, "Only the matching result may release the pending command.");
@@ -766,6 +1026,29 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
             Assert.That(feedback.Visible, Is.False);
             Assert.That(apply.Disabled, Is.False);
         });
+
+        // A genuine matching denial of a well-formed authorized draft can still occur
+        // if authority changed since the UI advertised it. It must show neutral feedback.
+        await ClickControl(apply);
+        await RunTicks(15);
+        var deniedId = 0;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(blocker.RequestIds, Has.Count.EqualTo(2));
+            deniedId = blocker.RequestIds[^1];
+            Assert.That(deniedId, Is.Not.EqualTo(requestId));
+        });
+        await Server.WaitPost(() => SUiSys.ServerSendUiMessage(ToServer(ordinary), Key,
+            new HandheldRadioMutationResultMessage(deniedId, false, observed), SPlayer));
+        await RunTicks(15);
+        await Pair.RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(current.Text, Is.EqualTo(desired.ToString()));
+            Assert.That(draft.Text, Is.EqualTo((desired + 1).ToString()));
+            Assert.That(feedback.Visible, Is.True);
+        });
+        await AdvanceMutationCooldown(clock, power);
     }
 
     [Test]
@@ -960,7 +1243,9 @@ public sealed class HandheldRadioFrequencyTest : InteractionTest
     }
 }
 
-/// <summary>Observes delivered BUI messages on the client entity without accessing the window's private state.</summary>
+/// <summary>
+///     Observes delivered BUI messages on the client entity without accessing the window's private state.
+/// </summary>
 [RegisterComponent]
 public sealed partial class HandheldRadioSnapshotProbeComponent : Component
 {
@@ -968,14 +1253,18 @@ public sealed partial class HandheldRadioSnapshotProbeComponent : Component
     public readonly List<HandheldRadioMutationResultMessage> Mutations = new();
 }
 
-/// <summary>Simulates lost initial client requests on one test radio, without changing production input validation.</summary>
+/// <summary>
+///     Simulates lost initial client requests on one test radio, without changing production input validation.
+/// </summary>
 [RegisterComponent]
 public sealed partial class HandheldRadioDropRequestsComponent : Component
 {
     public int Count;
 }
 
-/// <summary>Lets a client-protocol test hold an actual command until it sends explicit simulated replies.</summary>
+/// <summary>
+///     Lets a client-protocol test hold an actual command until it sends explicit simulated replies.
+/// </summary>
 [RegisterComponent]
 public sealed partial class HandheldRadioBlockMutationComponent : Component
 {

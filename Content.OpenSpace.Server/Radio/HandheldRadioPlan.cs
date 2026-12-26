@@ -1,12 +1,15 @@
 using System.Globalization;
 using System.Linq;
+using Content.OpenSpace.Shared.Radio;
 using Content.Shared.Radio;
 using Robust.Shared.Configuration;
 
 namespace Content.OpenSpace.Server.Radio;
 
-/// <summary>Server startup configuration. A band has a default followed by its channel ranges.
-/// Unassigned numbers are intentional: an unavailable number does not identify a reserved channel.</summary>
+/// <summary>
+/// Server startup configuration. A band has a default followed by its channel ranges.
+/// Unassigned numbers are intentional: an unavailable number does not identify a reserved channel.
+/// </summary>
 [CVarDefs]
 public sealed class HandheldRadioCVars
 {
@@ -68,6 +71,22 @@ internal sealed class HandheldRadioPlan
 
     public int Default(HandheldRadioProfile profile) =>
         Valid && _bands.TryGetValue(profile, out var band) ? band.Default : 0;
+
+    /// <summary>
+    /// Exposes only the configured ranges authorized by the device's server-side access check,
+    /// sorted by frequency without revealing the identities or bounds of inaccessible bands.
+    /// </summary>
+    public HandheldRadioFrequencyRange[] GetAllowedRanges(Func<Band, bool> canUse)
+    {
+        if (!Valid)
+            return [];
+
+        return _ranges
+            .Where(range => canUse(range.Band))
+            .OrderBy(range => range.Start)
+            .Select(range => new HandheldRadioFrequencyRange(range.Start, range.End))
+            .ToArray();
+    }
 
     public Band? Find(int frequency)
     {
