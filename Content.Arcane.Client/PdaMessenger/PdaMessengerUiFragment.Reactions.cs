@@ -13,7 +13,7 @@ public sealed partial class PdaMessengerUiFragment
     private static readonly (string Path, UIBox2 Ink)[] ReactionArt =
     [
         ("/Textures/Interface/Emotes/clap.png", new UIBox2(1, 4, 25, 25)),
-        ("/Textures/_Arcane/Interface/ErpPanel/heart_icon.png", new UIBox2(1, 0, 32, 32)),
+        ("/Textures/_Arcane/Interface/heartIcon.png", new UIBox2(2, 2, 18, 18)), // Open-Space-Edit: Use the existing heart icon instead of the removed ERP asset.
         ("/Textures/Interface/Emotes/laugh.png", new UIBox2(5, 4, 27, 26)),
         ("/Textures/_Goobstation/Interface/Emotes/scream.png", new UIBox2(4, 4, 28, 26)),
         ("/Textures/Interface/Emotes/cry.png", new UIBox2(5, 4, 27, 26)),
