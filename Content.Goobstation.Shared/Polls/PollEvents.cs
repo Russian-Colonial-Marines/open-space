@@ -14,6 +14,7 @@ public sealed class MsgRequestActivePolls : NetMessage
 public sealed class MsgActivePollsResponse : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
+    public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
     public List<PollData> Polls { get; set; } = new();
     // Arcane-Start
     public List<int> SeenPollIds { get; set; } = new();
@@ -157,6 +158,7 @@ public sealed class MsgRequestPollDetails : NetMessage
 public sealed class MsgPollDetailsResponse : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
+    public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
     public PollData? Poll { get; set; }
     public List<PollVoteData> PlayerVotes { get; set; } = new();
 
@@ -242,6 +244,7 @@ public sealed class MsgRemovePollVote : NetMessage
 public sealed class MsgPollVoteResponse : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
+    public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
     public int PollId { get; set; } // Arcane
     public bool Success { get; set; }
     public string? ErrorMessage { get; set; }
@@ -321,6 +324,7 @@ public sealed class MsgPollVoteResponse : NetMessage
 public sealed class MsgPollUpdated : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
+    public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
     public PollData Poll { get; set; } = default!;
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
@@ -336,6 +340,7 @@ public sealed class MsgPollUpdated : NetMessage
 public sealed class MsgPollClosed : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
+    public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
     public int PollId { get; set; }
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)

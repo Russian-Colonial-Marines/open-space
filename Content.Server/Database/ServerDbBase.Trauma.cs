@@ -235,21 +235,41 @@ public abstract partial class ServerDbBase
         return await query.OrderByDescending(p => p.StartTime).ToListAsync(cancel);
     }
 
-    public async Task UpdatePollStatusAsync(int pollId, bool active, CancellationToken cancel = default)
+    public async Task<bool> UpdatePollStatusAsync(int pollId, bool active, CancellationToken cancel = default) // Open-Space-Edit: Task > Task<bool>
     {
         await using var db = await GetDb(cancel);
 
-        var poll = await db.DbContext.Polls.SingleOrDefaultAsync(p => p.Id == pollId, cancel);
-        if (poll == null)
-            return;
-
-        poll.Active = active;
-        await db.DbContext.SaveChangesAsync(cancel);
+        // Open-Space-Edit-Start: Closing takes a write lock on the same row as vote mutations and returns whether it exists.
+        return await db.DbContext.Polls
+            .Where(p => p.Id == pollId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.Active, active), cancel) > 0;
+        // Open-Space-Edit-End
     }
+
+    // Open-Space-Start
+    private static async Task<bool> LockPollForMutationAsync(ServerDbContext context, int pollId, CancellationToken cancel)
+    {
+        // SQLite's write transaction is already acquired by BeginTransactionAsync.
+        if (!context.Database.IsNpgsql())
+            return true;
+
+        // A missing PostgreSQL row cannot be locked. Reject it here rather than letting a
+        // concurrent poll insert become visible to the following query without a held row lock.
+        var locked = await context.Database.SqlQuery<int>(
+            $"""SELECT polls_id AS "Value" FROM polls WHERE polls_id = {pollId} FOR UPDATE""")
+            .ToListAsync(cancel);
+        return locked.Count == 1;
+    }
+    // Open-Space-End
 
     public async Task<bool> AddPollVoteAsync(int pollId, int optionId, NetUserId userId, CancellationToken cancel = default)
     {
         await using var db = await GetDb(cancel);
+        // Open-Space-Start
+        await using var transaction = await db.DbContext.Database.BeginTransactionAsync(cancel);
+        if (!await LockPollForMutationAsync(db.DbContext, pollId, cancel))
+            return false;
+        // Open-Space-End
 
         var poll = await db.DbContext.Polls
             .Include(p => p.Options)
@@ -258,7 +278,7 @@ public abstract partial class ServerDbBase
         if (poll?.Active != true)
             return false;
 
-        if (poll.EndTime < DateTime.UtcNow)
+        if (poll.EndTime <= DateTime.UtcNow) // Open-Space-Edit: < > <=
             return false;
 
         if (!poll.Options.Any(o => o.Id == optionId))
@@ -279,31 +299,48 @@ public abstract partial class ServerDbBase
             db.DbContext.PollVotes.RemoveRange(existingVotes);
         }
 
+        // Open-Space-Start
+        var votedAt = DateTime.UtcNow;
+        if (poll.EndTime <= votedAt)
+            return false;
+        // Open-Space-End
+
         var vote = new PollVote
         {
             PollId = pollId,
             PollOptionId = optionId,
             PlayerUserId = userId.UserId,
-            VotedAt = DateTime.UtcNow
+            VotedAt = votedAt // Open-Space-Edit: DateTime.UtcNow > votedAt
         };
 
         db.DbContext.PollVotes.Add(vote);
         await db.DbContext.SaveChangesAsync(cancel);
+        await transaction.CommitAsync(cancel); // Open-Space
         return true;
     }
 
     public async Task<bool> RemovePollVoteAsync(int pollId, int optionId, NetUserId userId, CancellationToken cancel = default)
     {
         await using var db = await GetDb(cancel);
+        // Open-Space-Start
+        await using var transaction = await db.DbContext.Database.BeginTransactionAsync(cancel);
+        if (!await LockPollForMutationAsync(db.DbContext, pollId, cancel))
+            return false;
+
+        var poll = await db.DbContext.Polls.SingleOrDefaultAsync(p => p.Id == pollId, cancel);
+        if (poll?.Active != true || poll.EndTime <= DateTime.UtcNow)
+            return false;
+        // Open-Space-End
 
         var vote = await db.DbContext.PollVotes
             .FirstOrDefaultAsync(v => v.PollId == pollId && v.PollOptionId == optionId && v.PlayerUserId == userId.UserId, cancel);
 
-        if (vote == null)
+        if (vote == null || poll.EndTime <= DateTime.UtcNow) // Open-Space-Edit: vote exists > vote exists and poll has not ended
             return false;
 
         db.DbContext.PollVotes.Remove(vote);
         await db.DbContext.SaveChangesAsync(cancel);
+        await transaction.CommitAsync(cancel); // Open-Space
         return true;
     }
 

@@ -6,6 +6,7 @@ using Content.Goobstation.Server.Polls;
 using Content.Goobstation.Server.Redial;
 using Content.Goobstation.Server.ServerCurrency;
 using Content.Goobstation.Shared.JumpScare;
+using Content.Server.Polls; // Open-Space
 
 namespace Content.Goobstation.Server.IoC;
 
@@ -17,5 +18,6 @@ internal static class ServerGoobContentIoC
         instance.Register<PollManager>();
         instance.Register<IFullScreenImageJumpscare, ServerFullScreenImageJumpscare>();
         instance.Register<ICommonCurrencyManager, ServerCurrencyManager>();
+        instance.Register<IGlobalPollPublisher, GlobalPollPublisher>(); // Open-Space
     }
 }
