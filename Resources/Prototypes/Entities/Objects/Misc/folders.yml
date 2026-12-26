@@ -376,7 +376,7 @@
         whitelist:
           tags:
           - Write
-        insertOnInteract: false
+        insertOnInteract: true # Arcane-Edit: false > true
   - type: Item
     sprite: Objects/Misc/clipboard.rsi
     size: Small
@@ -388,7 +388,20 @@
     materialComposition: # half of autolathe printing cost
       Wood: 50
       Steel: 25
+  # Arcane-Start
+  - type: PaperClipboard
+  - type: ActivatableUI
+    key: enum.PaperClipboardUiKey.Key
+    verbText: paper-clipboard-open
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+      enum.PaperClipboardUiKey.Key:
+        type: PaperClipboardBoundUserInterface
+  # Arcane-End
   - type: Storage
+    openOnActivate: false # Arcane
     grid:
     - 0,0,5,3
   - type: ItemMapper
@@ -515,6 +528,7 @@
   - type: Clothing
     sprite: Objects/Misc/qm_clipboard.rsi
   - type: Storage
+    openOnActivate: true # Arcane
     grid:
     - 0,0,4,3
     quickInsert: true
@@ -544,6 +558,10 @@
         type: CargoOrderConsoleBoundUserInterface
       enum.StorageUiKey.Key:
         type: StorageBoundUserInterface
+      # Arcane-Start
+      enum.PaperClipboardUiKey.Key:
+        type: PaperClipboardBoundUserInterface
+      # Arcane-End
   - type: MeleeWeapon
     damage:
       types:

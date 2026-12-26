@@ -1,0 +1,25 @@
+<ui:FancyWindow xmlns="https://spacestation14.io"
+                xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+                Title="{Loc 'arcane-sponsor-window-title'}" MinWidth="420">
+    <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="10">
+        <Label Text="{Loc 'arcane-sponsor-window-intro'}" StyleClasses="LabelHeadingBigger"/>
+        <PanelContainer StyleClasses="BackgroundDark">
+            <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="4">
+                <Label Text="{Loc 'arcane-sponsor-rank-tier1'}" FontColorOverride="#a624c7" StyleClasses="LabelHeading"/>
+                <Label Text="{Loc 'arcane-sponsor-tier-one-benefits'}"/>
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer StyleClasses="BackgroundDark">
+            <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="4">
+                <Label Text="{Loc 'arcane-sponsor-rank-tier2'}" FontColorOverride="#d8aa2d" StyleClasses="LabelHeading"/>
+                <Label Text="{Loc 'arcane-sponsor-tier-two-benefits'}"/>
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer StyleClasses="BackgroundDark">
+            <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="4">
+                <Label Text="{Loc 'arcane-sponsor-rank-tier3'}" FontColorOverride="#69E5F5" StyleClasses="LabelHeading"/>
+                <Label Text="{Loc 'arcane-sponsor-tier-three-benefits'}"/>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</ui:FancyWindow>

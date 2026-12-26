@@ -117,10 +117,19 @@
     - DoorBumpOpener
     - AnomalyHost
     - ShadowkinEmotes
-  # - type: Respirator # Lore Accurate Shadowkin superdense iron blood.
-  #   updateInterval: 6
-  #   maxSaturation: 30
-  #   saturation: 30
+  - type: Respirator
+    saturationLoss: 0.15
+    maxSaturation: 30
+    saturation: 30
+  - type: Barotrauma
+    damage:
+      types:
+        Blunt: 0.35
+  - type: TemperatureDamage
+    coldDamageThreshold: 195
+    coldDamage:
+      types:
+        Cold: 0.05
 
 - type: entity
   parent: SolutionStomach
@@ -278,8 +287,20 @@
       state: shadowkin
   - type: OrganComponents
     onAdd:
-    - type: NightVision # Nightvision
-    - type: FlashVulnerable # There are downsides.
+    - type: FlashVulnerable
+  - type: OrganStatusEffects
+    statusEffects:
+    - StatusEffectShadowkinNightVision
+
+- type: entity
+  parent: StatusEffectNightVision
+  id: StatusEffectShadowkinNightVision
+  components:
+  - type: NightVision
+    enabled: false
+    prioritized: false
+    action: ActionToggleNightVision
+    lightingColor: white
 
 - type: entity
   parent: [ OrganBaseEars, OrganSpriteHumanInternal, OrganShadowkinInternal ]

@@ -1,0 +1,27 @@
+- type: loadoutGroup
+  id: MedicalGloves
+  name: loadout-group-medical-gloves
+  hideLocked: true
+  loadouts:
+  - MedicalLatexGloves
+  - NitrileGloves
+
+- type: loadout
+  id: MedicalLatexGloves
+  equipment:
+    gloves: ClothingHandsGlovesLatex
+  effects:
+  - !type:SpeciesLoadoutEffect
+    species:
+    - Plasmaman
+    inverted: true
+
+- type: loadout
+  id: NitrileGloves
+  equipment:
+    gloves: ClothingHandsGlovesNitrile
+  effects:
+  - !type:SpeciesLoadoutEffect
+    species:
+    - Plasmaman
+    inverted: true

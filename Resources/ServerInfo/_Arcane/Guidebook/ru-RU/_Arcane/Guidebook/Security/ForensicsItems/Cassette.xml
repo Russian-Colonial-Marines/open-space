@@ -1,0 +1,17 @@
+<Document>
+# Кассета
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="CassetteTape" Caption=""/>
+</Box>
+
+## Как работает
+Вставьте кассету в диктофон или приёмник и включите запись. Перед извлечением нажмите «Паузу». На доске кассета показывает текстовую расшифровку; для воспроизведения вставьте её в прибор и перемотайте.
+
+## Пример
+Подпишите кассету временем опроса и прикрепите к делу.
+
+## Что используется вместе
+[textlink="Диктофон" link="ArcaneForensicsTapeRecorder"]; [textlink="Приёмник детектива" link="ArcaneForensicsListeningReceiver"]; [textlink="Папка дела" link="ArcaneForensicsCaseFolder"].
+</Document>

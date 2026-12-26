@@ -7,6 +7,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using System.Numerics;
 using Robust.Client.Utility;
+using Content.Client.Viewport; // Arcane
 
 namespace Content.Client.StatusIcon;
 
@@ -34,6 +35,8 @@ public sealed partial class StatusIconOverlay : Overlay
         _statusIcon = _entity.System<StatusIconSystem>();
         _unshadedShader = _prototype.Index(UnshadedShader).Instance();
     }
+
+    protected override bool BeforeDraw(in OverlayDrawArgs args) => !SceneScreenshotPass.SuppressHud(args.Viewport); // Arcane
 
     protected override void Draw(in OverlayDrawArgs args)
     {

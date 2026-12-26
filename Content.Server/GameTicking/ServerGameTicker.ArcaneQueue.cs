@@ -1,5 +1,6 @@
 // Arcane-Start
 using Content.Server.GameTicking.Events;
+using Content.Shared.CCVar;
 using System.Linq;
 using System.Threading;
 using Robust.Shared.Enums;
@@ -11,9 +12,14 @@ public sealed partial class ServerGameTicker
     private int _admittedPlayerCount;
     private int _reportedPlayerCount;
     private int _reportedNonAdminPlayerCount;
+    private int _lastBroadcastPlayerCount;
     public int AdmittedPlayerCount => Volatile.Read(ref _admittedPlayerCount);
     public int ReportedPlayerCount => Volatile.Read(ref _reportedPlayerCount);
     public int ReportedNonAdminPlayerCount => Volatile.Read(ref _reportedNonAdminPlayerCount);
+
+    private int PublicPlayerCount => Cfg.GetCVar(CCVars.AdminsCountInReportedPlayerCount)
+        ? ReportedPlayerCount
+        : ReportedNonAdminPlayerCount;
 
     public int GetAdmittedPlayerCount()
     {

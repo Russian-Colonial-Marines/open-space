@@ -396,6 +396,13 @@ public struct SolutionTransferData(EntityUid user, EntityUid sourceEntity, Entit
 [ByRefEvent]
 public record struct SolutionTransferAttemptEvent(EntityUid From, EntityUid To, string? CancelReason = null)
 {
+    // Arcane-Start
+    /// <summary>
+    /// The exact source solution when the transfer does not use a drainable container.
+    /// </summary>
+    public Solution? SourceSolution { get; init; }
+    // Arcane-End
+
     /// <summary>
     /// Cancels the transfer.
     /// </summary>

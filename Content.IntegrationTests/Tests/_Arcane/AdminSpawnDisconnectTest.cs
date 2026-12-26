@@ -22,7 +22,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
         var tilesClosedWithInput = false;
         var baseClient = Client.ResolveDependency<IBaseClient>();
         var ui = Client.ResolveDependency<IUserInterfaceManager>();
-        var placement = Client.ResolveDependency<IPlacementManager>();
+        PlacementSystem placement = null!;
         var states = Client.ResolveDependency<IStateManager>();
         var net = Client.ResolveDependency<IClientNetManager>();
         var name = ServerSession!.Name;
@@ -32,6 +32,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(states.CurrentState, Is.InstanceOf<GameplayState>());
+            placement = CEntMan.System<PlacementSystem>();
             ui.GetUIController<EntitySpawningUIController>().ToggleWindow();
             ui.GetUIController<TileSpawningUIController>().ToggleWindow();
             entities = ui.GetFirstWindow<EntitySpawnWindow>();
@@ -61,6 +62,7 @@ public sealed class AdminSpawnDisconnectTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(baseClient.RunLevel, Is.EqualTo(ClientRunLevel.InGame));
+            placement = CEntMan.System<PlacementSystem>();
             closedWithInput = tilesClosedWithInput = false;
             ui.GetUIController<EntitySpawningUIController>().ToggleWindow();
             ui.GetUIController<TileSpawningUIController>().ToggleWindow();

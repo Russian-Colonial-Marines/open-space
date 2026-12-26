@@ -25,6 +25,14 @@ public sealed partial class VisualOrganComponent : Component
     [DataField(required: true), AutoNetworkedField, AlwaysPushInheritance]
     public PrototypeLayerData Data;
 
+    // Arcane-Start
+    /// <summary>
+    /// A group-specific marking on this organ's own layer supplies its entire shell. Without one, use the organ sprite.
+    /// </summary>
+    [DataField]
+    public bool MarkingReplacesBase;
+    // Arcane-End
+
     /// <summary>
     /// When applying a profile, if the sex is present in this dictionary, overrides the state of the sprite data.
     /// Used for e.g. male vs female torsoes.

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Tau Ceti Classic contributors; sprites credited to WalterJe and other artists in https://github.com/TauCetiStation/TauCetiClassic/pull/14240 . Taken from: https://github.com/TauCetiStation/TauCetiClassic/blob/9ce6798cdec2cf9422ee7f17f0acdae39f3f3c4d/icons/obj/storage.dmi (crimekit_world). Original pixels converted from DMI to RSI.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    }
+  ]
+}

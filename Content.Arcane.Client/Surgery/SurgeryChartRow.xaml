@@ -7,13 +7,19 @@
         <BoxContainer Orientation="Horizontal" Margin="8 3" SeparationOverride="6">
             <PanelContainer Name="Stripe" MinWidth="3" VerticalExpand="True" />
             <Label Name="Arrow" FontColorOverride="#DCE5E9" VerticalAlignment="Center" />
-            <Label Name="OperationName" Access="Public" HorizontalExpand="True" ClipText="True" VerticalAlignment="Center" />
-            <TextureRect Name="NextIcon" SetSize="16 16" Stretch="KeepAspectCentered" VerticalAlignment="Center" />
-            <Label Name="NextLabel" Access="Public" StyleClasses="font-large" FontColorOverride="#96A7AF" ClipText="True" MinWidth="156" MaxWidth="168"
-                   VerticalAlignment="Center" />
-            <Label Name="Status" VerticalAlignment="Center" Margin="0 0 4 0" />
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="1">
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                    <Label Name="OperationName" Access="Public" HorizontalExpand="True" ClipText="True" />
+                    <Label Name="ActionLabel" StyleClasses="LabelSubText" FontColorOverride="#9ADFED" VerticalAlignment="Center" />
+                    <Label Name="Status" VerticalAlignment="Center" Margin="0 0 4 0" />
+                </BoxContainer>
+                <Label Name="IndicationLabel" StyleClasses="LabelSubText" FontColorOverride="#E0BC77" ClipText="True" Visible="False" />
+                <Label Name="NextLabel" Access="Public" HorizontalExpand="True" StyleClasses="LabelSubText" FontColorOverride="#DCE5E9" ClipText="True" Visible="False" />
+            </BoxContainer>
         </BoxContainer>
     </Button>
-    <WrapContainer Name="Chain" Access="Public" Margin="14 2 0 4" SeparationOverride="4" CrossSeparationOverride="4" Visible="False" />
-    <Label Name="BlockReason" Access="Public" Margin="14 0 0 4" StyleClasses="status-bad" ClipText="True" Visible="False" />
+    <WrapContainer Name="Chain" Access="Public" Margin="8 5" SeparationOverride="4" CrossSeparationOverride="6" Visible="False" />
+    <PanelContainer Name="BlockReasonPanel" Access="Public" Margin="8 0 8 6" HorizontalExpand="True" Visible="False">
+        <RichTextLabel Name="BlockReason" Access="Public" Margin="8 4" HorizontalExpand="True" />
+    </PanelContainer>
 </surgery:SurgeryChartRow>

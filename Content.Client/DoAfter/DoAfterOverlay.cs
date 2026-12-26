@@ -9,6 +9,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.Containers;
+using Content.Client.Viewport; // Arcane
 
 namespace Content.Client.DoAfter;
 
@@ -63,6 +64,8 @@ public sealed class DoAfterOverlay : Overlay
 
         _unshadedShader = protoManager.Index(UnshadedShader).Instance();
     }
+
+    protected override bool BeforeDraw(in OverlayDrawArgs args) => !SceneScreenshotPass.SuppressHud(args.Viewport); // Arcane
 
     protected override void Draw(in OverlayDrawArgs args)
     {

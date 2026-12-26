@@ -1,3 +1,4 @@
+using Content.Arcane.Common.DiscordRoles;
 using Content.Arcane.Common.Sponsors;
 using Content.Arcane.Server.DiscordRoles;
 using Content.Arcane.Server.Sponsor;
@@ -12,6 +13,7 @@ internal static class ServerContentIoC
     {
         instance.Register<DiscordRoleManager>();
         instance.Register<ISharedDiscordRoleManager, DiscordRoleManager>();
+        instance.Register<IJobPlaytimeUnlock, DiscordRoleManager>();
         instance.Register<ISharedSponsorsManager, DiscordRoleSponsorsManager>();
         instance.Register<TTSManager>();
     }

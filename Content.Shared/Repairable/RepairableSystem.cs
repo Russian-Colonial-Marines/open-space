@@ -32,23 +32,29 @@ public sealed partial class RepairableSystem : EntitySystem
             return;
 
         var totalDamage = _damageableSystem.GetTotalDamage((ent.Owner, damageable));
-        if (totalDamage == 0)
+        if (totalDamage == 0 && !IsRepairableBody(ent)) // Arcane-Edit: if (totalDamage == 0)
             return;
 
-        if (ent.Comp.DamageValue != null)
+        // Arcane-Edit-Start: repair bodies per limb, repeat while limbs still have damage
+        var isBody = IsRepairableBody(ent);
+        var bodyHasMoreRepairs = false;
+        if (isBody)
+            bodyHasMoreRepairs = TryRepairBody(ent, args.User);
+        else if (ent.Comp.DamageValue != null)
             RepairSomeDamage((ent, damageable), ent.Comp.DamageValue.Value, args.User);
         else if (ent.Comp.Damage != null)
             RepairSomeDamage((ent, damageable), ent.Comp.Damage, args.User);
         else
             RepairAllDamage((ent, damageable), args.User);
+        // Arcane-Edit-End
 
         totalDamage = _damageableSystem.GetTotalDamage((ent.Owner, damageable));
 
-        args.Repeat = ent.Comp.AutoDoAfter && totalDamage > 0;
+        args.Repeat = ent.Comp.AutoDoAfter && (isBody ? bodyHasMoreRepairs : totalDamage > 0); // Arcane-Edit: ent.Comp.AutoDoAfter && totalDamage > 0
         args.Args.Event.Repeat = args.Repeat;
         args.Handled = true;
 
-        if (!args.Repeat)
+        if (!args.Repeat && !(isBody && CanRepairBody(ent))) // Arcane-Edit: if (!args.Repeat)
         {
             var str = Loc.GetString("comp-repairable-repair", ("target", ent.Owner), ("tool", args.Used!));
             _popup.PopupEntity(str, ent.Owner, args.User);
@@ -101,8 +107,13 @@ public sealed partial class RepairableSystem : EntitySystem
             return;
 
         // Only try repair the target if it is damaged
-        if (_damageableSystem.GetTotalDamage(ent.Owner) == 0)
+        if (!IsRepairableBody(ent) && _damageableSystem.GetTotalDamage(ent.Owner) == 0) // Arcane-Edit: if (_damageableSystem.GetTotalDamage(ent.Owner) == 0)
             return;
+
+        // Arcane-Start
+        if (!CanRepairBody(ent))
+            return;
+        // Arcane-End
 
         float delay = ent.Comp.DoAfterDelay;
 

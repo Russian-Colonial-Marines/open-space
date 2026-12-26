@@ -1,0 +1,17 @@
+<Document>
+# Чемоданчик детектива
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneBriefcaseDetective" Caption=""/>
+</Box>
+
+## Как работает
+Возьмите чемоданчик из шкафа детектива и откройте его как обычное хранилище. Внутри камера, маркеры, пакеты, лента и инструменты для сбора следов. Диктофон берут отдельно.
+
+## Пример
+На месте происшествия достаньте маркер и камеру, отметьте и сфотографируйте улику до того, как её поднимать.
+
+## Что используется вместе
+[textlink="Снабжение детектива и печать расходников" link="ArcaneForensicsForensicSupplies"]; [textlink="Полевой набор криминалиста" link="ArcaneForensicsFieldKit"]; [textlink="Коробка пакетов для улик" link="ArcaneForensicsEvidenceBagBox"].
+</Document>

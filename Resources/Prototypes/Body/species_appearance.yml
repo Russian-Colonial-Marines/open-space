@@ -26,7 +26,7 @@
 
     # Arcane-Edit-Start: draw socks above bare feet and below clothing
     - map: ["enum.HumanoidVisualLayers.LFoot"]
-    - map: ["enum.HumanoidVisualLayers.RFoot"]
+    - map: ["enum.HumanoidVisualLayers.RFoot", "bareFeet"] # Skin markings above bare limbs, below socks.
     - map: [ "socks" ]
     # Arcane-Edit-End
 

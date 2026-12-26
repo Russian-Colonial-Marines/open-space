@@ -1,19 +1,9 @@
+# Compatibility alias for existing maps and cartridge references; new installs use NanoChatCartridge.
 - type: entity
-  parent: BasePDACartridge
+  parent: NanoChatCartridge
   id: PdaMessengerCartridge
-  name: messenger cartridge
-  description: A program for messaging other PDAs.
-  components:
-  - type: Sprite
-    state: cart-y
-  - type: UIFragment
-    ui: !type:PdaMessengerUi
-  - type: Cartridge
-    programName: pda-messenger-program-name
-    icon:
-      sprite: _Arcane/PdaMessenger/program_icon.rsi
-      state: messenger
-  - type: PdaMessengerCartridge
+  name: NanoMax cartridge
+  description: Lets you message other people!
 
 - type: entity
   parent: BaseMachineCircuitboard
@@ -68,6 +58,7 @@
       machine_parts: !type:Container
   - type: PdaMessengerServer
   - type: SingletonDeviceNetServer
+    selectionPriority: 1
   - type: DeviceNetwork
     deviceNetId: Wireless
     transmitFrequencyId: PDA
@@ -118,7 +109,7 @@
       entity_storage: !type:AllSelector
         children:
         - id: PdaMessengerServerFlatpack
-        - id: PdaMessengerCartridge
+        - id: NanoChatCartridge
           amount: 2
 
 - type: cargoProduct

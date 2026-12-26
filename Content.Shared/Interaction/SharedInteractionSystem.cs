@@ -1198,12 +1198,17 @@ namespace Content.Shared.Interaction
 
             var afterInteractEvent = new AfterInteractEvent(user, used, target, clickLocation, canReach);
             RaiseLocalEvent(used, afterInteractEvent);
-            DoContactInteraction(user, used, afterInteractEvent);
-            if (canReach)
+            // Arcane-Edit-Start: Non-contact tools may handle a click without contaminating either entity.
+            if (afterInteractEvent.DoContactInteraction)
             {
-                DoContactInteraction(user, target, afterInteractEvent);
-                // Contact interactions are currently only used for forensics, so we don't raise used -> target
+                DoContactInteraction(user, used, afterInteractEvent);
+                if (canReach)
+                {
+                    DoContactInteraction(user, target, afterInteractEvent);
+                    // Contact interactions are currently only used for forensics, so we don't raise used -> target
+                }
             }
+            // Arcane-Edit-End
 
             if (afterInteractEvent.Handled)
                 return true;

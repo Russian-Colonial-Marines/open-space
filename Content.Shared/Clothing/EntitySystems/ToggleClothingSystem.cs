@@ -49,6 +49,11 @@ public sealed partial class ToggleClothingSystem : EntitySystem
 
     private void OnToggleAction(Entity<ToggleClothingComponent> ent, ref ToggleActionEvent args)
     {
+        // Arcane-Start
+        if (args.Handled || args.Action.Owner != ent.Comp.ActionEntity)
+            return;
+        // Arcane-End
+
         args.Handled = _toggle.Toggle(ent.Owner, args.Performer);
     }
 

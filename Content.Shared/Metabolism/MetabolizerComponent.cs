@@ -103,6 +103,15 @@ public sealed partial class MetabolizerComponent : Component
     /// </summary>
     [DataField]
     public List<ProtoId<MetabolismStagePrototype>> Stages = new();
+
+    // Arcane-Start
+    /// <summary>
+    /// Maps source stages to fallback stages. Reagents without an entry for the source
+    /// stage may transfer to the fallback's input solution if they have an entry there.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<MetabolismStagePrototype>, ProtoId<MetabolismStagePrototype>>? FallbackStages;
+    // Arcane-End
 }
 
 [DataDefinition]

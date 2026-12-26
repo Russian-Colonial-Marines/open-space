@@ -1,0 +1,15 @@
+<Document>
+# Detective supplies and printing
+[textlink="Back to Forensics" link="Forensics"]
+
+## How it works
+The briefcase contains the starter kit. The locker contains another 5 bags, 9 reference pads and a field kit with two lifts, two fiber strips and two swabs. Replenish evidence bags, paper and folders from supplies. Security Equipment unlocks the pads, lifts, fiber collectors and swabs for Research machines. A pad costs two glass sheets and one plastic sheet; a lift costs one plastic sheet; a fiber strip or swab costs one cloth.
+
+After the 2500-point Security Equipment research, the bug, ordinary tape recorder and detective receiver can be printed at Research or Security fabricators and the protolathe.
+
+## Example
+When reference pads run out, print a replacement; a scene lift is not a substitute.
+
+## Related equipment
+[textlink="Detective’s briefcase" link="ArcaneForensicsBriefcase"]; [textlink="Forensic field kit" link="ArcaneForensicsFieldKit"]; [textlink="Fingerprint reference pad" link="ArcaneForensicControlGuide"]; [textlink="Cargo order: forensic laboratory" link="ArcaneForensicsLabCrate"]; [textlink="Cargo order: standalone microscope" link="ArcaneForensicsMicroscopeCrate"].
+</Document>

@@ -30,16 +30,17 @@ public sealed partial class SlotBasedConnectedContainerSystem : EntitySystem
     /// is used - tries to find container in slot, returns false and null <see cref="slotEntity"/> otherwise.
     /// </param>
     /// <param name="slotEntity">Found connected container entity or null.</param>
+    /// <param name="allowedSlots">Slot flags to consider within the configured target slots.</param> <!-- Arcane -->
     /// <returns>True if connected container was found, false otherwise.</returns>
-    public bool TryGetConnectedContainer(EntityUid uid, [NotNullWhen(true)] out EntityUid? slotEntity)
+    public bool TryGetConnectedContainer(EntityUid uid, [NotNullWhen(true)] out EntityUid? slotEntity, SlotFlags allowedSlots = SlotFlags.All) // Arcane-Edit: Allow callers to restrict the search to specific slots.
     {
-        if (!TryComp<SlotBasedConnectedContainerComponent>(uid, out var component))
+        if (!TryComp<SlotBasedConnectedContainerComponent>(uid, out var component) || (component.TargetSlot & allowedSlots) == SlotFlags.NONE) // Arcane-Edit: Skip slots outside the requested mask.
         {
             slotEntity = null;
             return false;
         }
 
-        return TryGetConnectedContainer(uid, component.TargetSlot, component.ContainerWhitelist, out slotEntity);
+        return TryGetConnectedContainer(uid, component.TargetSlot & allowedSlots, component.ContainerWhitelist, out slotEntity); // Arcane-Edit: Search only the requested slots.
     }
 
     private void OnGettingConnectedContainer(Entity<SlotBasedConnectedContainerComponent> ent, ref GetConnectedContainerEvent args)

@@ -94,7 +94,7 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
 
     private void MarkingsChanged(ProtoId<OrganCategoryPrototype> organ, HumanoidVisualLayers layer)
     {
-        if (_organ != organ ||  _layer != layer)
+        if (_organ != organ || (_layer != layer && DemonHoofGauze.GetConflictingShapeLayer(MarkingId) != layer)) // Arcane-Edit: _layer != layer > also refresh when the wrap's foot shape changes
             return;
 
         UpdateSelection();
@@ -117,6 +117,12 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
     {
         var selected = GetSelectedMarking() is not null; // Arcane-Edit: _markingsModel.IsMarkingSelected(_organ, _layer, _markingPrototype.ID) > GetSelectedMarking() is not null
         SelectButton.Pressed = selected && _interactive;
+        // Arcane-Start: A previously selected wrap can still be removed while hidden.
+        var hiddenByHoof = _markingsModel.Markings.TryGetValue(_organ, out var markings)
+            && DemonHoofGauze.IsHidden(MarkingId, markings);
+        SelectButton.Disabled = hiddenByHoof && !selected;
+        SelectButton.ToolTip = hiddenByHoof ? Loc.GetString("markings-hoof-gauze-hidden") : null;
+        // Arcane-End
         ColorsButton.Visible = selected && _interactive && _markingsModel.IsMarkingColorCustomizable(_organ, _layer, _markingPrototype.ID);
         // Arcane-Start
         PixelPaintButton.Visible = ColorsButton.Visible && _markingsModel.PixelPaintProfile is not null
@@ -218,6 +224,15 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
                 // Arcane-Edit-End
             };
         }
+
+        // Arcane-Start
+        if (_markingPrototype.WingTipGradient && _markingsModel.WingGradientControls is { } gradient)
+        {
+            // The editor keeps the controls when changing profiles rebuilds the marking list.
+            gradient.Orphan();
+            ColorsContainer.AddChild(gradient);
+        }
+        // Arcane-End
     }
 
     // Arcane-Start

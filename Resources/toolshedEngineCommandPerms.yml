@@ -171,8 +171,9 @@
     - methods
     - ioc
 
-- Commands:
-    - ent
+# Arcane-Edit-Start: Restrict engine Toolshed commands to QUERY/DEBUG (and ent to DEBUG/FULLADMIN) to prevent unprivileged parser recursion crashes
+- Flags: QUERY
+  Commands:
     - f
     - i
     - s
@@ -192,8 +193,32 @@
     - servertime
     - more
 
+- Flags: DEBUG
+  Commands:
+    - ent
+    - f
+    - i
+    - s
+    - b
+    - as
+    - var
+    - vars
+    - val
+    - help
+    - explain
+    - cmd
+    - buildinfo
+    - loc
+    - curtick
+    - curtime
+    - realtime
+    - servertime
+    - more
+# Arcane-Edit-End
+
 - Flags: FULLADMIN # Goobstation
   Commands:
   - self
   - entities
   - nearby
+  - ent # Arcane

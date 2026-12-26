@@ -5,14 +5,15 @@
   name: job-name-brigmedic
   description: job-description-brigmedic
   playTimeTracker: JobBrigmedic
-  setPreference: false
+  setPreference: true # Arcane-Edit: false > true
   requirements:
   - !type:DepartmentTimeRequirement
     department: Medical
-    time: 1h
+    time: 5h # Arcane-Edit: 1h > 5h
   - !type:DepartmentTimeRequirement
     department: Security
-    time: 1h
+    time: 5h # Arcane-Edit: 1h > 5h
+  startingGear: BrigmedicGear # Arcane
   icon: "JobIconBrigmedic"
   supervisors: job-supervisors-hos
   guides:
@@ -25,6 +26,7 @@
   - Service
   - External
   - Cryogenics
+  - Medical # Arcane
   special:
   # Arcane-Start
   - !type:RoleKnowledgeSpecial
@@ -49,7 +51,7 @@
   id: BrigmedicChameleonOutfit
   job: Brigmedic
   equipment:
-    eyes: ClothingEyesGlassesMed
+    eyes: ClothingEyesGlassesMedSec # Arcane-Edit: ClothingEyesGlassesMed > ClothingEyesGlassesMedSec
     mask: ClothingMaskBreathMedicalSecurity
     ears: ClothingHeadsetBrigmedic
     outerClothing: ClothingOuterCoatAMG

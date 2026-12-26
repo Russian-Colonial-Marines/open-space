@@ -49,3 +49,9 @@
   storage:
     back:
     - Paintbrush
+
+- type: loadout
+  id: ArcaneDetectiveTravelCamera
+  storage:
+    back:
+    - TravelCamera

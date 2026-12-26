@@ -8,6 +8,14 @@ namespace Content.Shared.Forensics.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ForensicPadComponent : Component
 {
+    // Arcane-Start
+    /// <summary>
+    /// Accept only a reference print taken from a person, never a trace lifted from an object.
+    /// </summary>
+    [DataField]
+    public bool ControlFingerprintOnly;
+    // Arcane-End
+
     /// <summary>
     /// The amount of time for the pad to be used to take a sample.
     /// </summary>

@@ -4,25 +4,83 @@ using Content.Shared.Projectiles;
 using Content.Shared.Shuttles.Components;
 using Content.Trauma.Common.Radar;
 using Content.Trauma.Shared.Radar;
+// Arcane-Start
+using Robust.Server.Player;
+using Robust.Shared.Enums;
+using Robust.Shared.Player;
+using Robust.Shared.Timing;
+// Arcane-End
 
 namespace Content.Trauma.Server.Radar;
 
 public sealed partial class RadarBlipSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _xform = default!;
+    // Arcane-Start: throttle and authorize radar blip requests without per-tick overhead
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPlayerManager _player = default!;
+
+    private static readonly TimeSpan RequestCooldown = TimeSpan.FromMilliseconds(200);
+    private readonly Dictionary<NetUserId, TimeSpan> _lastRequest = new();
+    // Arcane-End
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeNetworkEvent<RequestBlipsEvent>(OnBlipsRequested);
+        _player.PlayerStatusChanged += OnPlayerStatusChanged; // Arcane
     }
+
+    // Arcane-Start
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
+        _lastRequest.Clear();
+    }
+
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+    {
+        if (args.NewStatus == SessionStatus.Disconnected)
+            _lastRequest.Remove(args.Session.UserId);
+    }
+
+    private static bool HasOpenRadarUi(UserInterfaceComponent ui, EntityUid actor)
+    {
+        foreach (var actors in ui.Actors.Values)
+        {
+            if (actors.Contains(actor))
+                return true;
+        }
+
+        return false;
+    }
+    // Arcane-End
 
     private void OnBlipsRequested(RequestBlipsEvent ev, EntitySessionEventArgs args)
     {
+        // Arcane-Start: enforce per-session throttle and open UI authorization
+        var userId = args.SenderSession.UserId;
+        var now = _timing.RealTime;
+        if (_lastRequest.TryGetValue(userId, out var last) && now - last < RequestCooldown)
+            return;
+
+        if (args.SenderSession.AttachedEntity is not { } actor)
+            return;
+        // Arcane-End
+
         if (!TryGetEntity(ev.Radar, out var radarUid))
             return;
 
         if (!TryComp<RadarConsoleComponent>(radarUid, out var radar))
             return;
+
+        // Arcane-Start
+        if (!TryComp<UserInterfaceComponent>(radarUid, out var ui) || !HasOpenRadarUi(ui, actor))
+            return;
+
+        _lastRequest[userId] = now;
+        // Arcane-End
 
         var blips = AssembleBlipsReport((EntityUid) radarUid, radar);
         var hitscans = AssembleHitscanReport((EntityUid) radarUid, radar);

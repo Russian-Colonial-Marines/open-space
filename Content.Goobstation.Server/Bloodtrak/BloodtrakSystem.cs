@@ -11,6 +11,7 @@ using Content.Shared.Tag;
 using Content.Shared.Timing.Components;
 using Content.Shared.Timing.Systems;
 using Robust.Shared.Timing;
+using Content.Shared.Forensics; // Arcane
 
 namespace Content.Goobstation.Server.Bloodtrak;
 
@@ -39,19 +40,30 @@ public sealed partial class BloodtrakSystem : SharedBloodtrakSystem
     /// </summary>
     private (EntityUid, TimeSpan)? GetPuddleDnaOwner(EntityUid target, BloodtrakComponent component, EntityUid user)
     {
-        if (!_tag.HasTag(target, ScannableTag) || !HasComp<PuddleComponent>(target))
+        // Arcane-Start
+        var sample = default(AnalyzedBloodSampleQuery);
+        if (component.RequiresAnalyzedSample)
+        {
+            RaiseLocalEvent(target, ref sample);
+            if (!sample.Accepted || sample.Traces is not { Count: > 0 })
+            {
+                component.LastScannedTarget = null;
+                component.ResultList.Clear();
+                _popup.PopupEntity(Loc.GetString("arcane-bloodtrak-needs-analyzed-sample"), user, user);
+                return null;
+            }
+        }
+        // Arcane-End
+        else if (!_tag.HasTag(target, ScannableTag) || !HasComp<PuddleComponent>(target)) // Arcane-Edit: if > else if
         {
             _popup.PopupEntity(Loc.GetString("bloodtrak-scan-failed"), user, user);
             return null;
         }
 
-        if (component.LastScannedTarget.Equals(target))
+        // Arcane-Edit-Start: Empty results are not reusable; allow a new lookup.
+        if (component.LastScannedTarget.Equals(target) && component.ResultList.Count != 0)
         {
-            if (component.ResultList.Count == 0)
-            {
-                _popup.PopupEntity("Nothing scanned!?", user, user);
-                return null;
-            }
+        // Arcane-Edit-End
 
             // cycle through DNAs already acquired
             component.ResultListOffset++;
@@ -59,11 +71,22 @@ public sealed partial class BloodtrakSystem : SharedBloodtrakSystem
                 component.ResultListOffset = 0;
 
             var (dna, freshnessTimestamp, entityId) = component.ResultList[component.ResultListOffset];
+            // Arcane-Start
+            if (component.RequiresAnalyzedSample && _timing.CurTime - freshnessTimestamp >= component.MaximumTrackingDuration)
+            {
+                _popup.PopupEntity(Loc.GetString("bloodtrak-sample-expired"), user, user);
+                return null;
+            }
+            // Arcane-End
             _popup.PopupEntity(Loc.GetString("bloodtrak-dna-saved", ("dna", dna)), user, user);
             return (entityId, freshnessTimestamp);
         }
 
-        var solutionsDna = _forensics.GetSolutionsDNA(target);
+        // Arcane-Edit-Start
+        IReadOnlyCollection<(string, TimeSpan)> solutionsDna = component.RequiresAnalyzedSample
+            ? sample.Traces!
+            : _forensics.GetSolutionsDNA(target);
+        // Arcane-Edit-End
 
         if (solutionsDna.Count == 0)
         {
@@ -81,6 +104,12 @@ public sealed partial class BloodtrakSystem : SharedBloodtrakSystem
 
         foreach (var (dna, freshnessTimestamp) in solutionsDna)
         {
+
+            // Arcane-Start
+            if (component.RequiresAnalyzedSample && (freshnessTimestamp > _timing.CurTime ||
+                    _timing.CurTime - freshnessTimestamp >= component.MaximumTrackingDuration))
+                continue;
+            // Arcane-End
 
             if (!targetDna.TryGetValue(dna, out var uid))
                 continue;

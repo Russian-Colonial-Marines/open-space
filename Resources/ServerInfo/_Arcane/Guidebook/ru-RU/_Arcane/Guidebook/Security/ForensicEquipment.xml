@@ -1,0 +1,202 @@
+<Document>
+# Каталог снаряжения
+[textlink="Назад: работа с уликами" link="Forensics"]
+
+## Осмотр и ограждение
+<Table Columns="3">
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Инструмент[/bold]</Box></ColorBox>
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Что делать[/bold]</Box></ColorBox>
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Где взять[/bold]</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneBriefcaseDetective" Caption="" Scale="1" Margin="0"/>
+      [textlink="Чемоданчик детектива" link="ArcaneForensicsBriefcase"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Берите на выезд: внутри инструменты осмотра, камера и расходники.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Шкаф детектива.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="BoxEvidenceMarkers" Caption="" Scale="1" Margin="0"/>
+      [textlink="Нумерованные маркеры" link="ArcaneForensicsEvidenceMarkers"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Отметьте, где лежали предметы, и сохраните номера на снимке.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Чемодан детектива.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="HoloprojectorSecurity" Caption="" Scale="1" Margin="0"/>
+      [textlink="Голопроектор СБ" link="ArcaneForensicsSecurityHoloprojector"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Обозначьте границу места осмотра, прежде чем собирать следы.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Чемодан детектива.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcanePoliceTapeRoll" Caption="" Scale="1" Margin="0"/>
+      [textlink="Полицейская лента" link="ArcaneForensicsPoliceTape"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Перекройте закрытый шлюз. Любой штамп оставит цветной оттиск, название которого видно при осмотре. Срыв стирает оттиск и возвращает одну полоску.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Рулон в чемодане детектива.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="HandLabeler" Caption="" Scale="1" Margin="0"/>
+      [textlink="Ручной этикетировщик" link="ArcaneForensicsHandLabeler"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Подпишите оборудование. Бумажный ярлык крепится через меню самого пакета.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Чемодан детектива.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneEvidenceBag" Caption="" Scale="1" Margin="0"/>
+      [textlink="Пакет для улик" link="ArcaneForensicsEvidenceBag"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Вложите один оригинал. Пакет запечатается сам; ПКМ добавляет отдельный бумажный ярлык.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Коробка в чемодане, снабжение СБ или техфаб СБ.</Box></ColorBox>
+</Table>
+
+## Сбор и анализ
+<Table Columns="3">
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Инструмент[/bold]</Box></ColorBox>
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Что делать[/bold]</Box></ColorBox>
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Где взять[/bold]</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ForensicScanner" Caption="" Scale="1" Margin="0"/>
+      [textlink="Обычный криминалистический сканер" link="ArcaneForensicsFieldScanner"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Примените к предмету, пятну или закрытому пакету. Видны типы следов, но не конкретные данные.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Чемодан детектива.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneForensicFieldKit" Caption="" Scale="1" Margin="0"/>
+      [textlink="Полевой набор криминалиста" link="ArcaneForensicsFieldKit"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Внутри по два инструмента каждого вида. Для отчёта соберите подходящим инструментом физический образец.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Чемодан; ящик криминалистической лаборатории из снабжения.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneFingerprintLift" Caption="" Scale="1" Margin="0"/>
+      [textlink="Плёнка для отпечатков" link="ArcaneForensicsFingerprintLift"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Примените к открытой поверхности. Не восстанавливает скрытую часть следа.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Полевой набор или техфаб СБ с начала смены. В НИО печатается после исследования «Оборудование безопасности».</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneFiberCollector" Caption="" Scale="1" Margin="0"/>
+      [textlink="Сборщик волокон" link="ArcaneForensicsFiberCollector"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Примените к открытой поверхности. Полоска соберёт и волокна, и следы чистящих средств, даже если осталось только мыло. Анализ покажет материал или средство, а не имя человека.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Полевой набор или техфаб СБ с начала смены. В НИО печатается после исследования «Оборудование безопасности».</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneBloodSwab" Caption="" Scale="1" Margin="0"/>
+      [textlink="Тампон для крови" link="ArcaneForensicsBloodSwab"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Возьмите образец с открытого следа крови или другого подходящего источника ДНК.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Полевой набор или техфаб СБ с начала смены. В НИО печатается после исследования «Оборудование безопасности».</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ForensicPad" Caption="" Scale="1" Margin="0"/>
+      [textlink="Контрольная пластинка" link="ArcaneForensicControlGuide"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Пластинка снимает отпечаток с человека. Использованную пластинку держите в активной руке перед выбором исследованного образца. [textlink="Пошаговый пример" link="ArcaneForensicControlGuide"]</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Коробка в чемодане или печать из 2 листов стекла и 1 листа пластика после «Оборудования безопасности».</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneForensicMicroscope" Caption="" Scale="1" Margin="0"/>
+      [textlink="Криминалистический микроскоп" link="ArcaneForensicsMicroscope"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Распакуйте мультитулом, закрепите, запитайте. Вставьте физический образец и нажмите «Исследовать образец».</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Шкаф детектива, ящик лаборатории или отдельный заказ микроскопа в карго, категория «Безопасность».</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneAdvancedForensicScanner" Caption="" Scale="1" Margin="0"/>
+      [textlink="Улучшенный криминалистический сканер" link="ArcaneForensicsAdvancedScanner"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Быстрее в поле. Полный анализ возможен только для отдельного образца вне пакета.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Исследование НИО, затем печать в техфабе СБ.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="BloodTrak" Caption="" Scale="1" Margin="0"/>
+      [textlink="КровоСлед" link="ArcaneBloodTrakGuide"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Примените к исследованному свежему мазку. Возраст следа считается с его появления.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Чемодан детектива.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ForensicReportPaper" Caption="" Scale="1" Margin="0"/>
+      [textlink="Криминалистическое заключение" link="ArcaneForensicsForensicReport"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Выберите полный анализ и распечатайте. Бумагу можно прикрепить к доске отдельно от оригинала.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Микроскоп или улучшенный сканер.</Box></ColorBox>
+</Table>
+
+## Запись и хранение
+<Table Columns="3">
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Инструмент[/bold]</Box></ColorBox>
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Что делать[/bold]</Box></ColorBox>
+  <ColorBox Color="#333542"><Box HorizontalAlignment="Left" Margin="4">[bold]Где взять[/bold]</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="BoxTapeRecorder" Caption="" Scale="1" Margin="0"/>
+      [textlink="Коробка диктофона" link="ArcaneForensicsTapeBox"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Диктофон пишет слышимые местные события. Кассета переносит расшифровку; для воспроизведения нужен диктофон.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Коробка с кассетами в шкафу детектива.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneDetectiveBug" Caption="" Scale="1" Margin="0"/>
+      [textlink="Жучок детектива" link="ArcaneForensicsListeningBug"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Сопрягите с приёмником, включите и положите. Слышит в трёх клетках с учётом препятствий.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Шкаф детектива.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneDetectiveReceiver" Caption="" Scale="1" Margin="0"/>
+      [textlink="Приёмник детектива" link="ArcaneForensicsListeningReceiver"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Свяжите с жучком при наличии доступа СБ. Принимает сигнал до 18 клеток; можно записать его на кассету.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Шкаф детектива.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneDetectiveBoard" Caption="" Scale="1" Margin="0"/>
+      [textlink="Доска расследований" link="ArcaneDetectiveBoardGuide"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Разложите карточки оригиналов, снимки, отчёты и кассеты по делам; соедините связанные карточки.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Постройте по рецепту в меню строительства.</Box></ColorBox>
+  <ColorBox Color="#272934">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="filingCabinet" Caption="" Scale="1" Margin="0"/>
+      [textlink="Картотека" link="ArcaneForensicsFilingCabinet"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Храните запечатанные оригиналы отдельно от документов на доске.</Box></ColorBox>
+  <ColorBox Color="#272934"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">В кабинете, если на карте стоит картотека.</Box></ColorBox>
+  <ColorBox Color="#22242E">
+    <Box Orientation="Vertical" HorizontalAlignment="Left" Margin="4">
+      <GuideEntityEmbed Entity="ArcaneForensicSpoofer" Caption="" Scale="1" Margin="0"/>
+      [textlink="Имитатор криминалистических следов" link="ArcaneForensicsTraceSpoofer"]
+    </Box>
+  </ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Копирует существующий отпечаток или волокно на другую поверхность. Ничего не стирает и не раскрывает содержимое следа.</Box></ColorBox>
+  <ColorBox Color="#22242E"><Box HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4">Контрабанда Синдиката.</Box></ColorBox>
+</Table>
+
+</Document>

@@ -21,7 +21,10 @@
                 <Label Name="GeneralSpeechLabel" Text="{Loc 'ui-options-general-speech'}"
                        StyleClasses="LabelKeyText"/>
                 <!-- Arcane-Edit-End -->
-                <CheckBox Name="ShowOocPatronColor" Text="{Loc 'ui-options-show-ooc-patron-color'}" />
+                <!-- Arcane-Edit-Start -->
+                <CheckBox Name="ShowOocPatronColor" Text="{Loc 'ui-options-sponsor-message-color'}"
+                          ToolTip="{Loc 'ui-options-sponsor-message-color-tooltip'}" />
+                <!-- Arcane-Edit-End -->
                 <CheckBox Name="ShowLoocAboveHeadCheckBox" Text="{Loc 'ui-options-show-looc-on-head'}" />
                 <CheckBox Name="FancySpeechBubblesCheckBox" Text="{Loc 'ui-options-fancy-speech'}" />
                 <CheckBox Name="FancyNameBackgroundsCheckBox" Text="{Loc 'ui-options-fancy-name-background'}" />

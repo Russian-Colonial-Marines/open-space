@@ -1,13 +1,14 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Taken from tgstation (icons/obj/medical/organs/organs.dmi): arm_laser at e7251b33da56cf8a3ff590f74ae59b31acaac932, toolkit_generic at 6a384bfb581a01287f139ceafb207509aaaf3791.",
+    "copyright": "Taken from tgstation (icons/obj/medical/organs/organs.dmi): arm_laser at e7251b33da56cf8a3ff590f74ae59b31acaac932, toolkit_generic and herculean_implant_core at 6a384bfb581a01287f139ceafb207509aaaf3791.",
     "size": {
         "x": 32,
         "y": 32
     },
     "states": [
         { "name": "arm_laser" },
-        { "name": "toolkit_generic" }
+        { "name": "toolkit_generic" },
+        { "name": "herculean_implant_core" }
     ]
 }

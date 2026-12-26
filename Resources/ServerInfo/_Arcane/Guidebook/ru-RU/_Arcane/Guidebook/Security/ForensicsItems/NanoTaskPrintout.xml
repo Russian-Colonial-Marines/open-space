@@ -1,0 +1,17 @@
+<Document>
+# Распечатки и готовые документы
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="PaperNanoTaskItem" Caption=""/>
+</Box>
+
+## Как работает
+Возьмите настоящую бумажную распечатку в руку и прикрепите к открытому делу. Двойной щелчок открывает её полное содержание. Правка заголовка карточки не изменяет оригинал бумаги.
+
+## Пример
+Распечатайте список NanoTask и подпишите карточку «Задачи смены», сохранив сам лист.
+
+## Что используется вместе
+[textlink="Доска расследований" link="ArcaneDetectiveBoardGuide"]; [textlink="Бумага для дела" link="ArcaneForensicsOfficePaper"]; [textlink="Папка дела" link="ArcaneForensicsCaseFolder"].
+</Document>

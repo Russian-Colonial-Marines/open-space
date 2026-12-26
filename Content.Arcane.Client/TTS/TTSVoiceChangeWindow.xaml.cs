@@ -6,6 +6,8 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
+using Content.Arcane.Shared.DiscordRoles;
+using Content.Arcane.Shared.Sponsor;
 
 namespace Content.Arcane.Client.TTS;
 
@@ -38,6 +40,9 @@ public sealed partial class TTSVoiceChangeWindow : FancyWindow
                 HorizontalAlignment = HAlignment.Stretch,
                 Margin = new Thickness(0, 4, 0, 0),
             };
+
+            if (prototype.Sponsor)
+                button.Label.FontColorOverride = Color.FromHex(SponsorRoleBenefits.All[DiscordRole.SponsorTier3].OocColor);
 
             var voiceId = voice;
             button.OnPressed += _ => VoiceSelected?.Invoke(voiceId);

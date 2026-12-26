@@ -1,0 +1,25 @@
+<Document>
+# BloodTrak: tracking from blood
+
+<Box>
+  <GuideEntityEmbed Entity="BloodTrak" Caption="BloodTrak"/>
+  <GuideEntityEmbed Entity="ArcaneBloodSwab" Caption="Blood swab"/>
+  <GuideEntityEmbed Entity="ArcaneForensicMicroscope" Caption="Microscope"/>
+</Box>
+
+## 1. Collect and analyze a fresh sample
+Take BloodTrak from the detective’s briefcase and a blood swab from the field kit. Hold the swab and use it on an exposed blood trace. Analyze the used swab in a powered, anchored microscope, or use an advanced forensic scanner on the swab. If you used the microscope, take the swab out. You need the physical swab, not the paper report, and it must be outside any evidence bag.
+
+## 2. Load the sample, then turn on the tracker
+Leave the analyzed swab within reach. With BloodTrak off and in your active hand, left-click the swab. Wait for the confirmation that DNA was saved, then use BloodTrak in your hand (Z by default). These are separate actions: applying the device to a swab does not turn it on. If a swab matches more than one target, use the tracker on it again while the tracker is off to cycle through them.
+
+## 3. Follow the arrow on the device
+The arrow on the device points towards its selected target on the same map, up to 128 tiles away. It does not show a route through doors or identify a suspect. If the screen has no direction, the target may be out of range or on another map.
+
+## If it does not work
+- The tracker rejects an unexamined swab, the puddle itself, a sealed bag, or a printed report.
+- If the DNA does not match, the trace may be too old or no matching target may be present. The trace expires eight minutes after the blood was left, not after it was collected or analyzed. A two-minute-old trace leaves at most six minutes of tracking. Reanalyzing it does not reset that clock.
+- If the cycle ends, look for a fresher trace. Turn the tracker off if it is still active, and wait out any cooldown before trying again.
+
+[textlink="Back to working with evidence" link="Forensics"]
+</Document>

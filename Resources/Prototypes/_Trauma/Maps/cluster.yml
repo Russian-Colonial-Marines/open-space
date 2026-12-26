@@ -52,6 +52,7 @@
             Warden: [ 1, 1 ]
             Detective: [ 1, 1 ]
             SecurityOfficer: [ 3, 3 ]
+            Brigmedic: [ 1, 1 ] # Arcane
             SecurityCadet: [ 2, 2 ]
             # Cargo
             Quartermaster: [ 1, 1 ]

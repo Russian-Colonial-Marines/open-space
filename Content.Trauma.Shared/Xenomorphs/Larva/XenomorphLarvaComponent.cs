@@ -10,4 +10,6 @@ public sealed partial class XenomorphLarvaComponent : Component
 
     [ViewVariables]
     public EntityUid? Victim;
+
+    public bool BurstAnnounced; // Arcane
 }

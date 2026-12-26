@@ -1,189 +1,189 @@
 - type: marking
   id: EarringsCrystalBasicRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsGemstoneDoubleLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrescentRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDangleLongRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDangleLongLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsHoopMiniLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsHoopBasicRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsEightRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDropLongLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDropBasicLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDropColoredLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDropBasicRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsStudLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsGemstoneLongRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsGemstoneDoubleRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrossBasicRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrossSaintPeterRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsHeavyRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrossSaintPeterLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsGemstoneLongLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDangleBasicRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrossBasicLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsBangleRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsBangleLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsHeavyLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrescentLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsHoopBasicLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsGemstoneBasicLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsGemstoneBasicRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrystalLongLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsStudRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDangleBasicLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsHoopMiniRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDropLongRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrystalBasicLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsDropColoredRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsEightLeft
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]
 
 - type: marking
   id: EarringsCrystalLongRight
   underHair: true
-  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy ]
+  groupWhitelist: [ Demon, Felinid, Vulpkanin, Oni, Harpy, Milira ]

@@ -15,13 +15,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <GuideEntityEmbed Entity="ClothingNeckCloakVoid" Caption=""/>
   </Box>
 
-  Thieves are petty yet crafty [color=green]criminals[/color] who can't keep their hands to themselves. You were forcefully given a [bold]pacifism implant[/bold] after your last arrest, but you won't let that stop you from trying to add to your collection.
+  <!-- Arcane-Edit: Forced implant in backstory > No forced implant -->
+  Thieves are petty yet crafty [color=green]criminals[/color] who can't keep their hands to themselves.
 
 
   ## Art of the Steal
-  Unlike other antagonists, it's important to [bold]stay out of trouble[/bold] because of your pacifism implant.
-  While you can still use [color=yellow]stun weapons[/color] in a pinch, you should run if [color=#cb0000]Security[/color] picks a fight with you.
-  You work alone, and you don't have any friends to pull you out of danger.
+  <!-- Arcane-Edit-Start: Keep advice without implying a combat restriction. -->
+  [bold]Stay out of trouble[/bold]. If [color=#cb0000]Security[/color] picks a fight with you, you're better off running. You work alone, and you don't have any friends to pull you out of danger.
+  <!-- Arcane-Edit-End -->
 
   But against all odds, you'll successfully swipe what you want using determination, sleight of hand, a few tools, and your [color=cyan]pickpocketing skills[/color].
 

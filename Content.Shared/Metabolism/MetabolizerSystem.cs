@@ -168,6 +168,25 @@ public sealed partial class MetabolizerSystem : EntitySystem
             {
                 var mostToTransfer = FixedPoint2.Clamp(solutionData.TransferRate, 0, quantity);
 
+                // Arcane-Start
+                if (ent.Comp1.FallbackStages is { } fallbacks &&
+                    fallbacks.TryGetValue(stage, out var fallback) &&
+                    proto.Metabolisms?.Metabolisms.ContainsKey(fallback) == true &&
+                    ent.Comp1.Solutions.TryGetValue(fallback, out var input) &&
+                    LookupSolution(ent, input, false, out var receiver, out var receiverEntity, out _) &&
+                    receiverEntity.Value.Owner != solutionEntity.Value.Owner)
+                {
+                    var amount = FixedPoint2.Min(mostToTransfer, receiver.AvailableVolume);
+                    if (amount > 0)
+                    {
+                        var moved = solution.RemoveReagent(reagent, amount);
+                        if (!_solutionContainerSystem.TryAddReagent(receiverEntity.Value, reagent, moved, out var accepted))
+                            solution.AddReagent(reagent, moved - FixedPoint2.Max(accepted, 0));
+                    }
+                    continue;
+                }
+                // Arcane-End
+
                 if (transferSolution is not null)
                 {
                     solution.RemoveReagent(reagent, mostToTransfer);

@@ -1,6 +1,7 @@
 humanoid-profile-editor-hair-gradient-style-ombre = Омбре
 
 humanoid-profile-editor-custom-species-name-label = Название расы:
+humanoid-profile-editor-wing-tips = Градиент крыльев
 humanoid-profile-editor-hair-gradient-btn-analogous = Гармония
 humanoid-profile-editor-hair-gradient-btn-analogous-tooltip = Подобрать соседний оттенок. Нажмите ещё раз для другого оттенка
 humanoid-profile-editor-hair-gradient-btn-contrast = Контраст

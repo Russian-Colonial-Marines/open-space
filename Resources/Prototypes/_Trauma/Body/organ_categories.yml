@@ -2,6 +2,7 @@
 
 - type: organCategory
   id: Hypoport
+  surgeryImplantName: arcane-surgery-chart-device-hypoport
 
 - type: organCategory
   id: BrainChip

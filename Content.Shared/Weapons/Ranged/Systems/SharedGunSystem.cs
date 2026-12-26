@@ -44,6 +44,7 @@ using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared.Item;
+using Content.Shared._Arcane.TapeRecorder; // Arcane
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 
@@ -558,6 +559,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         // DebugTools.Assert(direction != Vector2.Zero);
         var shotProjectiles = new List<EntityUid>(ammo.Count);
         var firedHitscan = false; // Arcane
+        var audibleShot = false; // Arcane
 
         foreach (var (ent, shootable) in ammo)
         {
@@ -669,7 +671,7 @@ public abstract partial class SharedGunSystem : EntitySystem
                     firedHitscan = true; // Arcane
                     PredictedDel(ent);
 
-                    Audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
+                    audibleShot |= Audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user) != null; // Arcane-Edit: play sound > track playback
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -680,6 +682,14 @@ public abstract partial class SharedGunSystem : EntitySystem
                 Recoil(user, mapDirection, gun.Comp.CameraRecoilScalarModified);
             // </Trauma>
         }
+
+        // Arcane-Start
+        if (_netManager.IsServer && audibleShot && gun.Comp.SoundGunshotModified is { } shotSound)
+        {
+            var recordedSound = new AudibleTapeEvent(gun, shotSound.Params.MaxDistance, "arcane-tape-gunshot");
+            RaiseLocalEvent(ref recordedSound);
+        }
+        // Arcane-End
 
         RaiseLocalEvent(gun, new AmmoShotEvent()
         {
@@ -731,7 +741,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         void PlayShotFeedback(AmmoComponent ammo)
         {
             MuzzleFlash(gun, ammo, mapDirection.ToAngle(), user);
-            Audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
+            audibleShot |= Audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user) != null; // Arcane-Edit: play sound > track playback
         }
         // Arcane-End
     }

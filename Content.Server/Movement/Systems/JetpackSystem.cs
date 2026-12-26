@@ -5,6 +5,7 @@ using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Robust.Shared.Collections;
 using Robust.Shared.Timing;
+using Content.Medical.Common.Body; // Arcane
 
 namespace Content.Server.Movement.Systems;
 
@@ -15,6 +16,11 @@ public sealed partial class JetpackSystem : SharedJetpackSystem
 
     protected override bool CanEnable(EntityUid uid, JetpackComponent component)
     {
+        // Arcane-Start
+        if (HasComp<CyberThrustersComponent>(uid))
+            return base.CanEnable(uid, component) && HasComp<EnabledOrganComponent>(uid);
+        // Arcane-End
+
         return base.CanEnable(uid, component) &&
                TryComp<GasTankComponent>(uid, out var gasTank) &&
                !(gasTank.Air.TotalMoles < component.MoleUsage);

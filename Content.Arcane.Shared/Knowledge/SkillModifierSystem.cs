@@ -133,6 +133,9 @@ public sealed partial class SkillModifierSystem : EntitySystem
     /// Rebuilds all chip modifiers for a body, a loose brain, or a brain installed through an MMI.
     /// </summary>
     public void RecomputeChipModifiers(EntityUid body)
+        => RecomputeChipModifiers(body, autoSelectMartialArt: true);
+
+    private void RecomputeChipModifiers(EntityUid body, bool autoSelectMartialArt)
     {
         if (_timing.ApplyingState || TerminatingOrDeleted(body) || _knowledge.GetContainer(body) is not { } brain || TerminatingOrDeleted(brain) || brain.Comp.Container == null)
             return;
@@ -186,7 +189,7 @@ public sealed partial class SkillModifierSystem : EntitySystem
             if (_knowledge.EnsureKnowledge(brain, id, popup: false) is not { } unit)
                 continue;
 
-            var wasDormant = _knowledge.IsDormantMartialArt(unit);
+            var wasDormant = autoSelectMartialArt && _knowledge.IsDormantMartialArt(unit);
             unit.Comp.TemporaryLevel = result.GetValueOrDefault(id);
             unit.Comp.RoleBonus = brain.Comp.RoleBonuses.GetValueOrDefault(id);
             unit.Comp.AntagBonus = brain.Comp.AntagBonuses.GetValueOrDefault(id);
@@ -252,8 +255,9 @@ public sealed partial class SkillModifierSystem : EntitySystem
         (a.Comp.ChipDebuffResistances, b.Comp.ChipDebuffResistances) = (b.Comp.ChipDebuffResistances, a.Comp.ChipDebuffResistances);
         ApplyLearned(a, learnedB);
         ApplyLearned(b, learnedA);
-        RecomputeChipModifiers(args.Performer);
-        RecomputeChipModifiers(args.Target);
+        // The incoming mind's selection takes precedence over automatic selection.
+        RecomputeChipModifiers(args.Performer, autoSelectMartialArt: false);
+        RecomputeChipModifiers(args.Target, autoSelectMartialArt: false);
         SelectArt(a, args.Performer, artB);
         SelectArt(b, args.Target, artA);
     }
@@ -264,8 +268,8 @@ public sealed partial class SkillModifierSystem : EntitySystem
 
     private void SelectArt(Entity<KnowledgeContainerComponent> brain, EntityUid holder, EntProtoId? id)
     {
-        if (id is { } prototype && _knowledge.GetKnowledge(brain, prototype) is { } art)
-            _knowledge.ChangeMartialArts(brain, holder, art);
+        var art = id is { } prototype ? _knowledge.GetKnowledge(brain, prototype) : null;
+        _knowledge.ChangeMartialArts(brain, holder, art?.Owner);
     }
 
     private Dictionary<EntProtoId, (int Level, int Experience)> SnapshotLearned(Entity<KnowledgeContainerComponent> brain)
@@ -292,6 +296,7 @@ public sealed partial class SkillModifierSystem : EntitySystem
             unit.Comp.LearnedLevel = value.Level;
             unit.Comp.Experience = value.Experience;
             Dirty(unit);
+            _knowledge.RefreshRetainedMartialArt(brain, unit);
         }
     }
 

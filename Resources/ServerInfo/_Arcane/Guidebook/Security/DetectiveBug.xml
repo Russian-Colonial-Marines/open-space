@@ -1,0 +1,24 @@
+<Document>
+# Detective bug and receiver
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneDetectiveBug" Caption="Listening bug"/>
+  <GuideEntityEmbed Entity="ArcaneDetectiveReceiver" Caption="Detective receiver"/>
+</Box>
+
+## 1. Pair the devices first
+Take both devices from the detective’s locker. Put the bug down within reach. Hold the receiver in your active hand and left-click the bug with it. You need Security access. Wait for “Listening bug paired.” Clicking the same bug with the receiver again breaks the link.
+
+## 2. Turn the bug on and put it down
+Pick up the bug, use it in your hand (Z by default), then put it down in the room. It will not listen while held or stored. It hears local sounds within three tiles; sound barriers apply. The receiver must be on the same map and within 18 tiles of the bug.
+
+## 3. Check the signal, then record
+Shift+left-click the receiver to examine it. “Paired bug: signal received” confirms the link is active. If there is no signal, check that the bug is on and put down, then move the receiver closer. “No listening bug paired” means you need step 1.
+
+With the receiver in your hand, use it (Z by default). Check that a cassette is inserted, then press “Record”. Pairing and receiving a signal do not start recording on their own. The receiver records sounds from the bug, not its own surroundings, and does not relay them to the radio.
+
+## 4. Read or play back the recording
+Press “Pause” to stop recording. Use “Print record transcript” for a paper copy or rewind and select “Playback”. A cassette can also be attached to the [textlink="evidence board" link="ArcaneDetectiveBoardGuide"] to read its transcript.
+
+[textlink="Back to working with evidence" link="Forensics"]
+</Document>

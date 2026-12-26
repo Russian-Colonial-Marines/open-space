@@ -1,0 +1,338 @@
+- type: entity
+  parent: [BaseGroundVehicle]
+  id: ArcanePitbike
+  save: true
+  name: pit bike
+  description: A compact motorbike with a welding-fuel tank and a hefty exhaust.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    noRot: true
+    layers:
+    - state: vehicle-moving
+    - state: paint-mask
+      map:
+      - "pitbike-paint"
+  - type: Vehicle
+    # No automatic ignition slot: Pitbike owns the physical key_slot and Alt-click ignition.
+    keySlot: ""
+    preventEjectOfKey: false
+    renderOver: North, NorthEast, East, SouthEast, South, SouthWest, West, NorthWest
+  - type: AmbientSound
+    sound: /Audio/_Arcane/Effects/Vehicle/pitbike-engine.ogg
+    range: 8
+    volume: -2
+    enabled: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.39
+        density: 100
+        mask:
+        - MobMask
+        - TableLayer
+        layer:
+        - MobLayer
+        hard: true
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: HeldSpeedModifier
+    walkModifier: 0.65
+    sprintModifier: 0.5
+  - type: Repairable
+    doAfterDelay: 3
+  - type: MovementSpeedModifier
+    baseAcceleration: 8
+    baseFriction: 0.2
+    baseSprintSpeed: 7
+    baseWalkSpeed: 4
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - ArcanePitbikeKey
+        insertSound:
+          path: /Audio/Items/flashlight_on.ogg
+          params:
+            volume: -9
+        ejectVerbText: pitbike-eject-key
+  - type: SolutionManager
+    solutions:
+    - SolutionArcanePitbikeTank
+  - type: Openable
+    openableByHand: true
+    closeable: true
+    openOnActivate: false
+    openVerbText: pitbike-cap-open
+    closeVerbText: pitbike-cap-close
+    examineText: pitbike-cap-is-open
+    closedPopup: pitbike-cap-closed
+    sound:
+      path: /Audio/Items/flashlight_on.ogg
+    closeSound:
+      path: /Audio/Items/flashlight_off.ogg
+  - type: RefillableSolution
+    solution: tank
+    rejectRedirectedInjectorRefill: true
+  - type: ExaminableSolution
+    solution: tank
+    exactVolume: true
+  - type: Construction
+    graph: ArcanePitbike
+    node: pitbike
+  - type: StaticPrice
+    price: 6500
+  - type: PaintVisuals
+    layerKey: pitbike-paint
+  - type: Pitbike
+  - type: PitbikeImpact
+    serviceParts:
+      engine:
+        replacementTag: ArcanePitbikeEngine
+        broken: ArcanePitbikeBrokenEngine
+        name: pitbike-part-engine
+      fork:
+        replacementTag: ArcanePitbikeFork
+        broken: ArcanePitbikeBrokenFork
+        name: pitbike-part-fork
+      front-wheel:
+        replacementTag: ArcanePitbikeFrontWheel
+        broken: ArcanePitbikeBrokenFrontWheel
+        name: pitbike-part-front-wheel
+      rear-wheel:
+        replacementTag: ArcanePitbikeRearWheel
+        broken: ArcanePitbikeBrokenRearWheel
+        name: pitbike-part-rear-wheel
+
+- type: entity
+  parent: [ArcanePitbike]
+  id: ArcanePitbikeFueled
+  suffix: Fueled, with key
+  components:
+  - type: ItemSlots
+    slots:
+      key_slot:
+        startingItem: ArcanePitbikeKey
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          requireAll: true
+          tags:
+          - VehicleKey
+          - ArcanePitbikeKey
+        insertSound:
+          path: /Audio/Items/flashlight_on.ogg
+          params:
+            volume: -9
+        ejectVerbText: pitbike-eject-key
+  - type: SolutionManager
+    solutions:
+    - SolutionArcanePitbikeTankFueled
+
+- type: entity
+  parent: [Solution]
+  id: SolutionArcanePitbikeTank
+  categories:
+  - HideSpawnMenu
+  components:
+  - type: Solution
+    id: tank
+    solution:
+      maxVol: 100
+
+- type: entity
+  parent: [SolutionArcanePitbikeTank]
+  id: SolutionArcanePitbikeTankFueled
+  categories:
+  - HideSpawnMenu
+  components:
+  - type: Solution
+    solution:
+      maxVol: 100
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 100
+
+- type: entity
+  parent: [BaseFlatpack]
+  id: ArcanePitbikeShippingCrate
+  name: pit bike shipping crate
+  description: A sealed transport case with a fully fueled pit bike and its ignition key. Put it on the floor and use a multitool to unpack it.
+  components:
+  - type: Flatpack
+    entity: ArcanePitbikeFueled
+    qualityNeeded: Pulsing
+  - type: StaticPrice
+    price: 6500
+
+- type: entity
+  parent: [BaseKey]
+  id: ArcanePitbikeKey
+  name: pit bike ignition key
+  description: A small key for the pit bike's ignition.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/atv.rsi
+    state: keys
+  - type: Tag
+    tags:
+    - VehicleKey
+    - ArcanePitbikeKey
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeFrame
+  name: pit bike frame
+  description: The base structure of a pit bike.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-frame
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeFrame
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeFork
+  name: pit bike fork
+  description: A steering fork that supports the front wheel.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-fork
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeFork
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeFrontWheel
+  name: pit bike front wheel
+  description: The front wheel for a pit bike.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-front-wheel
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeFrontWheel
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeRearWheel
+  name: pit bike rear wheel
+  description: The driven rear wheel for a pit bike.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-rear-wheel
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeRearWheel
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeEngine
+  name: pit bike engine
+  description: A compact engine with an exhaust pipe and fuel tank.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-engine
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeEngine
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeBar
+  name: pit bike handlebar
+  description: The handlebar and controls for a pit bike.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-bar
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeBar
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeBody
+  name: pit bike body panel
+  description: A body panel that covers the frame.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-body
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeBody
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeGuards
+  name: pit bike guards
+  description: A set of guards for the pit bike's moving parts.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-guards
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeGuards
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeSeat
+  name: pit bike seat
+  description: A narrow padded seat for the rider.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-seat
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeSeat
+
+- type: entity
+  parent: [BaseItem]
+  id: ArcanePitbikeTrim
+  name: pit bike trim
+  description: The finishing trim for a pit bike.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-trim
+  - type: Item
+    size: Normal
+  - type: Tag
+    tags:
+    - ArcanePitbikeTrim

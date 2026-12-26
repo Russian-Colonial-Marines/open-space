@@ -59,12 +59,16 @@ public sealed partial class AirlockSystem : SharedAirlockSystem
         };
 
         if (!comp.AnimatePanel)
+        // Arcane-Start
+        {
+            var initialized = new AirlockVisualStatesInitializedEvent(uid);
+            RaiseLocalEvent(uid, ref initialized);
+        // Arcane-End
             return;
+        } // Arcane
 
-        // For some reason the open panel sprite is used for both open and
-        // closed sprites. I really don't get it.
         door.OpenSpriteStates.Add((WiresVisualLayers.MaintenancePanel, comp.OpenPanelSpriteState));
-        door.ClosedSpriteStates.Add((WiresVisualLayers.MaintenancePanel, comp.OpenPanelSpriteState));
+        door.ClosedSpriteStates.Add((WiresVisualLayers.MaintenancePanel, comp.ClosedPanelSpriteState ?? comp.OpenPanelSpriteState)); // Arcane-Edit: comp.OpenPanelSpriteState > comp.ClosedPanelSpriteState ?? comp.OpenPanelSpriteState
 
         ((Animation)door.OpeningAnimation).AnimationTracks.Add(new AnimationTrackSpriteFlick()
         {
@@ -77,6 +81,10 @@ public sealed partial class AirlockSystem : SharedAirlockSystem
             LayerKey = WiresVisualLayers.MaintenancePanel,
             KeyFrames = { new AnimationTrackSpriteFlick.KeyFrame(comp.ClosingPanelSpriteState, 0f) },
         });
+        // Arcane-Start
+        var ev = new AirlockVisualStatesInitializedEvent(uid);
+        RaiseLocalEvent(uid, ref ev);
+        // Arcane-End
     }
 
     private void OnAppearanceChange(EntityUid uid, AirlockComponent comp, ref AppearanceChangeEvent args)

@@ -11,6 +11,19 @@
     - state: box_security
     - sprite: _DV/Objects/Storage/boxes.rsi
       state: recorder
+  # Arcane-Start
+  - type: Item
+    shape:
+    - 0,0,1,1
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,1,2
+    whitelist:
+      components:
+      - TapeRecorder
+      - TapeCassette
+  # Arcane-End
   - type: EntityTableContainerFill
     containers:
       storagebase: !type:AllSelector

@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from paradise station at commit https://github.com/ParadiseSS13/Paradise/commit/9312f1fb7dcdf1c195e255a528f31092613fb60d, Resprite by KREKS | Edited by PuroSlavKing (Github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/_Orion/Structures/Doors/Airlocks/Hatches/hatch_glass_inteq.rsi. Historical effect states. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/_Orion/Structures/Doors/Airlocks/Hatches/hatch_inteq.rsi. Historical effect states. | Moving light and wire modules translated with their intact leaf; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "bolted_unlit"
+    },
+    {
+      "name": "closed_unlit"
+    },
+    {
+      "name": "open_unlit"
+    },
+    {
+      "name": "closing_unlit",
+      "delays": [
+        [
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "deny_unlit",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "opening_unlit",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_closing",
+      "delays": [
+        [
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_opening",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_open"
+    },
+    {
+      "name": "sparks",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "emergency_unlit",
+      "delays": [
+        [
+          1.2,
+          1.2
+        ]
+      ]
+    },
+    {
+      "name": "panel_door_closed"
+    }
+  ]
+}

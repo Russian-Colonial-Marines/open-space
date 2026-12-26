@@ -1,0 +1,24 @@
+research-technology-pitbike-name = Проектирование питбайков
+research-technology-pitbike-desc = Позволяет напечатать детали компактного мотоцикла.
+construction-name-arcane-pitbike = Питбайк
+construction-desc-arcane-pitbike = Соберите питбайк из десяти деталей. Сделайте их через меню строительства или напечатайте в инженерном техфабе после исследования. Ключ зажигания получите отдельно. Для заправки нужно сварочное топливо.
+construction-step-arcane-pitbike-frame = рама питбайка
+construction-step-arcane-pitbike-fork = вилка питбайка
+construction-step-arcane-pitbike-front-wheel = переднее колесо питбайка
+construction-step-arcane-pitbike-rear-wheel = заднее колесо питбайка
+construction-step-arcane-pitbike-engine = двигатель питбайка
+construction-step-arcane-pitbike-bar = руль питбайка
+construction-step-arcane-pitbike-body = облицовка питбайка
+construction-step-arcane-pitbike-guards = щитки питбайка
+construction-step-arcane-pitbike-seat = седло питбайка
+construction-step-arcane-pitbike-trim = накладки питбайка
+
+guide-entry-arcane-pitbike = Питбайк
+ent-ArcanePitbikeBrokenEngine = сломанный двигатель питбайка
+    .desc = Повреждённая деталь питбайка. Для установки больше не годится.
+ent-ArcanePitbikeBrokenFork = сломанная вилка питбайка
+    .desc = Повреждённая деталь питбайка. Для установки больше не годится.
+ent-ArcanePitbikeBrokenFrontWheel = разбитое переднее колесо питбайка
+    .desc = Повреждённая деталь питбайка. Для установки больше не годится.
+ent-ArcanePitbikeBrokenRearWheel = разбитое заднее колесо питбайка
+    .desc = Повреждённая деталь питбайка. Для установки больше не годится.

@@ -22,6 +22,15 @@ public sealed partial class AbductorDisguiseStateComponent : Component
     [DataField]
     public Dictionary<EntityUid, DisguiseData>? OriginalOrganData;
 
+    // Arcane-Start
+    /// <summary>
+    /// Organ UIDs captured when the disguise was first applied, including organs without a matching disguise layer.
+    /// Organs attached later are excluded so restoring the disguise leaves them intact.
+    /// </summary>
+    [DataField]
+    public HashSet<EntityUid>? OriginalOrgans;
+    // Arcane-End
+
     [DataField]
     public HumanoidCharacterProfile? OriginalProfile;
 }
@@ -37,5 +46,6 @@ public partial record struct DisguiseData(
     PrototypeLayerData PrototypeLayerData,
     Dictionary<Sex, string>? SexStateOverrides,
     OrganMarkingData MarkingData,
+    HumanoidVisualLayers? ShapeLayer, // Arcane
     HashSet<Enum> HideableLayers,
     Dictionary<Enum, HashSet<Enum>> DependentHidingLayers);

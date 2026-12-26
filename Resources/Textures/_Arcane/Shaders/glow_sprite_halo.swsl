@@ -1,12 +1,14 @@
 light_mode unshaded;
 
-uniform highp float glow_brightness; // brightness multiplier applied to the halo
-uniform highp float outline_width;   // blur radius around the sprite, in texels (up to 5.5)
-uniform highp float outline_alpha;   // opacity of the blurred halo, above 1 strengthens it
+uniform highp float glow_brightness;
+uniform highp float outline_width;
+uniform highp float outline_alpha;
+uniform highp int ray_count; // 32 (64 выборки), 16 (32 выборки), 8 (16 выборок)
+uniform highp float halo_boost; // компенсация яркости при уменьшении ray_count
 
-const highp int KERNEL = 6;
 const highp float MAX_RADIUS = 5.5;
 const highp float FRAME_MARGIN = 6.0;
+const highp float TWO_PI = 6.28318530718;
 uniform highp vec2 frame_size;
 uniform highp vec4 axes;
 
@@ -41,48 +43,33 @@ void fragment() {
     highp vec4 sprite = inFrame(frame) ? zTexture(uv) : vec4(0.0);
 
     highp vec4 blur = vec4(0.0);
+    int rays = int(clamp(float(ray_count), 4.0, 32.0));
 
-    // The halo leaves the sprite uncovered, so its opaque pixels need no blur at all.
     if (sprite.a < 0.996) {
-        // Weigh every texel around the pixel by its exact distance to it. The weight is continuous
-        // in the pixel position and falls to zero at the radius, so the halo is smooth inside and at
-        // its edge, and neighbouring colours blend into each other instead of forming a pattern.
-        highp vec2 p = uv / ps - 0.5;
-        highp vec2 base = floor(p);
         highp float radius = clamp(outline_width, 0.5, MAX_RADIUS);
-        highp float radiusSquared = radius * radius;
-
-        highp int limit = int(ceil(radius));
+        highp float angleStep = TWO_PI / float(rays);
+        highp float halfStep = angleStep * 0.5;
         highp float total = 0.0;
-        for (int row = 0; row < 2 * KERNEL; row++)
-        {
-            if (row >= 2 * limit)
+
+        for (int i = 0; i < 32; i++) {
+            if (i >= rays)
                 break;
-            int y = row + 1 - limit;
-            highp float dy = base.y + float(y) - p.y;
-            if (dy * dy < radiusSquared)
-            {
-                for (int column = 0; column < 2 * KERNEL; column++)
-                {
-                    if (column >= 2 * limit)
-                        break;
-                    int x = column + 1 - limit;
-                    highp float dx = base.x + float(x) - p.x;
-                    highp float k = 1.0 - (dx * dx + dy * dy) / radiusSquared;
-                    if (k > 0.0)
-                    {
-                        highp float w = k * k;
-                        blur += texel(uv, frame + vec2(dx, dy), frame) * w;
-                        total += w;
-                    }
-                }
-            }
+
+            highp float angle = float(i) * angleStep;
+            highp vec2 dirInner = vec2(cos(angle), sin(angle));
+            highp vec2 dirOuter = vec2(cos(angle + halfStep), sin(angle + halfStep));
+
+            // 2 кольца: внутреннее (вес 0.7) и внешнее со сдвигом на пол-угла (вес 0.3)
+            blur += texel(uv, frame + dirInner * (radius * 0.5), frame) * 0.7;
+            blur += texel(uv, frame + dirOuter * radius, frame) * 0.3;
+            total += 1.0;
         }
         blur /= max(total, 0.0001);
     }
 
-    highp vec3 haloColor = blur.a > 0.0 ? keepHue(blur.rgb / blur.a * glow_brightness, MODULATE.rgb) : vec3(0.0);
-    highp float haloAlpha = clamp(blur.a * outline_alpha, 0.0, 1.0) * (1.0 - sprite.a);
+    highp float boost = max(halo_boost, 1.0);
+    highp vec3 haloColor = blur.a > 0.0 ? keepHue(blur.rgb / blur.a * glow_brightness * boost, MODULATE.rgb) : vec3(0.0);
+    highp float haloAlpha = clamp(blur.a * outline_alpha * boost, 0.0, 1.0) * (1.0 - sprite.a);
     COLOR = vec4(haloColor, haloAlpha);
     if (COLOR.a < 0.004) {
         discard;

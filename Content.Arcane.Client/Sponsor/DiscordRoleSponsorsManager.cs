@@ -11,11 +11,19 @@ namespace Content.Arcane.Client.Sponsor;
 /// <summary>
 /// The client side of Discord role sponsorship: which sponsor-only markings and species the local player may pick.
 /// </summary>
-public sealed partial class DiscordRoleSponsorsManager : ISharedSponsorsManager
+public sealed partial class DiscordRoleSponsorsManager : ISharedSponsorsManager, ISponsorWindowCreator
 {
     [Dependency] private DiscordRoleManager _roles = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    private SponsorInfoWindow? _window;
+
+    public void OpenWindow()
+    {
+        if (_window == null || _window.Disposed)
+            _window = new SponsorInfoWindow();
+        _window.OpenCentered();
+    }
 
     public void Initialize()
     {

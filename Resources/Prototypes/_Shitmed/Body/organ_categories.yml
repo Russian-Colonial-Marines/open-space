@@ -19,9 +19,12 @@
 
 - type: organCategory
   id: AugmentCharger
+  surgeryImplantName: arcane-surgery-chart-device-charger
 
 - type: organCategory
   id: AugmentPowerCell
+  surgeryImplantName: arcane-surgery-chart-device-cell
 
 - type: organCategory
   id: ArmAugment
+  surgeryImplantName: arcane-surgery-chart-device-arm

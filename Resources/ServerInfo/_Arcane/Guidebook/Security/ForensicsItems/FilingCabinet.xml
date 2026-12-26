@@ -1,0 +1,17 @@
+<Document>
+# Filing cabinet
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="filingCabinet" Caption=""/>
+</Box>
+
+## How it works
+Look in offices on maps with filing cabinets. Open the cabinet as storage and file the sealed original. It accepts items up to Large if they fit in its storage grid. Pin the report to the board and note where the original is stored.
+
+## Example
+File the bagged crowbar in the cabinet; put the photograph and analysis on the board.
+
+## Related equipment
+[textlink="Evidence bag" link="ArcaneForensicsEvidenceBag"]; [textlink="Case folder" link="ArcaneForensicsCaseFolder"].
+</Document>

@@ -30,4 +30,12 @@ public sealed partial class RefillableSolutionComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan RefillTime = TimeSpan.Zero;
+
+    // Arcane-Start
+    /// <summary>
+    /// If an injector is redirected while refilling this container, abort before spending the dose.
+    /// </summary>
+    [DataField]
+    public bool RejectRedirectedInjectorRefill;
+    // Arcane-End
 }

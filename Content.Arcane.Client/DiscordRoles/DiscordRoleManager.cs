@@ -13,10 +13,11 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
     private readonly HashSet<DiscordRole> _roles = [];
 
     public event Action? RolesUpdated;
+    public bool RolesLoaded { get; private set; }
 
     public bool HasRole(ICommonSession session, DiscordRole role)
     {
-        return _player.LocalSession?.UserId == session.UserId && _roles.Contains(role);
+        return _player.LocalSession?.UserId == session.UserId && _roles.Grants(role);
     }
 
     public bool HasAnyRole(ICommonSession session, HashSet<DiscordRole> roles)
@@ -26,7 +27,7 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
 
         foreach (var role in roles)
         {
-            if (_roles.Contains(role))
+            if (_roles.Grants(role))
                 return true;
         }
 
@@ -37,12 +38,14 @@ public sealed partial class DiscordRoleManager : IPostInjectInit, ISharedDiscord
     {
         _roles.Clear();
         _roles.UnionWith(message.Roles);
+        RolesLoaded = true;
         RolesUpdated?.Invoke();
     }
 
     private void OnDisconnected(object? sender, NetDisconnectedArgs args)
     {
         _roles.Clear();
+        RolesLoaded = false;
         RolesUpdated?.Invoke();
     }
 

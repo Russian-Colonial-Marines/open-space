@@ -50,6 +50,13 @@ namespace Content.Shared.Interaction
     /// </summary>
     public sealed class AfterInteractEvent : InteractEvent
     {
+        // Arcane-Start
+        /// <summary>
+        /// Whether handling this interaction should register physical contact with the used item and target.
+        /// </summary>
+        public bool DoContactInteraction { get; set; } = true;
+        // Arcane-End
+
         public AfterInteractEvent(EntityUid user, EntityUid used, EntityUid? target,
             EntityCoordinates clickLocation, bool canReach) : base(user, used, target, clickLocation, canReach)
         { }

@@ -155,9 +155,15 @@
   parent: BaseToolRecipe
   id: ForensicPad
   result: ForensicPad
+  # Arcane-Start
+  categories:
+  - Tools
+  - Security
+  # Arcane-End
   completetime: 4
   materials:
     Plastic: 100
+    Glass: 200 # Arcane
 
 - type: latheRecipe
   parent: BaseToolRecipe

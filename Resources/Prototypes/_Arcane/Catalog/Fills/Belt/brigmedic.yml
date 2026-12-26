@@ -1,0 +1,19 @@
+- type: entity
+  parent: ClothingBeltMedicalEMT
+  id: ClothingBeltMedicalEMTBrigmedicFilled
+  suffix: Brigmedic, Filled
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: MedicatedSuture
+        - id: RegenerativeMesh
+        - id: Bloodpack
+        - id: HandheldCrewMonitorBrigmedic
+        - id: PillCanisterBicaridine
+        - id: PillCanisterDermaline
+        - id: PillCanisterDylovene
+        - id: PillCanisterIbuprofen
+        - id: PillCanisterHyronalin
+        - id: PillCanisterTricordrazine

@@ -90,6 +90,10 @@ public sealed partial class SoftCritSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshSpeed(Entity<SoftCritMobComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
+        // Arcane-Start
+        if (HasComp<SoftCritSlowdownSuppressedComponent>(ent))
+            return;
+        // Arcane-End
         args.ModifySpeed(SoftCritSpeed);
     }
 

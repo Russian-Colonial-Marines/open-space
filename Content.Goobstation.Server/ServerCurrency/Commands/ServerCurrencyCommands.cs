@@ -77,16 +77,13 @@ public sealed partial class GiftServerCurrencyCommand : IConsoleCommand
             return;
         }
 
-        if (!int.TryParse(args[1], out int amount))
+        // Arcane-Edit-Start: reject non-positive amounts to prevent Math.Abs(int.MinValue) overflow
+        if (!int.TryParse(args[1], out int amount) || amount <= 0)
         {
             shell.WriteError(Loc.GetString("server-currency-command-error-2"));
             return;
         }
-
-        amount = Math.Abs(amount);
-
-        if (amount == 0)
-            amount = 1; // Trolled
+        // Arcane-Edit-End
 
         if (!_currency.CanAfford(shell.Player.UserId, amount, out int balance))
         {

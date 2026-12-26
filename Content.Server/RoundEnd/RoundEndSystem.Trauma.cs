@@ -26,6 +26,7 @@ public sealed partial class RoundEndSystem
         _countdownTokenSource = new CancellationTokenSource();
 
         // TODO: if upstream ever refactors round end kill this slop
-        Timer.Spawn(countdown, () => RequestRoundEnd(), _countdownTokenSource.Token);
+        Timer.Spawn(countdown, _shuttle.DockEmergencyShuttle, _countdownTokenSource.Token); // Arcane-Edit: RequestRoundEnd > DockEmergencyShuttle
+        UpdateShuttleCountdownDisplays(countdown); // Arcane
     }
 }

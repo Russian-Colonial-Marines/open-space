@@ -17,4 +17,12 @@ public sealed partial class SingletonDeviceNetServerComponent : Component
     /// </summary>
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public bool Active = true;
+
+    // Arcane-Start
+    /// <summary>
+    /// Preference for callers that allow a restored primary to supersede an active fallback.
+    /// </summary>
+    [DataField]
+    public int SelectionPriority;
+    // Arcane-End
 }

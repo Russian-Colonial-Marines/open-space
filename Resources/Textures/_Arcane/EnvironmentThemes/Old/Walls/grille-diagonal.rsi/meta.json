@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from TauCetiStation | Edited by PuroSlavKing (Github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Walls/grille.rsi. Adapted grille_diagonal.png into DiagonalSpriteSmoothing state0/state1 for EnvironmentThemes.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "state0"
+    },
+    {
+      "name": "state1"
+    }
+  ]
+}

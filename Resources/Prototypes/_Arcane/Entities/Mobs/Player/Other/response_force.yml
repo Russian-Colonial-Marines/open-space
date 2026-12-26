@@ -34,9 +34,20 @@
 
 # Base NanoTrasen ERT
 
+- type: entity
+  id: NanoTrasenERTGhostRoleIcon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Icon
+    sprite: _Arcane/Icons/nanotrasen.rsi
+    state: logo
+
 - type: randomHumanoidSettings
   id: BaseNanoTrasenERT
   components:
+  - type: KnowledgeGrant
+    skills:
+      LanguageCorporateCodespeak: 2
   - type: AutoImplant
     implants: [ RadioImplantCentcomm, NutrimentPumpImplant, DeathRattleImplantCentcomm ]
 
@@ -51,6 +62,7 @@
     raffle:
       settings: short
     job: ERTLeader
+    menuIconPrototype: NanoTrasenERTGhostRoleIcon
   - type: RandomMetadata
     nameSegments:
     - NamesMilitaryFirstLeader
@@ -67,6 +79,7 @@
     raffle:
       settings: short
     job: ERTJanitor
+    menuIconPrototype: NanoTrasenERTGhostRoleIcon
 
 - type: randomHumanoidSettings
   parent: [ BaseNanoTrasenERT, BaseResponseForce ]
@@ -79,6 +92,7 @@
     raffle:
       settings: short
     job: ERTEngineer
+    menuIconPrototype: NanoTrasenERTGhostRoleIcon
 
 - type: randomHumanoidSettings
   parent: [ BaseNanoTrasenERT, BaseResponseForce ]
@@ -91,6 +105,7 @@
     raffle:
       settings: short
     job: ERTSecurity
+    menuIconPrototype: NanoTrasenERTGhostRoleIcon
 
 - type: randomHumanoidSettings
   parent: [ BaseNanoTrasenERT, BaseResponseForce ]
@@ -103,6 +118,7 @@
     raffle:
       settings: short
     job: ERTMedical
+    menuIconPrototype: NanoTrasenERTGhostRoleIcon
 
 # Base InteQ ERT
 
@@ -117,6 +133,9 @@
 - type: randomHumanoidSettings
   id: BaseHonkERT
   components:
+  - type: KnowledgeGrant
+    skills:
+      LanguageCorporateCodespeak: 2
   - type: AutoImplant
     implants: [ BikeHornImplant, SadTromboneImplant, RadioImplantCentcomm, NutrimentPumpImplant, DeathRattleImplantCentcomm ]
 

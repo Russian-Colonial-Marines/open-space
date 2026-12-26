@@ -87281,6 +87281,10 @@ entities:
       pos: -60.5,52.5
   - uid: 12387
     components:
+    # Arcane-Start
+    - type: SpawnPoint
+      extraJobs: [ Brigmedic ]
+    # Arcane-End
     - type: Transform
       parent: 2
       pos: -60.5,54.5

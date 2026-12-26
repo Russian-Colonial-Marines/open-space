@@ -1,0 +1,9 @@
+- type: entity
+  id: OrganCyberneticHandLeft
+  components:
+  - type: ProstheticFingerprint
+
+- type: entity
+  id: OrganCyberneticHandRight
+  components:
+  - type: ProstheticFingerprint

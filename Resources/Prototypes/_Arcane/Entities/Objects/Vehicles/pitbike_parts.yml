@@ -1,0 +1,133 @@
+- type: entity
+  abstract: true
+  id: ArcanePitbikePartBlank
+  categories:
+  - HideSpawnMenu
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: true
+    color: "#b1a798"
+  - type: Construction
+    node: blank
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankFrame
+  name: pit bike frame blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-frame
+  - type: Construction
+    graph: ArcanePitbikeMakeFrame
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankFork
+  name: pit bike fork blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-fork
+  - type: Construction
+    graph: ArcanePitbikeMakeFork
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankFrontWheel
+  name: pit bike front wheel blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-front-wheel
+  - type: Construction
+    graph: ArcanePitbikeMakeFrontWheel
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankRearWheel
+  name: pit bike rear wheel blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-rear-wheel
+  - type: Construction
+    graph: ArcanePitbikeMakeRearWheel
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankEngine
+  name: pit bike engine blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-engine
+  - type: Construction
+    graph: ArcanePitbikeMakeEngine
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankBar
+  name: pit bike handlebar blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-bar
+  - type: Construction
+    graph: ArcanePitbikeMakeBar
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankBody
+  name: pit bike body panel blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-body
+  - type: Construction
+    graph: ArcanePitbikeMakeBody
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankGuards
+  name: pit bike guards blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-guards
+  - type: Construction
+    graph: ArcanePitbikeMakeGuards
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankSeat
+  name: pit bike seat blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-seat
+  - type: Construction
+    graph: ArcanePitbikeMakeSeat
+
+- type: entity
+  parent: [ArcanePitbikePartBlank]
+  id: ArcanePitbikeBlankTrim
+  name: pit bike trim blank
+  description: An unfinished pit bike part. Examine it to check the next tool.
+  components:
+  - type: Sprite
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: part-trim
+  - type: Construction
+    graph: ArcanePitbikeMakeTrim

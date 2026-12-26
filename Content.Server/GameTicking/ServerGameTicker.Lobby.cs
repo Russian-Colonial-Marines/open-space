@@ -23,6 +23,8 @@ public sealed partial class ServerGameTicker
     [ViewVariables]
     private TimeSpan _roundStartTime;
 
+    public TimeSpan? LobbyRoundStartTime => _roundStartTime == TimeSpan.Zero || _roundStartCountdownHasNotStartedYetDueToNoPlayers ? null : _roundStartTime; // Arcane
+
     /// <summary>
     /// How long before RoundStartTime do we load maps.
     /// </summary>
@@ -47,6 +49,7 @@ public sealed partial class ServerGameTicker
     {
         RaiseNetworkEvent(GetInfoMsg(), Filter.Empty().AddPlayers(_playerManager.NetworkedSessions));
         RaiseNetworkEvent(GetInGameInfoEvent(), Filter.Empty().AddPlayers(_playerManager.NetworkedSessions)); // Arcane-Edit: new TickerInGameInfoEvent(GetInfoText(true)) > GetInGameInfoEvent()
+        _lastBroadcastPlayerCount = PublicPlayerCount; // Arcane
     }
 
     // TODO: You can move this to shared.
@@ -99,7 +102,7 @@ public sealed partial class ServerGameTicker
 
     private GameInfoData? GetInfoData()
     {
-        var preset = CurrentPreset ?? Preset;
+        var preset = PublicPreset;
         if (preset == null)
             return null;
 
@@ -119,17 +122,16 @@ public sealed partial class ServerGameTicker
         if (!foundOne)
             stationNames.Append(_gameMapManager.GetSelectedMap()?.MapName);
 
-        var gameModeTitle = Decoy == null ? preset.ModeTitle : Decoy.ModeTitle;
-        var gameModeDescription = Decoy == null ? preset.Description : Decoy.Description;
         var readyCount = _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay);
 
+        GetAdmittedPlayerCount(); // Refresh the public snapshot before building the main-thread payload.
         return new GameInfoData(
             RoundId,
-            GetAdmittedPlayerCount(), // Arcane-Edit: connections > admitted players
+            PublicPlayerCount,
             readyCount,
             stationNames.Length == 0 ? null : stationNames.ToString(),
-            gameModeTitle,
-            gameModeDescription);
+            preset.ModeTitle,
+            preset.Description);
     }
 
     private sealed record GameInfoData(

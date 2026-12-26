@@ -10,6 +10,7 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Medical.Shared.DelayedDeath;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Medical;
 using Content.Shared.Chemistry.EntitySystems;
@@ -32,6 +33,25 @@ public sealed class HeartRateTest : GameTest
     [SidedDependency(Side.Server)] private readonly HeartRateSystem _heart = null!;
     [SidedDependency(Side.Server)] private readonly BodySystem _body = null!;
     [SidedDependency(Side.Server)] private readonly SharedBuckleSystem _buckle = null!;
+
+    [Test]
+    [RunOnSide(Side.Server)]
+    public void BleedingPausesOnlyWhileDead()
+    {
+        var patient = SSpawn("MobHuman");
+        var blood = SEntMan.System<BloodstreamSystem>();
+        var states = SEntMan.System<MobStateSystem>();
+        var stream = SComp<BloodstreamComponent>(patient);
+        Assert.That(blood.TryModifyBleedAmount(patient, 5));
+        var initial = blood.GetBloodLevel(patient);
+        states.ChangeMobState(patient, MobState.Dead);
+        blood.TickBleed((patient, stream));
+        Assert.That(blood.GetBloodLevel(patient), Is.EqualTo(initial));
+        Assert.That(stream.BleedAmount, Is.Positive);
+        states.ChangeMobState(patient, MobState.Critical);
+        blood.TickBleed((patient, stream));
+        Assert.That(blood.GetBloodLevel(patient), Is.LessThan(initial));
+    }
 
     [Test]
     [RunOnSide(Side.Server)]

@@ -1,0 +1,9 @@
+- type: listing
+  id: UplinkArcaneForensicSpoofer
+  name: arcane-forensic-spoof-uplink-name
+  description: arcane-forensic-spoof-uplink-description
+  productEntity: ArcaneForensicSpoofer
+  cost:
+    Telecrystal: 15
+  categories:
+  - UplinkDeception

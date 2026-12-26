@@ -4,15 +4,11 @@
 
 - type: jobAlternateTitle
   id: SecurityCadetJuniorOfficer
-  name: job-name-alt-seccadet-5
+  name: job-name-alt-seccadet-4
 
 - type: jobAlternateTitle
   id: SecurityCadetRecruit
   name: job-name-alt-seccadet-2
-
-- type: jobAlternateTitle
-  id: SecurityCadetCadet
-  name: job-name-alt-seccadet-4
 
 - type: jobAlternateTitle
   id: SecurityCadetRookie

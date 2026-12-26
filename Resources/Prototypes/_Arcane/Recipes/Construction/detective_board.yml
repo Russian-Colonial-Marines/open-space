@@ -1,0 +1,9 @@
+- type: construction
+  parent: BaseFurniture
+  id: ArcaneDetectiveBoard
+  graph: ArcaneDetectiveBoard
+  targetNode: board
+  canRotate: true
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition

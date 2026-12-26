@@ -4,14 +4,71 @@ using System.Reflection;
 using System.Threading;
 using Content.Arcane.Server.DiscordRoles;
 using Content.Arcane.Shared.DiscordRoles;
+using Content.Client.Players.PlayTimeTracking;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.Database;
+using Content.Server.GameTicking.Events;
+using Content.Shared.CCVar;
+using Content.Shared.Roles;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Arcane;
 
 [TestFixture]
 public sealed class DiscordRoleRefreshTest : GameTest
 {
+    private static readonly ProtoId<JobPrototype> StationJob = "ChiefMedicalOfficer";
+
+    [Test]
+    [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.GameRoleTimers), true)]
+    public async Task UnlockRolesWaivesStationJobTimersOnly()
+    {
+        var session = ServerSession!;
+        var roles = Server.ResolveDependency<DiscordRoleManager>();
+        var requirements = Client.ResolveDependency<JobRequirementsManager>();
+        var jobs = new List<ProtoId<JobPrototype>> { StationJob };
+
+        void CheckServer(bool stationAllowed)
+        {
+            var station = new IsRoleAllowedEvent(session, jobs, null) { ApplyJobPlaytimeUnlock = true };
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref station);
+            Assert.That(station.Cancelled, Is.EqualTo(!stationAllowed));
+
+            var ghost = new IsRoleAllowedEvent(session, jobs, null);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref ghost);
+            Assert.That(ghost.Cancelled, Is.True, "A ghost role using the same job keeps its time requirements.");
+        }
+
+        void CheckClient(bool stationAllowed)
+        {
+            var job = CProtoMan.Index(StationJob);
+            Assert.That(requirements.IsAllowed(job, null, out _), Is.EqualTo(stationAllowed));
+            Assert.That(requirements.IsAllowed(jobs, null, null, out _), Is.False);
+        }
+
+        try
+        {
+            await Server.WaitAssertion(() =>
+            {
+                CheckServer(false);
+                roles.SetRoleOverride(session.UserId, DiscordRole.UnlockRoles, true);
+                CheckServer(true);
+            });
+            await Pair.RunTicksSync(10);
+            await Client.WaitAssertion(() => CheckClient(true));
+        }
+        finally
+        {
+            await Server.WaitPost(() => roles.SetRoleOverride(session.UserId, DiscordRole.UnlockRoles, false));
+        }
+
+        await Server.WaitAssertion(() => CheckServer(false));
+        await Pair.RunTicksSync(10);
+        await Client.WaitAssertion(() => CheckClient(false));
+    }
+
     [Test]
     public async Task RefreshOrderingAndDisconnectDoNotRestoreOldRoles()
     {

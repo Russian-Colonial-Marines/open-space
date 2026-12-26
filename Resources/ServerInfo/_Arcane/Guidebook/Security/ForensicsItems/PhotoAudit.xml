@@ -1,0 +1,13 @@
+<Document>
+# Photograph audit viewer
+[textlink="Back to Forensics" link="Forensics"]
+
+## How it works
+The admin log can include a view button on entries for taking, picking up or dropping a print. It opens the associated saved image when available. It helps review recorded events; it does not authenticate the photographed scene.
+
+## Example
+Compare its pick-up and drop entries to follow the same physical print.
+
+## Related equipment
+[textlink="Photographic evidence" link="ArcaneForensicsPrintedPhotograph"].
+</Document>

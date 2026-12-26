@@ -3,6 +3,10 @@ using Content.Shared.Doors.Systems;
 using Content.Shared.SprayPainter.Prototypes;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+// Arcane-Start
+using Content.Client.Sprites;
+using Robust.Client.ResourceManagement;
+// Arcane-End
 
 namespace Content.Client.Doors;
 
@@ -10,6 +14,7 @@ public sealed partial class DoorSystem : SharedDoorSystem
 {
     [Dependency] private AnimationPlayerSystem _animationSystem = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IResourceCache _resources = default!; // Arcane
 
     public override void Initialize()
     {
@@ -222,6 +227,19 @@ public sealed partial class DoorSystem : SharedDoorSystem
         if (!target.TryComp(out SpriteComponent? targetSprite, Factory))
             return;
 
-        _sprite.SetBaseRsi(sprite.AsNullable(), targetSprite.BaseRSI);
+        // Arcane-Start
+        var targetRsi = targetSprite.BaseRSI;
+        if (targetRsi == null && PrototypeSpriteHelpers.GetBaseRsiPath(ProtoMan, target) is { } path)
+        {
+            if (!_resources.TryGetResource<RSIResource>(SpriteSystem.TextureRoot / path, out var resource))
+                return;
+            targetRsi = resource.RSI;
+        }
+        // Arcane-End
+        SpritePlaybackHelpers.SetBaseRsi(_sprite, sprite, targetRsi); // Arcane-Edit: _sprite.SetBaseRsi(sprite.AsNullable(), targetSprite.BaseRSI) > SpritePlaybackHelpers.SetBaseRsi(_sprite, sprite, targetRsi)
+        // Arcane-Start
+        var ev = new DoorPaintableBaseRsiAppliedEvent(sprite.Owner, targetRsi);
+        RaiseLocalEvent(sprite.Owner, ref ev);
+        // Arcane-End
     }
 }

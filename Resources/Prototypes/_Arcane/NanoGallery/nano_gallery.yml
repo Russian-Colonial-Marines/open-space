@@ -1,0 +1,16 @@
+- type: entity
+  parent: BasePDACartridge
+  id: NanoGalleryCartridge
+  name: NanoGallery cartridge
+  description: Stores pictures for viewing and sharing on a PDA.
+  components:
+  - type: Sprite
+    state: cart-y
+  - type: UIFragment
+    ui: !type:NanoGalleryUi
+  - type: Cartridge
+    programName: nano-gallery-program-name
+    icon:
+      sprite: _Arcane/NanoGallery/program_icon.rsi
+      state: gallery
+  - type: NanoGalleryCartridge

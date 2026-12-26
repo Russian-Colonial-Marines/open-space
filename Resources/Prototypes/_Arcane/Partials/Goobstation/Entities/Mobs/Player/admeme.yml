@@ -4,6 +4,10 @@
 
 - type: randomHumanoidSettings
   id: CentcommHumanoid
+  components:
+  - type: KnowledgeGrant
+    skills:
+      LanguageCorporateCodespeak: 2
   speciesBlacklist:
   - Chitinid
   - Diona
@@ -23,6 +27,9 @@
 - type: randomHumanoidSettings
   id: NavyOfficer
   speciesWhitelist: Human
+  components:
+  - type: GhostRole
+    menuIconPrototype: RandomHumanoidSpawnerNavyOfficer
 
 - type: randomHumanoidSettings
   id: DiplomatGear
@@ -35,3 +42,10 @@
 - type: randomHumanoidSettings
   id: NavyCaptain
   speciesWhitelist: Human
+
+- type: randomHumanoidSettings
+  id: Gman
+  components:
+  - type: KnowledgeGrant
+    skills:
+      LanguageCorporateCodespeak: 2

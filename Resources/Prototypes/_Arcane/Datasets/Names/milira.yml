@@ -1,0 +1,17 @@
+- type: localizedDataset
+  id: NamesMiliraFirstMale
+  values:
+    prefix: names-milira-first-male-dataset-
+    count: 115
+
+- type: localizedDataset
+  id: NamesMiliraFirstFemale
+  values:
+    prefix: names-milira-first-female-dataset-
+    count: 144
+
+- type: localizedDataset
+  id: NamesMiliraLast
+  values:
+    prefix: names-milira-last-dataset-
+    count: 111

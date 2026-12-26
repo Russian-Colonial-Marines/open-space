@@ -1,3 +1,4 @@
+using Content.Shared.Chat;
 using Robust.Shared.Serialization;
 
 namespace Content.Arcane.Shared.PdaMessenger;
@@ -6,7 +7,9 @@ namespace Content.Arcane.Shared.PdaMessenger;
 /// A registered messenger user: the messenger ID assigned to their ID card, plus current card name and job title.
 /// </summary>
 [DataRecord, Serializable, NetSerializable]
-public partial record struct PdaMessengerContact(string UserId, string Name, LocId? JobTitle, string? CustomJobTitle = null)
+public partial record struct PdaMessengerContact(string UserId, string Name, LocId? JobTitle, string? CustomJobTitle = null,
+    PdaMessengerPresence Presence = PdaMessengerPresence.Active,
+    ArrivalPortraitSnapshot? Portrait = null)
 {
     /// <summary>
     /// Resolves the job key unless the ID card supplied literal custom text.
@@ -15,13 +18,16 @@ public partial record struct PdaMessengerContact(string UserId, string Name, Loc
 }
 
 /// <summary>
-/// A single delivered PDA message stamped with round duration at send time.
+/// A delivered chat entry stamped with round duration. <c>GroupMembersAdded</c> is a localized-by-client
+/// system entry parameter (plain crew names), never an editable or replyable player message.
 /// </summary>
 [DataRecord, Serializable, NetSerializable]
-public partial record struct PdaMessengerMessage(int Id, string SenderId, string Text, TimeSpan SentAt);
+public partial record struct PdaMessengerMessage(int Id, string SenderId, string Text, TimeSpan SentAt,
+    Guid? ImageId = null, int? ReplyToId = null, bool Edited = false, bool IsRead = false,
+    Dictionary<string, byte>? Reactions = null, string? GroupMembersAdded = null);
 
 /// <summary>
-/// Compact sidebar summary for one direct conversation without sending its full message history.
+/// Compact sidebar summary for one conversation without sending its full message history.
 /// </summary>
 [DataRecord, Serializable, NetSerializable]
 public partial record struct PdaMessengerConversationSummary(
@@ -31,10 +37,19 @@ public partial record struct PdaMessengerConversationSummary(
     TimeSpan LastMessageAt,
     int LastMessageId,
     int UnreadCount,
-    bool Online);
+    bool Online,
+    bool IsGroup = false,
+    int ParticipantCount = 0,
+    bool LastOutgoing = false,
+    bool LastRead = false,
+    bool LastHasImage = false,
+    PdaMessengerGroupIcon? GroupIcon = null,
+    bool CanEditGroupIcon = false,
+    bool LastMessageBlocked = false,
+    string? GroupCreatorId = null);
 
 /// <summary>
-/// Direct two-party conversation history cached on both the server and participating PDAs.
+/// Direct or group conversation history cached on both the server and participating PDAs.
 /// </summary>
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class PdaMessengerConversation
@@ -58,6 +73,54 @@ public sealed partial class PdaMessengerConversation
     public List<PdaMessengerMessage> Messages = new();
 
     /// <summary>
+    /// Station whose revision this card has synchronized; group caches always belong to this station.
+    /// </summary>
+    public NetEntity? SyncStation;
+
+    /// <summary>
+    /// Applies a station delta or full snapshot without discarding other stations' direct messages.
+    /// </summary>
+    public void MergeStationHistory(PdaMessengerConversation snapshot, NetEntity station, int cap, bool authoritative = false)
+    {
+        if (authoritative || SyncStation != station || Revision != snapshot.Revision)
+        {
+            if (snapshot.IsGroup)
+                Messages.Clear();
+            else
+            {
+                // IDs are round-global. Legacy rows without provenance are only adopted when this station sends their IDs.
+                var supplied = new HashSet<int>();
+                foreach (var post in snapshot.Messages)
+                    supplied.Add(post.Id);
+
+                Messages.RemoveAll(post => post.SourceStation == station || supplied.Contains(post.Id));
+            }
+        }
+
+        Participants.Clear();
+        Participants.AddRange(snapshot.Participants);
+        IsGroup = snapshot.IsGroup;
+        CreatorId = snapshot.CreatorId;
+        Title = snapshot.Title;
+        PinnedMessageId = snapshot.PinnedMessageId;
+        GroupIcon = snapshot.GroupIcon;
+        Revision = snapshot.Revision;
+        SyncStation = station;
+
+        if (snapshot.IsGroup)
+        {
+            MergeMessages(snapshot.Messages, cap);
+            return;
+        }
+
+        var messages = new List<PdaMessengerMessage>(snapshot.Messages.Count);
+        foreach (var post in snapshot.Messages)
+            messages.Add(post with { SourceStation = station });
+
+        MergeMessages(messages, cap);
+    }
+
+    /// <summary>
     /// Appends a single message if it is not already stored and enforces <paramref name="cap"/>.
     /// </summary>
     public bool AddMessage(PdaMessengerMessage message, int cap)
@@ -65,6 +128,7 @@ public sealed partial class PdaMessengerConversation
         if (cap <= 0)
         {
             Messages.Clear();
+            PinnedMessageId = null;
             return false;
         }
 
@@ -96,6 +160,7 @@ public sealed partial class PdaMessengerConversation
         if (cap <= 0)
         {
             Messages.Clear();
+            PinnedMessageId = null;
             return;
         }
 
@@ -151,11 +216,16 @@ public sealed partial class PdaMessengerConversation
         if (cap <= 0)
         {
             Messages.Clear();
+            PinnedMessageId = null;
             return;
         }
 
         if (Messages.Count > cap)
+        {
             Messages.RemoveRange(0, Messages.Count - cap);
+            if (PinnedMessageId is { } id && !ContainsId(id))
+                PinnedMessageId = null;
+        }
     }
 
     /// <summary>

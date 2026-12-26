@@ -1,0 +1,79 @@
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeFrame
+  name: construction-name-arcane-pitbike-make-frame
+  description: construction-desc-arcane-pitbike-make-frame
+  graph: ArcanePitbikeMakeFrame
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeFork
+  name: construction-name-arcane-pitbike-make-fork
+  description: construction-desc-arcane-pitbike-make-fork
+  graph: ArcanePitbikeMakeFork
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeFrontWheel
+  name: construction-name-arcane-pitbike-make-front-wheel
+  description: construction-desc-arcane-pitbike-make-front-wheel
+  graph: ArcanePitbikeMakeFrontWheel
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeRearWheel
+  name: construction-name-arcane-pitbike-make-rear-wheel
+  description: construction-desc-arcane-pitbike-make-rear-wheel
+  graph: ArcanePitbikeMakeRearWheel
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeEngine
+  name: construction-name-arcane-pitbike-make-engine
+  description: construction-desc-arcane-pitbike-make-engine
+  graph: ArcanePitbikeMakeEngine
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeBar
+  name: construction-name-arcane-pitbike-make-bar
+  description: construction-desc-arcane-pitbike-make-bar
+  graph: ArcanePitbikeMakeBar
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeBody
+  name: construction-name-arcane-pitbike-make-body
+  description: construction-desc-arcane-pitbike-make-body
+  graph: ArcanePitbikeMakeBody
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeGuards
+  name: construction-name-arcane-pitbike-make-guards
+  description: construction-desc-arcane-pitbike-make-guards
+  graph: ArcanePitbikeMakeGuards
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeSeat
+  name: construction-name-arcane-pitbike-make-seat
+  description: construction-desc-arcane-pitbike-make-seat
+  graph: ArcanePitbikeMakeSeat
+  targetNode: finished
+
+- type: construction
+  parent: [BaseStructureFullTile]
+  id: ArcanePitbikeMakeTrim
+  name: construction-name-arcane-pitbike-make-trim
+  description: construction-desc-arcane-pitbike-make-trim
+  graph: ArcanePitbikeMakeTrim
+  targetNode: finished

@@ -10,5 +10,6 @@
   - type: Solution
     solution:
       maxVol: 10
+      reagents: [] # Arcane
   - type: RefillableSolution # it would make more sense for all cigerattes to work like this.
     solution: smokable

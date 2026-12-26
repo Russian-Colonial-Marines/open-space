@@ -451,15 +451,16 @@ public sealed partial class ChatUIController : UIController
 
     private void AddSpeechBubble(ChatMessage msg, SpeechBubble.SpeechType speechType)
     {
-        var ent = EntityManager.GetEntity(msg.SenderEntity);
+        if (msg.SenderEntity == NetEntity.Invalid || EntityManager == null)
+            return;
 
-        if (!EntityManager.EntityExists(ent))
+        if (!EntityManager.TryGetEntity(msg.SenderEntity, out var ent) || ent is not { } validEnt)
         {
             _sawmill.Debug("Got local chat message with invalid sender entity: {0}", msg.SenderEntity);
             return;
         }
 
-        EnqueueSpeechBubble(ent, msg, speechType);
+        EnqueueSpeechBubble(validEnt, msg, speechType);
     }
 
     private void CreateSpeechBubble(EntityUid entity, SpeechBubbleData speechData)

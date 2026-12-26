@@ -8,7 +8,10 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using System.Numerics; // Arcane
+// Arcane-Start
+using System.Numerics;
+using Content.Client.Viewport;
+// Arcane-End
 
 namespace Content.Client.Flash;
 
@@ -80,6 +83,10 @@ public sealed partial class FlashOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
+        // Arcane-Start
+        if (SceneScreenshotPass.SuppressHud(args.Viewport))
+            return false;
+        // Arcane-End
         if (!_entityManager.TryGetComponent(_playerManager.LocalEntity, out EyeComponent? eyeComp))
             return false;
         if (args.Viewport.Eye != eyeComp.Eye)

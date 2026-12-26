@@ -9,4 +9,10 @@ public sealed partial class JobPrototype
     /// </summary>
     [DataField]
     public HashSet<ProtoId<JobAlternateTitlePrototype>> AlternateTitles { get; private set; } = [];
+
+    /// <summary>
+    /// Whether the Discord role can waive this job's playtime requirements.
+    /// </summary>
+    [DataField]
+    public bool AllowPlaytimeUnlock { get; private set; } = true;
 }

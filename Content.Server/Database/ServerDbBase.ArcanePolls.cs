@@ -56,5 +56,14 @@ public abstract partial class ServerDbBase
             .Select(group => new { PollId = group.Key, Count = group.Count() })
             .ToDictionaryAsync(group => group.PollId, group => group.Count, cancel);
     }
+
+    public async Task<List<PollVote>> GetAllPlayerVotesAsync(NetUserId userId, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        return await db.DbContext.PollVotes
+            .AsNoTracking()
+            .Where(v => v.PlayerUserId == userId.UserId)
+            .ToListAsync(cancel);
+    }
 }
 // Arcane-End

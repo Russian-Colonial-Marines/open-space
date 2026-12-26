@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using Content.Arcane.Shared.PdaMessenger;
 using Content.Client._Arcane.PDA;
@@ -8,6 +10,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Configuration;
+using Robust.Shared.Input;
 using Robust.Shared.Utility;
 
 namespace Content.Arcane.Client.PdaMessenger;
@@ -30,11 +33,10 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
     private string? _recipientId;
     private string? _blockedReason;
     private PdaMessengerContact? _selectedFallbackPeer;
-    private (string? ConvId, int ThemeRev) _drawnHistory;
+    private (string? ConvId, int ThemeRev, int? FirstUnread) _drawnHistory;
     private IReadOnlyList<PdaMessengerMessage> _drawnMessages = Array.Empty<PdaMessengerMessage>();
-    private string? _pendingSentConversationId;
-    private string? _pendingSentText;
-    private int _pendingSentAfterMessageId = -1;
+    private readonly record struct PendingSend(string Text, Guid? Image, int? Reply, string Draft, uint DraftRevision, int AfterMessageId);
+    private readonly Dictionary<string, PendingSend> _pendingSends = new();
 
     private PdaInteriorPalette _palette = PdaInteriorTheme.FromSecondary(Color.FromHex("#5C8AB8"));
     private int _themeRevision;
@@ -61,7 +63,7 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
     /// <summary>
     /// Raised when the user submits a non-empty message to a selected recipient user ID.
     /// </summary>
-    public event Action<string, string>? OnSend;
+    public event Action<string, string, Guid?, int?>? OnSend;
 
     /// <summary>
     /// Raised when a conversation is opened or closed (<see langword="null"/>).
@@ -83,8 +85,11 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         MessageInput.IsValid = text => text.Length <= _config.GetCVar(ArcanePdaMessengerCVars.MaxMessageLength);
         MessageInput.OnTextChanged += _ =>
         {
-            ClearPendingSend();
+            _composerInputRevision++;
+            if (_edit == null)
+                RememberDraft(textChanged: true);
             UpdateComposerState();
+            OnTypingInputChanged();
         };
         MessageInput.OnTextEntered += _ => TrySend();
         SendButton.OnPressed += _ => TrySend();
@@ -92,17 +97,39 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         {
             _showCompactChat = false;
             UpdatePaneVisibility();
-            OnOpenConversation?.Invoke(null);
+            RequestConversation(null);
         };
 
+        WireActions();
+        WireMessageSelection();
         ApplyPdaTheme(_palette);
     }
 
     protected override void EnteredTree()
     {
         base.EnteredTree();
+        _locale.CultureChanged += CultureChanged;
+        CultureChanged(CultureInfo.CurrentCulture, CultureInfo.CurrentCulture);
         if (PdaInteriorTheme.TryGetAncestorPalette(this, out var palette))
             ApplyPdaTheme(palette);
+    }
+
+    protected override void ExitedTree()
+    {
+        ClearMessageSelection();
+        ResetTypingIndicators();
+        ResetReadReceipt();
+        _pendingEdit = null;
+        _groupCreateRequest = null;
+        ClosePopup();
+        _commonGroupsLookup = null;
+        _requests.Clear();
+        _images.Clear();
+        _revealedBlockedMessages.Clear();
+        _messageRows.Clear();
+        _drawnHistory = default;
+        _locale.CultureChanged -= CultureChanged;
+        base.ExitedTree();
     }
 
     /// <inheritdoc />
@@ -117,7 +144,7 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         {
             _showCompactChat = true;
             UpdatePaneVisibility();
-            OnOpenConversation?.Invoke(GetConversationId());
+            RequestConversation(GetConversationId());
             return;
         }
 
@@ -134,6 +161,13 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         EmptyChatLabel.Visible = !_singlePane && !hasRecipient;
         ActiveChatPane.Visible = showConversation && hasRecipient;
         BackToContactsButton.Visible = _singlePane;
+        if (_singlePane)
+        {
+            var unread = _state?.Conversations.Sum(thread => thread.UnreadCount) ?? 0;
+            _backUnread.Visible = unread > 0;
+            _backUnread.Text = unread > 0 ? Math.Min(unread, 999).ToString() : string.Empty;
+            _backGlyph.CenterAcrossButton = unread == 0;
+        }
     }
 
     /// <inheritdoc />
@@ -231,10 +265,13 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
 
         SearchInput.StyleBoxOverride = _lineEditBox;
         MessageInput.StyleBoxOverride = _lineEditBox;
-        SendButton.StyleBoxOverride = _sendButtonBox;
-        SendButton.Label.FontColorOverride = palette.Fg;
-        BackToContactsButton.StyleBoxOverride = _sendButtonBox;
-        BackToContactsButton.Label.FontColorOverride = palette.Fg;
+        SendButton.StyleBoxOverride = AttachButton.StyleBoxOverride = _sendButtonBox;
+        ApplyToolbarTheme(palette);
+        _menuGlyph.Ink = palette.Fg;
+        _attachmentGlyph.Ink = palette.Fg;
+        _sendGlyph.Ink = SendButton.Disabled ? palette.FgMuted : palette.Fg;
+        ComposerContext.StyleBoxOverride = BackToContactsButton.StyleBoxOverride = _sendButtonBox;
+        ComposerContext.Label.FontColorOverride = palette.Fg;
 
         StatusLabel.FontColorOverride = palette.Fg;
         OnlineCountLabel.FontColorOverride = palette.FgMuted;
@@ -246,6 +283,7 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
 
         if (_state != null)
         {
+            _rebuildAux?.Invoke();
             RebuildSidebar();
             UpdateChatPane();
         }
@@ -256,51 +294,24 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
     /// </summary>
     public void UpdateState(PdaMessengerUiState state)
     {
+        RefreshBlockedPresentation(_state, state);
         _state = state;
 
         if (state.Self?.UserId != _shownUserId)
         {
             _shownUserId = state.Self?.UserId;
+            ResetAccountPresentation();
             _recipientId = null;
             _selectedFallbackPeer = null;
             _showCompactChat = false;
             _drawnHistory = default;
-            ClearPendingSend();
             SearchInput.Clear();
             MessageInput.Clear();
         }
 
-        if (_recipientId == null && state.ActiveConversationId != null)
-        {
-            foreach (var conv in state.Conversations)
-            {
-                if (conv.ConversationId == state.ActiveConversationId)
-                {
-                    _recipientId = conv.Peer.UserId;
-                    _selectedFallbackPeer = conv.Peer;
-                    _showCompactChat = true;
-                    break;
-                }
-            }
-        }
-
-        if (_pendingSentConversationId != null
-            && _pendingSentText != null
-            && state.Self is { } self
-            && state.ActiveConversationId == _pendingSentConversationId)
-        {
-            foreach (var msg in state.ActiveMessages)
-            {
-                if (msg.SenderId == self.UserId && msg.Id > _pendingSentAfterMessageId && msg.Text == _pendingSentText)
-                {
-                    var confirmedText = _pendingSentText;
-                    ClearPendingSend();
-                    if (MessageInput.Text.Trim() == confirmedText)
-                        MessageInput.Clear();
-                    break;
-                }
-            }
-        }
+        ConfirmPendingSend(state);
+        SyncConversation(state);
+        _refreshAux?.Invoke(state);
 
         StatusDot.PanelOverride = state.Status switch
         {
@@ -317,77 +328,129 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
             _ => "pda-messenger-ui-status-disabled",
         }, ("name", state.Self?.Name ?? string.Empty));
 
+        PresenceButton.Disabled = GroupButton.Disabled = state.Status != PdaMessengerStatus.Connected;
+        UpdatePresenceIcon(state.Self?.Presence ?? PdaMessengerPresence.Active);
         OnlineCountLabel.Text = Loc.GetString("pda-messenger-ui-online-count", ("count", state.Contacts.Count));
 
         RebuildSidebar();
         UpdateChatPane();
     }
 
+    private readonly Dictionary<string, (object Data, Control Row)> _sidebarRows = new();
+    private readonly Dictionary<int, (BubbleData Data, Control Row)> _messageRows = new();
+    private PdaMessengerPortraitControl? _headerPortrait;
+    private string? _headerPortraitOwner;
+    private int _cultureRevision;
+
     private void RebuildSidebar()
     {
-        SidebarList.RemoveAllChildren();
         if (_state is not { } state)
             return;
 
         var search = SearchInput.Text.Trim();
         var shownUsers = new HashSet<string>();
-        var convMatches = 0;
+        var next = new List<Control>();
+        var activeKeys = new HashSet<string>();
 
-        foreach (var conv in state.Conversations)
+        Control Cached(string key, object data, Func<Control> create)
         {
-            shownUsers.Add(conv.Peer.UserId);
-            if (!MatchesSearch(conv.Peer, search))
-                continue;
+            activeKeys.Add(key);
+            if (_sidebarRows.TryGetValue(key, out var old) && Equals(old.Data, data))
+                return old.Row;
 
-            convMatches++;
-            SidebarList.AddChild(BuildConversationRow(conv));
+            var row = create();
+            _sidebarRows[key] = (data, row);
+            return row;
         }
 
-        var onlineMatches = new List<PdaMessengerContact>();
-        foreach (var contact in state.Contacts)
+        foreach (var conversation in state.Conversations)
         {
-            if (shownUsers.Contains(contact.UserId) || !MatchesSearch(contact, search))
+            shownUsers.Add(conversation.Peer.UserId);
+            if (!MatchesSearch(conversation.Peer, search))
                 continue;
 
-            onlineMatches.Add(contact);
+            var stamp = (conversation, _themeRevision, _cultureRevision);
+            var row = (ContainerButton) Cached("thread/" + conversation.ConversationId, stamp,
+                () => BuildConversationRow(conversation));
+            row.StyleBoxOverride = _recipientId == conversation.Peer.UserId ? _rowSelectedBox : _rowNormalBox;
+            next.Add(row);
         }
 
-        if (onlineMatches.Count > 0)
+        var online = state.Contacts.Where(contact => !shownUsers.Contains(contact.UserId) && MatchesSearch(contact, search)).ToArray();
+        if (online.Length > 0)
         {
-            if (convMatches > 0)
+            if (next.Count > 0)
             {
-                SidebarList.AddChild(new PanelContainer
+                next.Add(Cached("divider", _themeRevision, () => new PanelContainer
                 {
                     SetHeight = 1,
                     Margin = new Thickness(0, 3),
                     PanelOverride = _dividerBox,
-                });
+                }));
             }
 
-            SidebarList.AddChild(new Label
+            next.Add(Cached("online", (online.Length, _themeRevision, _cultureRevision), () => new Label
             {
-                Text = Loc.GetString("pda-messenger-ui-online-header", ("count", onlineMatches.Count)),
+                Text = Loc.GetString("pda-messenger-ui-online-header", ("count", online.Length)),
                 FontColorOverride = _palette.FgMuted,
                 Margin = new Thickness(2, 2, 0, 1),
                 ClipText = true,
-            });
+            }));
 
-            foreach (var contact in onlineMatches)
-                SidebarList.AddChild(BuildOnlineContactRow(contact));
+            foreach (var contact in online)
+            {
+                var stamp = (contact, _themeRevision, _cultureRevision);
+                var row = (ContainerButton) Cached("contact/" + contact.UserId, stamp, () => BuildOnlineContactRow(contact));
+                row.StyleBoxOverride = _recipientId == contact.UserId ? _rowSelectedBox : _rowNormalBox;
+                next.Add(row);
+            }
         }
 
-        if (convMatches == 0 && onlineMatches.Count == 0)
+        if (next.Count == 0)
         {
-            SidebarList.AddChild(new Label
+            var empty = state.Contacts.Count == 0 && state.Conversations.Count == 0;
+            next.Add(Cached("empty", (empty, _themeRevision, _cultureRevision), () => new Label
             {
-                Text = Loc.GetString(state.Contacts.Count == 0 && state.Conversations.Count == 0
-                    ? "pda-messenger-ui-no-conversations"
-                    : "pda-messenger-ui-no-contacts"),
+                Text = Loc.GetString(empty ? "pda-messenger-ui-no-conversations" : "pda-messenger-ui-no-contacts"),
                 FontColorOverride = _palette.FgMuted,
                 Margin = new Thickness(2, 6),
                 ClipText = true,
-            });
+            }));
         }
+
+        ReconcileRows(SidebarList, next);
+        foreach (var key in _sidebarRows.Keys.Where(key => !activeKeys.Contains(key)).ToArray())
+            _sidebarRows.Remove(key);
+    }
+
+    private static void ReconcileRows(BoxContainer parent, List<Control> next)
+    {
+        var retained = new HashSet<Control>(next);
+        foreach (var child in parent.Children.ToArray())
+        {
+            if (!retained.Contains(child))
+                parent.RemoveChild(child);
+        }
+
+        for (var index = 0; index < next.Count; index++)
+        {
+            var child = next[index];
+            if (child.Parent != parent)
+                parent.AddChild(child);
+            if (child.GetPositionInParent() != index)
+                child.SetPositionInParent(index);
+        }
+    }
+
+    private void ClearRetainedRows()
+    {
+        _sidebarRows.Clear();
+        _messageRows.Clear();
+        SidebarList.RemoveAllChildren();
+        MessageList.RemoveAllChildren();
+        ChatPortrait.RemoveAllChildren();
+        _headerPortrait = null;
+        _headerPortraitOwner = null;
     }
 
     private Control BuildConversationRow(PdaMessengerConversationSummary conv)
@@ -412,12 +475,15 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
             HorizontalExpand = true,
             SeparationOverride = 5,
         };
-        topRow.AddChild(new PanelContainer
+        if (!conv.IsGroup)
         {
-            SetSize = new Vector2(7f, 7f),
-            VerticalAlignment = VAlignment.Center,
-            PanelOverride = conv.Online ? _onlineDotBox : _offlineDotBox,
-        });
+            topRow.AddChild(new PanelContainer
+            {
+                SetSize = new Vector2(7f, 7f),
+                VerticalAlignment = VAlignment.Center,
+                PanelOverride = conv.Online ? PresenceDot(conv.Peer.Presence) : _offlineDotBox,
+            });
+        }
         topRow.AddChild(new Label
         {
             Text = conv.Peer.Name,
@@ -429,7 +495,7 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         {
             topRow.AddChild(new Label
             {
-                Text = conv.LastMessageAt.ToString(@"hh\:mm"),
+                Text = (conv.LastOutgoing ? (conv.LastRead ? "✓✓ " : "✓ ") : "") + conv.LastMessageAt.ToString(@"hh\:mm"),
                 FontColorOverride = _palette.FgMuted,
                 VerticalAlignment = VAlignment.Center,
             });
@@ -441,9 +507,9 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
             HorizontalExpand = true,
             SeparationOverride = 4,
         };
-        var subtitle = !string.IsNullOrEmpty(conv.LastMessagePreview)
-            ? conv.LastMessagePreview
-            : conv.Peer.FormatJobTitle();
+        var subtitle = conv.LastMessageBlocked ? T("blocked-message")
+            : !string.IsNullOrEmpty(conv.LastMessagePreview) ? conv.LastMessagePreview
+            : conv.LastHasImage ? Loc.GetString("pda-messenger-image") : conv.Peer.FormatJobTitle();
         bottomRow.AddChild(new Label
         {
             Text = subtitle,
@@ -465,7 +531,12 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
 
         root.AddChild(topRow);
         root.AddChild(bottomRow);
-        button.AddChild(root);
+        var withPortrait = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 5, HorizontalExpand = true };
+        withPortrait.AddChild(conv.IsGroup
+            ? GroupIcon(conv.Peer.Name, conv.GroupIcon, 36)
+            : Portrait(conv.Peer, 36, "sidebar-thread"));
+        withPortrait.AddChild(root);
+        button.AddChild(withPortrait);
 
         var peer = conv.Peer;
         button.OnPressed += _ => SelectPeer(peer);
@@ -491,7 +562,7 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         {
             SetSize = new Vector2(7f, 7f),
             VerticalAlignment = VAlignment.Center,
-            PanelOverride = _onlineDotBox,
+            PanelOverride = PresenceDot(contact.Presence),
         });
 
         var labels = new BoxContainer
@@ -519,6 +590,7 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
             });
         }
 
+        root.AddChild(Portrait(contact, 36, "sidebar-contact"));
         root.AddChild(labels);
         button.AddChild(root);
         button.OnPressed += _ => SelectPeer(contact);
@@ -533,24 +605,35 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         {
             UpdatePaneVisibility();
             if (wasHidden)
-                OnOpenConversation?.Invoke(GetConversationId());
+                RequestConversation(GetConversationId());
             return;
         }
 
+        ClosePopup();
+        ResetComposition();
+        RememberDraft();
+        CloseAux();
+        ChatSearchInput.Visible = false;
+        ChatSearchInput.Clear();
         _recipientId = peer.UserId;
         _selectedFallbackPeer = peer;
         _drawnHistory = default;
-        ClearPendingSend();
-        MessageInput.Clear();
+        RestoreDraft();
 
         RebuildSidebar();
         UpdateChatPane();
-        OnOpenConversation?.Invoke(GetConversationId());
+        RequestConversation(GetConversationId());
     }
 
     private void UpdateChatPane()
     {
         UpdatePaneVisibility();
+        if (_messageSelectionScope != null && _messageSelectionScope != GetMessageSelectionScope())
+        {
+            ClearMessageSelection();
+            _drawnHistory = default;
+        }
+
         if (_state is not { } state || _recipientId is not { } recipientId)
             return;
 
@@ -575,37 +658,76 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         }
 
         var peer = online ?? summary?.Peer ?? _selectedFallbackPeer;
-        var peerOnline = online != null || summary?.Online == true;
+        var group = summary?.IsGroup == true;
+        var peerOnline = group || online != null || summary?.Online == true;
         var displayName = peer?.Name ?? Loc.GetString("pda-messenger-unknown-name");
-        var jobTitle = peer?.FormatJobTitle() ?? string.Empty;
+        var jobTitle = group ? Loc.GetString("pda-messenger-ui-member-count", ("count", summary?.ParticipantCount ?? 0))
+            : peer?.FormatJobTitle() ?? string.Empty;
+        if (group && summary is { } groupSummary)
+            ShowGroupHeaderIcon(groupSummary);
+        else if (peer is { } portraitPeer)
+        {
+            if (_headerPortrait == null || _headerPortraitOwner != portraitPeer.UserId)
+            {
+                ChatPortrait.RemoveAllChildren();
+                _headerPortrait = Portrait(portraitPeer, 28, "header");
+                _headerPortraitOwner = portraitPeer.UserId;
+                ChatPortrait.AddChild(_headerPortrait);
+            }
+            else
+                _headerPortrait.SetPortrait(portraitPeer.Portrait, portraitPeer.Name);
+        }
+        else if (ChatPortrait.ChildCount != 0)
+        {
+            ChatPortrait.RemoveAllChildren();
+            _headerPortrait = null;
+            _headerPortraitOwner = null;
+        }
 
-        ChatPeerDot.PanelOverride = peerOnline ? _onlineDotBox : _offlineDotBox;
+        ChatPeerDot.Visible = !group;
+        ChatPeerDot.PanelOverride = peerOnline && peer is { } statusPeer ? PresenceDot(statusPeer.Presence) : _offlineDotBox;
         ChatTitle.Text = displayName;
-        ChatJobLabel.Text = string.IsNullOrWhiteSpace(jobTitle) ? string.Empty : jobTitle;
-        ChatJobLabel.Visible = !string.IsNullOrWhiteSpace(jobTitle);
+        ChatProfileButton.ToolTip = T(group ? "group-info" : "profile");
+        // A blank line keeps the title area the same height when a contact has no role to replace.
+        ChatJobLabel.Text = string.IsNullOrWhiteSpace(jobTitle) ? " " : jobTitle;
         ChatPeerStateLabel.Text = Loc.GetString(peerOnline
             ? "pda-messenger-ui-status-online"
             : "pda-messenger-ui-status-offline");
+        ChatPeerStateLabel.Visible = !group && !_singlePane;
         ChatPeerStateLabel.FontColorOverride = peerOnline ? OnlineColor : _palette.FgMuted;
 
         var conversationId = GetConversationId();
         IReadOnlyList<PdaMessengerMessage> messages = state.ActiveConversationId == conversationId
             ? state.ActiveMessages
             : Array.Empty<PdaMessengerMessage>();
-        var signature = (conversationId, _themeRevision);
-        if (_drawnHistory != signature || !HistoryMatches(_drawnMessages, messages))
+        var pinned = state.PinnedMessageId is { } pinnedId
+            ? messages.FirstOrDefault(m => m.Id == pinnedId)
+            : default;
+        PinnedLabel.Visible = pinned.SenderId != null;
+        PinnedLabel.Text = PinnedLabel.Visible
+            ? Loc.GetString("pda-messenger-ui-pinned", ("message", QuoteText(pinned)))
+            : string.Empty;
+        var signature = (conversationId, _themeRevision, state.FirstUnreadMessageId);
+        if (_drawnHistory != signature || !HistoryMatches(_drawnMessages, messages)
+            || !_drawnParticipants.SequenceEqual(state.ActiveParticipants))
         {
+            var scrollToBottom = _drawnHistory.ConvId != conversationId || messages.Count > _drawnMessages.Count ||
+                messages.Count > 0 && _drawnMessages.Count > 0 && messages[^1].Id != _drawnMessages[^1].Id;
             _drawnHistory = signature;
             _drawnMessages = messages;
-            RebuildMessageList(messages, state.Self?.UserId);
+            _drawnParticipants = state.ActiveParticipants.ToArray();
+            RebuildMessageList(messages, state.Self?.UserId, scrollToBottom);
         }
 
         _blockedReason = state.Status != PdaMessengerStatus.Connected ? StatusLabel.Text
             : state.SendBlocked is { } reason ? Loc.GetString(reason)
+            : !group && peer is { } directPeer && state.BlockedUserIds.Contains(directPeer.UserId) ? T("direct-blocked")
             : !peerOnline ? Loc.GetString("pda-messenger-ui-offline", ("name", displayName))
             : null;
 
-        UpdateComposerState();
+        CheckForwardVisibility(state);
+        UpdateComposerContext();
+        RefreshChatImage();
     }
 
     private static bool HistoryMatches(IReadOnlyList<PdaMessengerMessage> previous, IReadOnlyList<PdaMessengerMessage> current)
@@ -615,20 +737,37 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
 
         for (var i = 0; i < previous.Count; i++)
         {
-            if (previous[i] != current[i])
+            if ((previous[i] with { Reactions = null }) != (current[i] with { Reactions = null })
+                || ReactionCounts(previous[i]) != ReactionCounts(current[i]))
                 return false;
         }
 
         return true;
     }
 
-    private void RebuildMessageList(IReadOnlyList<PdaMessengerMessage> messages, string? selfId)
+    private IReadOnlyList<PdaMessengerContact> _drawnParticipants = Array.Empty<PdaMessengerContact>();
+    private readonly record struct BubbleData(string? ConversationId, PdaMessengerMessage Message, bool Own,
+        PdaMessengerContact Sender,
+        QuotePreview? Quote, string Reactions, int ThemeRevision, int CultureRevision, bool Covered);
+
+    private static string ReactionCounts(PdaMessengerMessage message) =>
+        message.Reactions is not { Count: > 0 } reactions ? string.Empty
+            : string.Join(",", reactions.Values.GroupBy(r => r).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"));
+
+    private void RebuildMessageList(IReadOnlyList<PdaMessengerMessage> messages, string? selfId, bool scrollToBottom)
     {
-        MessageList.RemoveAllChildren();
+        var next = new List<Control>();
+        var visible = new HashSet<int>();
+        var group = Summary?.IsGroup == true;
+        var needle = ChatSearchInput.Text.Trim();
+        if (needle.Length != 0)
+            messages = messages.Where(m => !IsBlockedMessage(m) &&
+                m.Text.Contains(needle, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        RefreshMessageSelection(messages, needle);
 
         if (messages.Count == 0)
         {
-            MessageList.AddChild(new Label
+            next.Add(new Label
             {
                 Text = Loc.GetString("pda-messenger-ui-empty-chat"),
                 FontColorOverride = _palette.FgMuted,
@@ -637,20 +776,73 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
                 Margin = new Thickness(0, 18),
                 ClipText = true,
             });
-            return;
         }
 
-        for (var i = 0; i < messages.Count; i++)
+        var locale = IoCManager.Resolve<ILocalizationManager>().DefaultCulture;
+        DateTime? displayedDay = null;
+        foreach (var msg in messages)
         {
-            var msg = messages[i];
-            var isOwn = selfId != null && msg.SenderId == selfId;
-            MessageList.AddChild(BuildMessageBubble(msg, isOwn));
+            // Legacy rows and covered senders do not invent, reveal or reset the current day.
+            if (msg.SentOn is { } sentOn && sentOn.Date != displayedDay && !IsBlockedMessage(msg))
+            {
+                displayedDay = sentOn.Date;
+                next.Add(new Label
+                {
+                    Name = "NanoMaxMessageDay-" + msg.Id,
+                    Text = Loc.GetString("pda-messenger-ui-message-day", ("date", sentOn.ToString("d", locale))),
+                    Align = Label.AlignMode.Center,
+                    FontColorOverride = _palette.FgMuted,
+                    HorizontalExpand = true,
+                    Margin = new Thickness(0, 3),
+                    ClipText = true,
+                    MouseFilter = MouseFilterMode.Ignore,
+                });
+            }
+
+            if (msg.GroupMembersAdded is { } memberNames)
+            {
+                next.Add(new Label
+                {
+                    Text = Loc.GetString("pda-messenger-ui-group-members-added", ("names", memberNames)),
+                    Align = Label.AlignMode.Center,
+                    FontColorOverride = _palette.FgMuted,
+                    HorizontalExpand = true,
+                    Margin = new Thickness(0, 3),
+                    ClipText = true,
+                    MouseFilter = MouseFilterMode.Ignore,
+                });
+                continue;
+            }
+
+            if (_state?.FirstUnreadMessageId == msg.Id)
+                next.Add(new Label { Text = T("unread-marker"), Align = Label.AlignMode.Center, FontColorOverride = _palette.FgMuted });
+
+            visible.Add(msg.Id);
+            var own = selfId != null && msg.SenderId == selfId;
+            var sender = !own && group
+                ? _drawnParticipants.FirstOrDefault(c => c.UserId == msg.SenderId)
+                : default;
+            var blocked = IsBlockedMessage(msg);
+            var covered = blocked && !IsBlockedMessageRevealed(msg);
+            QuotePreview? quote = msg.ReplyToId is { } reply ? GetQuote(reply) : null;
+            var data = new BubbleData(_drawnHistory.ConvId, msg with { Reactions = null }, own, sender, quote,
+                ReactionCounts(msg), _themeRevision, _cultureRevision, covered);
+            if (!_messageRows.TryGetValue(msg.Id, out var row) || row.Data != data)
+                _messageRows[msg.Id] = row = (data, covered
+                    ? BuildBlockedMessage(msg)
+                    : BuildMessageBubble(msg, own, quote, blocked));
+            UpdateMessageSelectionMark(row.Row, msg, needle);
+            next.Add(row.Row);
         }
 
-        QueueScrollToBottom();
+        ReconcileRows(MessageList, next);
+        foreach (var id in _messageRows.Keys.Where(id => !visible.Contains(id)).ToArray())
+            _messageRows.Remove(id);
+        if (scrollToBottom && needle.Length == 0)
+            QueueScrollToBottom();
     }
 
-    private Control BuildMessageBubble(PdaMessengerMessage msg, bool isOwn)
+    private Control BuildMessageBubble(PdaMessengerMessage msg, bool isOwn, QuotePreview? quote, bool revealed)
     {
         var row = new BoxContainer
         {
@@ -659,10 +851,11 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         };
 
         var spacer = new Control { HorizontalExpand = true, MinWidth = 42 };
-        var panel = new PanelContainer
+        var panel = new ContainerButton
         {
+            Name = "NanoMaxMessage-" + msg.Id,
             MaxWidth = 310,
-            PanelOverride = isOwn ? _outgoingBubbleBox : _incomingBubbleBox,
+            StyleBoxOverride = isOwn ? _outgoingBubbleBox : _incomingBubbleBox,
         };
 
         var stack = new BoxContainer
@@ -671,6 +864,37 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
             SeparationOverride = 2,
         };
 
+        if (!isOwn && Summary?.IsGroup == true && _state is { } state)
+        {
+            var sender = state.ActiveParticipants.FirstOrDefault(c => c.UserId == msg.SenderId);
+            var senderRow = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 4 };
+            if (sender.UserId != null)
+                senderRow.AddChild(Portrait(sender, 28, "message-" + msg.Id));
+            senderRow.AddChild(new Label
+            {
+                Text = sender.Name ?? msg.FormerSenderName ?? Loc.GetString("pda-messenger-unknown-name"),
+                FontColorOverride = _palette.Fg,
+                RectClipContent = true,
+                HorizontalExpand = true,
+            });
+            stack.AddChild(senderRow);
+        }
+
+        if (msg.Forwarded)
+            stack.AddChild(new Label { Text = ForwardingLabel(msg), FontColorOverride = _palette.FgMuted, ClipText = true });
+        if (quote is { } preview)
+            stack.AddChild(BuildQuote(preview));
+
+        if (msg.ImageId is { } imageId)
+        {
+            var imageButton = new ContainerButton { ToolTip = T("image-preview") };
+            var thumbnail = Thumbnail(imageId, 180);
+            thumbnail.MouseFilter = MouseFilterMode.Ignore;
+            imageButton.AddChild(thumbnail);
+            imageButton.OnKeyBindDown += OpenMenu;
+            imageButton.OnPressed += _ => ShowImage(msg.Id, imageId);
+            stack.AddChild(imageButton);
+        }
         var bodyMsg = new FormattedMessage();
         bodyMsg.PushColor(Color.White);
         bodyMsg.AddText(msg.Text);
@@ -682,12 +906,26 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
 
         var time = new Label
         {
-            Text = msg.SentAt.ToString(@"hh\:mm"),
+            Text = (msg.Edited ? T("edited") + " " : "") + msg.SentAt.ToString(@"hh\:mm") + (isOwn ? msg.IsRead ? " ✓✓" : " ✓" : ""),
             FontColorOverride = _palette.FgMuted,
             HorizontalAlignment = HAlignment.Right,
         };
 
-        stack.AddChild(body);
+        if (!string.IsNullOrEmpty(msg.Text))
+            stack.AddChild(body);
+        if (msg.Reactions is { Count: > 0 } reactions)
+            stack.AddChild(BuildReactionLine(reactions.Values));
+        panel.OnKeyBindDown += OpenMenu;
+        void OpenMenu(GUIBoundKeyEventArgs args)
+        {
+            if (args.Function != EngineKeyFunctions.UIRightClick)
+                return;
+            args.Handle();
+            if (_messageSelectionScope == null)
+                ShowMessageMenu(msg, isOwn);
+        }
+        if (revealed)
+            stack.AddChild(ActionButton("hide-blocked-message", () => ToggleBlockedMessage(msg)));
         stack.AddChild(time);
         panel.AddChild(stack);
 
@@ -725,13 +963,18 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         var length = MessageInput.Text.Trim().Length;
         var tooLong = length > max;
         var reason = _blockedReason
+                     ?? (!CanSendReply(_reply) ? T("reply-missing") : null)
                      ?? (tooLong ? Loc.GetString("pda-messenger-ui-too-long", ("length", length), ("max", max)) : null);
 
         BlockedLabel.Text = reason ?? string.Empty;
         BlockedLabel.Visible = reason != null;
         MessageInput.Editable = _blockedReason == null;
-        SendButton.Disabled = reason != null || length == 0;
-        SendButton.Label.FontColorOverride = SendButton.Disabled ? _palette.FgMuted : _palette.Fg;
+        var forward = CurrentForward;
+        var maySendEmpty = forward != null || _edit is { } editing && FindCurrentMessage(editing).ImageId != null;
+        SendButton.Disabled = reason != null || _pendingEdit is { LockUntil: not null } || forward is { Pending: not null } or { Failed: true }
+            || length == 0 && !maySendEmpty;
+        AttachButton.Disabled = _blockedReason != null || _edit != null || forward != null;
+        _sendGlyph.Ink = SendButton.Disabled ? _palette.FgMuted : _palette.Fg;
 
         CharCountLabel.Visible = length >= max * 3 / 4 && max > 0;
         if (CharCountLabel.Visible)
@@ -741,43 +984,101 @@ public sealed partial class PdaMessengerUiFragment : BoxContainer, IPdaThemeable
         }
     }
 
-    private void ClearPendingSend()
+    private void ConfirmPendingSend(PdaMessengerUiState state)
     {
-        _pendingSentConversationId = null;
-        _pendingSentText = null;
-        _pendingSentAfterMessageId = -1;
+        if (state.Self is not { } self || state.ActiveConversationId is not { } id ||
+            !_pendingSends.TryGetValue(id, out var pending) ||
+            !state.ActiveMessages.Any(message => message.Id > pending.AfterMessageId && message.SenderId == self.UserId &&
+                !message.Forwarded && message.Text == pending.Text && message.ImageId == pending.Image &&
+                message.ReplyToId == pending.Reply))
+            return;
+
+        _pendingSends.Remove(id);
+        if (_draftRevisions.GetValueOrDefault(id) != pending.DraftRevision)
+            return;
+
+        if (GetConversationId() != id)
+        {
+            _drafts.Remove(id);
+            return;
+        }
+
+        if (_edit != null)
+        {
+            if (_preEditText == pending.Draft)
+            {
+                _drafts.Remove(id);
+                _preEditText = "";
+            }
+            return;
+        }
+
+        if (MessageInput.Text != pending.Draft || (_reply != null && _reply != pending.Reply))
+            return;
+
+        _drafts.Remove(id);
+        MessageInput.Clear();
+        ResetComposition(restore: false);
     }
 
     private void TrySend()
     {
         UpdateComposerState();
         var text = MessageInput.Text.Trim();
-        if (SendButton.Disabled || _recipientId is not { } recipientId || text.Length == 0)
+        if (SendButton.Disabled || _recipientId is not { } recipientId)
             return;
-
-        var conversationId = GetConversationId();
-        var afterMessageId = -1;
-        if (_state is { } state && state.Self is { } self && state.ActiveConversationId == conversationId)
+        if (_edit is { } editing)
         {
-            foreach (var msg in state.ActiveMessages)
+            if (GetConversationId() is { } id)
             {
-                if (msg.SenderId == self.UserId && msg.Id > afterMessageId)
-                    afterMessageId = msg.Id;
+                var token = Guid.NewGuid();
+                if (_pendingEdit is not { } pending || pending.Conversation != id || pending.Message != editing ||
+                    pending.InputRevision != _composerInputRevision || pending.Input != MessageInput.Text)
+                    _pendingEdit = pending = new PendingMessageEdit(id, editing, MessageInput.Text, _composerInputRevision);
+
+                pending.Attempts.Add(token);
+                pending.LatestAttempt = token;
+                pending.LockUntil = _clock + 3;
+                UpdateComposerState();
+                OnAction?.Invoke(new PdaMessengerEditMessage(token, id, editing, text));
             }
+            return;
         }
 
-        _pendingSentConversationId = conversationId;
-        _pendingSentText = text;
-        _pendingSentAfterMessageId = afterMessageId;
+        if (CurrentForward is { } forward)
+        {
+            SubmitForward(forward, text);
+            return;
+        }
 
-        OnSend?.Invoke(recipientId, text);
+        SendMessage(recipientId, text, null, _reply);
+    }
+
+    private void SendMessage(string recipientId, string text, Guid? image, int? reply)
+    {
+        if (GetConversationId() is { } id && _state is { } state)
+        {
+            RememberDraft();
+            var summary = Summary;
+            var hasActiveHistory = state.ActiveConversationId == id;
+            var afterMessageId = summary?.LastMessageId ?? -1;
+            if (hasActiveHistory && state.ActiveMessages.Count > 0)
+                afterMessageId = Math.Max(afterMessageId, state.ActiveMessages[^1].Id);
+
+            // Without a baseline, history loaded later could match an earlier, identical message.
+            if (hasActiveHistory || summary != null)
+                _pendingSends[id] = new PendingSend(text, image, reply, MessageInput.Text,
+                    _draftRevisions.GetValueOrDefault(id), afterMessageId);
+        }
+
+        OnSend?.Invoke(recipientId, text, image, reply);
         UpdateComposerState();
     }
 
     private string? GetConversationId()
     {
         return _state?.Self is { } self && _recipientId != null
-            ? PdaMessengerConversation.GetId(self.UserId, _recipientId)
+            ? _recipientId.StartsWith(PdaMessengerConversation.GroupPrefix, StringComparison.Ordinal) ? _recipientId : PdaMessengerConversation.GetId(self.UserId, _recipientId)
             : null;
     }
 

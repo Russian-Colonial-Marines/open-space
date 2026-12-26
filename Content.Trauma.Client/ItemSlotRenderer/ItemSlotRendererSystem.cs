@@ -12,6 +12,7 @@ using Robust.Shared.Reflection;
 using Robust.Shared.Timing;
 using System.Linq;
 using System.Text;
+using Content.Shared.Item; // Arcane
 
 namespace Content.Trauma.Client.ItemSlotRenderer;
 
@@ -90,6 +91,11 @@ public sealed partial class ItemSlotRendererSystem : EntitySystem
 
             comp.LayerMappings.Add((layer, slotId));
 
+            // Arcane-Start
+            if (comp.ReadLiveSlot)
+                continue;
+            // Arcane-End
+
             comp.CachedRT.Add(slotId, _clyde.CreateRenderTarget(comp.RenderTargetSize,
                 new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
                 new TextureSampleParameters { Filter = false },
@@ -106,6 +112,12 @@ public sealed partial class SpriteToLayerBullshitOverlay : Overlay
 {
     [Dependency] private EntityManager _ent = default!;
     private SpriteSystem? _sprite;
+    // Arcane-Start
+    [Dependency] private IClyde _clyde = default!;
+    private ItemSlotsSystem? _itemSlots;
+    private static readonly ProtoId<ItemSizePrototype> Normal = "Normal";
+    private SharedItemSystem? _items;
+    // Arcane-End
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpaceBelowWorld;
 
@@ -117,6 +129,10 @@ public sealed partial class SpriteToLayerBullshitOverlay : Overlay
     protected override void Draw(in OverlayDrawArgs args)
     {
         _sprite ??= _ent.System<SpriteSystem>();
+        // Arcane-Start
+        _itemSlots ??= _ent.System<ItemSlotsSystem>();
+        _items ??= _ent.System<SharedItemSystem>();
+        // Arcane-End
 
         var handle = args.ScreenHandle;
         var query = _ent.EntityQueryEnumerator<ItemSlotRendererComponent, SpriteComponent>();
@@ -131,17 +147,38 @@ public sealed partial class SpriteToLayerBullshitOverlay : Overlay
 
                 // if for some reason we can't render the item to a texture (or there is no item to render),
                 // assign an "empty" texture to the layer
-                if (!comp.CachedEntities.TryGetValue(slotId, out var _item) || _item is not EntityUid item ||
-                    !comp.CachedRT.TryGetValue(slotId, out var renderTarget))
+                // Arcane-Edit-Start: Preserve the legacy cache for other callers, with an opt-in live evidence slot.
+                var candidate = comp.ReadLiveSlot
+                    ? _itemSlots.GetItemOrNull(uid, slotId)
+                    : comp.CachedEntities.GetValueOrDefault(slotId);
+                if (candidate is not { } item || comp.ReadLiveSlot && !_ent.HasComponent<SpriteComponent>(item))
+                // Arcane-Edit-End
                 {
                     if (layer.Texture != Texture.Transparent)
                         _sprite.LayerSetTexture(layer, Texture.Transparent);
                     continue;
                 }
 
+                // Arcane-Start
+                if (!comp.CachedRT.TryGetValue(slotId, out var renderTarget))
+                {
+                    if (!comp.ReadLiveSlot)
+                        continue;
+
+                    renderTarget = _clyde.CreateRenderTarget(comp.RenderTargetSize,
+                        new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
+                        new TextureSampleParameters { Filter = false }, $"{slotId}-itemrender-rendertarget");
+                    comp.CachedRT.Add(slotId, renderTarget);
+                }
+                var scale = comp.ScaleToItem && _ent.TryGetComponent<ItemComponent>(item, out var held)
+                            && _items.GetSizePrototype(held.Size) >= _items.GetSizePrototype(Normal)
+                    ? new Vector2(0.75f)
+                    : Vector2.One;
+                // Arcane-End
+
                 handle.RenderInRenderTarget(renderTarget, () =>
                 {
-                    handle.DrawEntity(item, renderTarget.Size / 2, Vector2.One, 0); // If this throws due to a missing spritecomp, it's your fault.
+                    handle.DrawEntity(item, renderTarget.Size / 2, scale, 0); // Arcane-Edit: fixed scale > opt-in scaling
                 }, Color.Transparent);
                 _sprite.LayerSetTexture(layer, renderTarget.Texture);
             }

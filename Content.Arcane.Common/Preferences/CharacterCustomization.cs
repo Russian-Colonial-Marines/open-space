@@ -34,6 +34,12 @@ public sealed partial class CharacterCustomization : IEquatable<CharacterCustomi
     [DataField]
     public bool HairGradientEnabled;
 
+    [DataField]
+    public bool WingTipsEnabled;
+
+    [DataField]
+    public Color WingTipColor = Color.FromHex("#B3A1D6");
+
     /// <summary>
     /// Roots colour, then tips colour.
     /// </summary>
@@ -86,6 +92,7 @@ public sealed partial class CharacterCustomization : IEquatable<CharacterCustomi
             name = string.Empty;
 
         copy.CustomSpeciesName = name;
+        copy.WingTipColor = WingTipColor.WithAlpha(1f);
 
         var colors = HairGradientColors.Take(2).Select(c => c.WithAlpha(1f)).ToList();
         while (colors.Count < 2)
@@ -103,6 +110,8 @@ public sealed partial class CharacterCustomization : IEquatable<CharacterCustomi
             return false;
 
         return CustomSpeciesName == other.CustomSpeciesName &&
+               WingTipsEnabled == other.WingTipsEnabled &&
+               WingTipColor == other.WingTipColor &&
                HairGradientEnabled == other.HairGradientEnabled &&
                HairGradientColors.SequenceEqual(other.HairGradientColors) &&
                HairGradientStyle == other.HairGradientStyle &&
@@ -118,6 +127,8 @@ public sealed partial class CharacterCustomization : IEquatable<CharacterCustomi
     {
         var hash = new HashCode();
         hash.Add(CustomSpeciesName);
+        hash.Add(WingTipsEnabled);
+        hash.Add(WingTipColor);
         hash.Add(HairGradientEnabled);
         foreach (var color in HairGradientColors)
             hash.Add(color);

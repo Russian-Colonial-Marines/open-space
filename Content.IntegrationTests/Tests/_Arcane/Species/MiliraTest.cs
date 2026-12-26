@@ -1,17 +1,26 @@
 using System.Linq;
+using Robust.Client.UserInterface;
 using Content.Arcane.Client.Flight;
+using Content.Arcane.Client.Humanoid;
 using Content.Arcane.Shared.Flight;
 using Content.Client.Actions;
+using Content.Client.Humanoid;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.Body;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage.Components;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Movement.Components;
+using Content.Shared.Preferences;
+using Content.Shared.Traits;
 using Robust.Client.GameObjects;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -20,8 +29,229 @@ namespace Content.IntegrationTests.Tests._Arcane.Species;
 public sealed class MiliraTest : InteractionTest
 {
     protected override string PlayerPrototype => "MobMilira";
+    private static readonly ProtoId<SpeciesPrototype> Milira = "Milira";
     private static readonly ProtoId<ReagentPrototype> StimulantsReagent = "Stimulants";
     private static readonly ProtoId<ReagentPrototype> AranespReagent = "Aranesp";
+
+    [Test]
+    public async Task EyeMarkingsAreAvailableInTheProfileEditor()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var manager = Client.ResolveDependency<MarkingManager>();
+            const HumanoidVisualLayers eyes = HumanoidVisualLayers.Eyes;
+            foreach (var sex in new[] { Sex.Male, Sex.Female })
+            {
+                var model = new MarkingsViewModel
+                {
+                    OrganData = manager.GetMarkingData(Milira),
+                    OrganProfileData = manager.GetProfileData(Milira, sex, Color.White, Color.Blue),
+                };
+                model.ValidateMarkings();
+                model.GetMarkingCounts("Eyes", eyes, out var required, out var limit, out _);
+                Assert.That(required, Is.False);
+                Assert.That(limit, Is.EqualTo(4));
+                var options = manager.MarkingsByLayerAndGroupAndSex(eyes, model.OrganData["Eyes"].Group, sex);
+                Assert.That(options.Keys, Is.SupersetOf(new[]
+                {
+                    "TattooEyeLeft", "TattooEyeRight", "TattooEyeLeftGlowy", "TattooEyeRightGlowy",
+                    "GauzeLefteyePatch", "GauzeRighteyePatch", "GauzeLefteyePad", "GauzeRighteyePad", "GauzeBlindfold",
+                }));
+                Assert.That(model.TrySelectMarking("Eyes", eyes, "TattooEyeLeft"), Is.True);
+                Assert.That(model.TrySelectMarking("Eyes", eyes, "TattooEyeRightGlowy"), Is.True);
+                Assert.That(model.TrySelectMarking("Eyes", eyes, "GauzeLefteyePatch"), Is.True);
+                model.ValidateMarkings();
+                Assert.That(model.SelectedMarkings("Eyes", eyes), Has.Count.EqualTo(3));
+            }
+        });
+    }
+
+    [Test]
+    public async Task WingGradientFollowsThePaletteWhenMarkingsAreRebuilt()
+    {
+        BoxContainer gradient = null!;
+        LayerMarkingItem item = null!;
+        await Client.WaitPost(() => gradient = new BoxContainer());
+
+        foreach (var sex in new[] { Sex.Female, Sex.Male })
+        {
+            await Client.WaitAssertion(() =>
+            {
+                var manager = Client.ResolveDependency<MarkingManager>();
+                var model = new MarkingsViewModel
+                {
+                    OrganData = manager.GetMarkingData(Milira),
+                    OrganProfileData = manager.GetProfileData(Milira, sex, Color.White, Color.Blue),
+                    WingGradientControls = gradient,
+                };
+                model.ValidateMarkings();
+                var layer = HumanoidVisualLayers.Wings;
+                var wings = manager.MarkingsByLayer(layer)["MiliraWings"];
+                if (!model.IsMarkingSelected("Wings", layer, wings.ID))
+                    Assert.That(model.TrySelectMarking("Wings", layer, wings.ID), Is.True);
+                item = new LayerMarkingItem(model, "Wings", layer, wings, true);
+                UiMan.WindowRoot.AddChild(item);
+            });
+            // The input helper clicks the center of the control. Let the new row finish layout first.
+            await RunTicks(1);
+            var button = item.FindControl<Button>("ColorsButton");
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(button.VisibleInTree, Is.True);
+                Assert.That(button.PixelSize.X, Is.Positive);
+            });
+            await ClickControl(button);
+            await Client.WaitAssertion(() =>
+            {
+                var palette = item.FindControl<BoxContainer>("ColorsContainer");
+                Assert.That(palette.VisibleInTree, Is.True);
+                Assert.That(gradient.Parent, Is.SameAs(palette));
+                Assert.That(gradient.VisibleInTree, Is.True);
+                item.Orphan();
+            });
+        }
+    }
+
+    [Test]
+    public async Task LanguageBudgetFollowsSpecies()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            ProtoId<TraitPrototype>[] languages = ["SolCommon", "Tradeband", "Freespeak", "Elyran"];
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies(Milira);
+            foreach (var language in languages)
+                profile = profile.WithTraitPreference(language, SProtoMan);
+
+            Assert.That(profile.TraitPreferences, Is.EquivalentTo(languages.Take(3)));
+            Assert.That(profile.GetValidTraits(languages, SProtoMan), Is.EqualTo(languages.Take(3)));
+            var human = profile.WithSpecies("Human");
+            Assert.That(human.TraitPreferences, Has.Count.EqualTo(1));
+            Assert.That(human.GetValidTraits(languages, SProtoMan), Is.EqualTo(languages.Take(1)));
+
+            var credited = profile.WithTraitPreference("Foreigner", SProtoMan);
+            ProtoId<TraitPrototype>[] affordable = ["SolCommon", "Tradeband", "Freespeak", "Foreigner"];
+            Assert.That(credited.WithSpecies("Human").TraitPreferences, Is.EquivalentTo(affordable));
+            Assert.That(human.GetValidTraits(languages.Append<ProtoId<TraitPrototype>>("Foreigner"), SProtoMan),
+                Is.EquivalentTo(affordable));
+        });
+    }
+
+    [Test]
+    public async Task BodyPatternFollowsMissingAndRestoredOrgans()
+    {
+        const string torso = "MiliraStarglazer-full_body_starglazer";
+        const string leftHand = "MiliraStarglazerLeftHand-full_body_starglazer_l_hand";
+        const string rightHand = "MiliraStarglazerRightHand-full_body_starglazer_r_hand";
+        const string leftLeg = "MiliraStarglazerLeftLeg-full_body_starglazer_l_leg";
+        const string rightLeg = "MiliraStarglazerRightLeg-full_body_starglazer_r_leg";
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedVisualBodySystem>().ApplyMarkings(SPlayer, new()
+            {
+                ["Torso"] = new()
+                {
+                    [HumanoidVisualLayers.Special] = [new Marking("MiliraStarglazer", [Color.Blue])],
+                },
+            });
+        });
+        await RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            AssertLayer(torso, HumanoidVisualLayers.LLeg, "socks");
+            AssertLayer(leftHand, HumanoidVisualLayers.LHand, "gloves");
+            AssertLayer(rightHand, HumanoidVisualLayers.RHand, "gloves");
+            AssertLayer(leftLeg, HumanoidVisualLayers.LLeg, "socks");
+            AssertLayer(rightLeg, HumanoidVisualLayers.RLeg, "socks");
+        });
+
+        EntityUid hand = default;
+        EntityUid leg = default;
+        await Server.WaitAssertion(() =>
+        {
+            var body = SEntMan.System<BodySystem>();
+            hand = body.GetOrgan(SPlayer, "HandLeft")!.Value;
+            leg = body.GetOrgan(SPlayer, "LegLeft")!.Value;
+            Assert.That(body.RemoveOrgan(SPlayer, hand), Is.True);
+            Assert.That(body.RemoveOrgan(SPlayer, leg), Is.True);
+        });
+        await RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            var sprites = CEntMan.System<SpriteSystem>();
+            Assert.That(sprites.LayerMapTryGet(CPlayer, leftHand, out _, false), Is.False);
+            Assert.That(sprites.LayerMapTryGet(CPlayer, leftLeg, out _, false), Is.False);
+            // The body and the opposite limbs retain the selected pattern and tint.
+            AssertLayer(torso, HumanoidVisualLayers.LLeg, "socks");
+            AssertLayer(rightHand, HumanoidVisualLayers.RHand, "gloves");
+            AssertLayer(rightLeg, HumanoidVisualLayers.RLeg, "socks");
+        });
+
+        await Server.WaitAssertion(() =>
+        {
+            var body = SEntMan.System<BodySystem>();
+            Assert.That(body.InsertOrgan(SPlayer, hand), Is.True);
+            Assert.That(body.InsertOrgan(SPlayer, leg), Is.True);
+        });
+        await RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            AssertLayer(leftHand, HumanoidVisualLayers.LHand, "gloves");
+            AssertLayer(leftLeg, HumanoidVisualLayers.LLeg, "socks");
+        });
+
+        void AssertLayer(string key, HumanoidVisualLayers organLayer, string clothingLayer)
+        {
+            var sprites = CEntMan.System<SpriteSystem>();
+            var layer = sprites.LayerMapGet(CPlayer, key);
+            Assert.That(layer, Is.GreaterThan(sprites.LayerMapGet(CPlayer, organLayer)));
+            Assert.That(layer, Is.LessThan(sprites.LayerMapGet(CPlayer, clothingLayer)));
+            Assert.That(((SpriteComponent.Layer) CComp<SpriteComponent>(CPlayer)[layer]).Color, Is.EqualTo(Color.Blue));
+        }
+    }
+
+    [Test]
+    public async Task WingTipsFollowWingPoseIndependentlyOfHair()
+    {
+        await RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            var profile = CComp<HumanoidProfileComponent>(CPlayer);
+            profile.Customization = new() { HairGradientEnabled = true };
+            CEntMan.System<MarkingGradientSystem>().FrameUpdate(0f);
+            Assert.That(ClientWingLayers().Any(l => l.ShaderPrototype?.Id == "ArcaneMiliraWingTips"), Is.False);
+        });
+        await Server.WaitPost(() =>
+        {
+            var profile = SComp<HumanoidProfileComponent>(SPlayer);
+            profile.Customization = new() { WingTipsEnabled = true, WingTipColor = Color.Blue };
+            SEntMan.Dirty(SPlayer, profile);
+        });
+        await RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CComp<HumanoidProfileComponent>(CPlayer).Customization.WingTipColor, Is.EqualTo(Color.Blue));
+            var folded = ClientWingLayers().Single(l => l.State.Name == "milira_wings");
+            Assert.That(folded.ShaderPrototype?.Id, Is.EqualTo("ArcaneMiliraWingTips"));
+            Assert.That(folded.ActualRsi?.Path, Is.EqualTo(new ResPath("/Textures/_Arcane/Mobs/Species/Milira/wings_tips.rsi")));
+        });
+        await TriggerGroundWings();
+        await AwaitDoAfters();
+        await AssertClientGroundWings();
+        await Client.WaitAssertion(() =>
+        {
+            var main = ClientWingLayers().Single(l => l.State.Name == "milira_wings_idle");
+            Assert.That(main.ShaderPrototype?.Id, Is.EqualTo("ArcaneMiliraWingTips"));
+            Assert.That(main.ActualRsi?.Path, Is.EqualTo(new ResPath("/Textures/_Arcane/Mobs/Species/Milira/wings_open_tips.rsi")));
+            var profile = CComp<HumanoidProfileComponent>(CPlayer);
+            profile.Customization = new() { HairGradientEnabled = true, WingTipsEnabled = true };
+            CEntMan.System<MarkingGradientSystem>().FrameUpdate(0f);
+            Assert.That(main.ShaderPrototype?.Id, Is.EqualTo("ArcaneMiliraWingTips"));
+            profile.Customization = new() { HairGradientEnabled = true };
+            CEntMan.System<MarkingGradientSystem>().FrameUpdate(0f);
+            Assert.That(main.ShaderPrototype?.Id, Is.Not.EqualTo("ArcaneMiliraWingTips"));
+            Assert.That(main.ActualRsi?.Path, Is.EqualTo(new ResPath("/Textures/_Arcane/Mobs/Species/Milira/wings_open.rsi")));
+        });
+    }
 
     [Test]
     public async Task FlightActionOpensBothWingLayersAndLandingRestoresThem()

@@ -7,4 +7,16 @@
   defaultSkinTone: "#FFFFFF"
   skinColoration: TintedHues
   customName: true
+  sexes:
+  - Male
+  - Female
+# Open-Space-Edit-Start: Removed unsupported legacy sex mapping
+#   legacySexFallbacks:
+#     Futanari: Female
+# Open-Space-Edit-End
   naming: FirstLast
+  maleFirstNames: NamesMiliraFirstMale
+  femaleFirstNames: NamesMiliraFirstFemale
+  lastNames: NamesMiliraLast
+  minScale: 0.8574673 # 151 cm at 176.1 cm
+  maxScale: 1.1413969 # 201 cm

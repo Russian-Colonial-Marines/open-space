@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "license": "CC-BY-SA-3.0",
+  "copyright": "by cryals",
+  "states": [
+    {
+      "name": "vehicle",
+      "directions": 4
+    },
+    {
+      "name": "vehicle-moving",
+      "directions": 4,
+      "delays": [
+        [
+          0.08,
+          0.08,
+          0.08,
+          0.08
+        ],
+        [
+          0.08,
+          0.08,
+          0.08,
+          0.08
+        ],
+        [
+          0.08,
+          0.08,
+          0.08,
+          0.08
+        ],
+        [
+          0.08,
+          0.08,
+          0.08,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "paint-mask",
+      "directions": 4
+    },
+    {
+      "name": "part-frame"
+    },
+    {
+      "name": "part-engine"
+    },
+    {
+      "name": "part-front-wheel"
+    },
+    {
+      "name": "part-rear-wheel"
+    },
+    {
+      "name": "part-fork"
+    },
+    {
+      "name": "part-seat"
+    },
+    {
+      "name": "part-body"
+    },
+    {
+      "name": "part-bar"
+    },
+    {
+      "name": "part-guards"
+    },
+    {
+      "name": "part-trim"
+    },
+    {
+      "name": "stage-01",
+      "directions": 4
+    },
+    {
+      "name": "stage-02",
+      "directions": 4
+    },
+    {
+      "name": "stage-03",
+      "directions": 4
+    },
+    {
+      "name": "stage-04",
+      "directions": 4
+    },
+    {
+      "name": "stage-05",
+      "directions": 4
+    },
+    {
+      "name": "stage-06",
+      "directions": 4
+    },
+    {
+      "name": "stage-07",
+      "directions": 4
+    },
+    {
+      "name": "stage-08",
+      "directions": 4
+    },
+    {
+      "name": "stage-09",
+      "directions": 4
+    },
+    {
+      "name": "stage-10",
+      "directions": 4
+    }
+  ]
+}

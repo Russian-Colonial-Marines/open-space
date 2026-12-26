@@ -17184,3 +17184,54 @@ Entries:
   id: 1851
   time: '2026-12-12T07:42:50.0000000+00:00'
   url: https://github.com/Trauma-Station/Trauma-Station/pull/5483
+- author: Zirconium
+  changes:
+  - type: Tweak
+    message: Fixed the initial issues of the Tram station.
+  id: 1852
+  time: '2026-12-13T01:16:08.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5492
+- author: q7i9vcws2
+  changes:
+  - type: Remove
+    message: Removed gutworms from vendor food
+  id: 1853
+  time: '2026-12-13T15:14:21.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5495
+- author: LordZirconium
+  changes:
+  - type: Tweak
+    message: Tram on Tram station can now be operated by anyone with externals access.
+  - type: Add
+    message: Added 1 more paramedic role+locker to Tram station.
+  id: 1854
+  time: '2026-12-13T22:23:27.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5498
+- author: LordZirconium
+  changes:
+  - type: Tweak
+    message: Using explosives to mine ore is now actually worth it.
+  id: 1855
+  time: '2026-12-15T21:53:29.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5487
+- author: Mudsson
+  changes:
+  - type: Fix
+    message: Sentient artifacts can see behind them again
+  id: 1856
+  time: '2026-12-18T01:31:07.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5514
+- author: Hoodsie
+  changes:
+  - type: Tweak
+    message: Reduced tank spawn rate
+  id: 1857
+  time: '2026-12-18T08:21:16.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5499
+- author: Endothermix
+  changes:
+  - type: Fix
+    message: Combat dampener skillchips no longer teach you martial arts.
+  id: 1858
+  time: '2026-12-19T01:03:21.0000000+00:00'
+  url: https://github.com/Trauma-Station/Trauma-Station/pull/5515

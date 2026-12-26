@@ -32,4 +32,18 @@ public sealed partial class ItemSlotRendererComponent : Component
 
     [DataField]
     public Vector2i RenderTargetSize = new Vector2i(32, 32);
+    // Arcane-Start
+
+    /// <summary>
+    /// Resolve late-arriving evidence from the live slot instead of relying on the initial sprite cache.
+    /// </summary>
+    [DataField]
+    public bool ReadLiveSlot;
+
+    /// <summary>
+    /// Render items of normal size or larger at three-quarter scale to fit the slot.
+    /// </summary>
+    [DataField]
+    public bool ScaleToItem;
+    // Arcane-End
 }

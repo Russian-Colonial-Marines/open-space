@@ -8,6 +8,10 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Robust.Shared.Network;
 using Robust.Shared.Utility;
+// Arcane-Start
+using Content.Shared.Timing.Components;
+using Content.Shared.Timing.Systems;
+// Arcane-End
 
 namespace Content.Shared.Photography;
 
@@ -20,6 +24,7 @@ public sealed partial class PhotographySystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private EntityTableSystem _tables = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!; // Arcane
 
     public override void Initialize()
     {
@@ -50,6 +55,10 @@ public sealed partial class PhotographySystem : EntitySystem
     // The flash system is handling charges and all interactions, we just print the picture afterwards.
     private void OnFlashActivated(Entity<PictureTakerComponent> ent, ref AfterFlashActivatedEvent args)
     {
+        // Arcane-Start
+        if (TryComp<UseDelayComponent>(ent.Owner, out var delay) && _useDelay.TryGetDelayInfo((ent.Owner, delay), out _))
+            _useDelay.TryResetDelay((ent.Owner, delay));
+        // Arcane-End
         TakePicture(ent, args.Target, args.User);
     }
 
@@ -71,6 +80,7 @@ public sealed partial class PhotographySystem : EntitySystem
 
         FormattedMessage? description = null;
         string? nameText = null;
+        var captureAllowed = true; // Arcane
         if (target != null)
         {
             description = _examine.GetExamineText(target.Value, user);
@@ -88,6 +98,7 @@ public sealed partial class PhotographySystem : EntitySystem
             RaiseLocalEvent(target.Value, ref ev);
             if (ev.Cancelled)
             {
+                captureAllowed = false; // Arcane
                 description = null;
                 nameText = null;
             }
@@ -104,6 +115,14 @@ public sealed partial class PhotographySystem : EntitySystem
             Dirty(spawned, photoComp);
 
             _hands.PickupOrDrop(user, spawned, dropNear: true);
+
+            // Arcane-Start
+            if (user is { } photographer)
+            {
+                var printed = new PhotographPrintedEvent(spawned, target, photographer, captureAllowed);
+                RaiseLocalEvent(camera.Owner, ref printed);
+            }
+            // Arcane-End
         }
     }
 }

@@ -1,0 +1,17 @@
+<Document>
+# Case paper
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="PaperOffice" Caption=""/>
+</Box>
+
+## How it works
+Feed a supported blank sheet into the board to replenish its note stock. Existing documents are evidence, not blank note supplies. Case paper and folders are available from detective supplies.
+
+## Example
+Use a blank sheet for a new note and attach the printout as a separate card.
+
+## Related equipment
+[textlink="Evidence board" link="ArcaneDetectiveBoardGuide"]; [textlink="Case folder" link="ArcaneForensicsCaseFolder"]; [textlink="Printouts and existing documents" link="ArcaneForensicsNanoTaskPrintout"].
+</Document>

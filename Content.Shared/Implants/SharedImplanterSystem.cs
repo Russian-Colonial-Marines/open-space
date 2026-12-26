@@ -163,8 +163,11 @@ public abstract partial class SharedImplanterSystem : EntitySystem
 
     private void OnSelected(Entity<ImplanterComponent> ent, ref DeimplantChangeVerbMessage args)
     {
-        ent.Comp.DeimplantChosen = args.Implant;
-        Dirty(ent);
+        // Arcane-Edit-Start
+        if (ent.Comp.ImplantOnly || ent.Comp.CurrentMode != ImplanterToggleMode.Draw)
+            return;
+        // Arcane-Edit-End
+
         SetSelectedDeimplant(ent.AsNullable(), args.Implant);
     }
 
@@ -214,12 +217,26 @@ public abstract partial class SharedImplanterSystem : EntitySystem
         }
     }
 
+    // Arcane-Start
+    private static bool CanDraw(ImplanterComponent implanter)
+    {
+        return !implanter.ImplantOnly && implanter.CurrentMode == ImplanterToggleMode.Draw &&
+               (implanter.AllowDeimplantAll ||
+                implanter.DeimplantChosen is { } chosen && implanter.DeimplantWhitelist.Contains(chosen));
+    }
+    // Arcane-End
+
     /// <summary>
     /// Try to remove an implant and store it in an implanter
     /// </summary>
     // TODO: Remove when surgery is in
     public void TryDraw(Entity<ImplanterComponent> ent, EntityUid user, EntityUid target)
     {
+        // Arcane-Start
+        if (!CanDraw(ent.Comp))
+            return;
+        // Arcane-End
+
         var args = new DoAfterArgs(EntityManager, user, ent.Comp.DrawTime, new DrawEvent(), ent, target: target, used: ent)
         {
             BreakOnDamage = true,
@@ -353,6 +370,11 @@ public abstract partial class SharedImplanterSystem : EntitySystem
     /// </summary>
     public void Draw(Entity<ImplanterComponent> ent, EntityUid user, EntityUid target)
     {
+        // Arcane-Start
+        if (!CanDraw(ent.Comp))
+            return;
+        // Arcane-End
+
         var implanterContainer = ent.Comp.ImplanterSlot.ContainerSlot;
 
         if (implanterContainer is null)
@@ -522,8 +544,13 @@ public abstract partial class SharedImplanterSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return;
 
-        if (implant != null && ProtoMan.TryIndex<EntityPrototype>(implant, out var proto)) // TODO: Why???
-            ent.Comp.DeimplantChosen = proto;
+        // Arcane-Edit-Start
+        if (implant == null || !ent.Comp.DeimplantWhitelist.Contains(implant) ||
+            !ProtoMan.TryIndex<EntityPrototype>(implant, out var proto))
+            return;
+
+        ent.Comp.DeimplantChosen = proto;
+        // Arcane-Edit-End
 
         UpdateUi(ent!);
         Dirty(ent);

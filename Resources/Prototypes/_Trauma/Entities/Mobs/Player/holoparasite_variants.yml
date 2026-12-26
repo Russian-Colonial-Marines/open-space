@@ -25,6 +25,10 @@
   - type: Guardian
     damageShare: 0.4
     distanceAllowed: 10
+  # Arcane-Start
+  - type: ZombieImmune
+  - type: DiseaseImmune
+  # Arcane-End
 
 - type: entity
   parent: BaseHoloParasite

@@ -1,0 +1,13 @@
+<Document>
+# Detective interface theme
+[textlink="Back to Forensics" link="Forensics"]
+
+## How it works
+Select the Detective theme in interface settings. It changes frames and icons, not actions, slot meanings or controls. You can switch back at any time.
+
+## Example
+If a hand or ear icon looks unfamiliar, its normal UI position and function are unchanged.
+
+## Related equipment
+[textlink="Detective’s briefcase" link="ArcaneForensicsBriefcase"]; [textlink="Evidence board" link="ArcaneDetectiveBoardGuide"].
+</Document>

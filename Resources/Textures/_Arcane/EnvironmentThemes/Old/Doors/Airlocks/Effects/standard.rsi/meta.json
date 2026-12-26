@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from TauCetiClassic at commit https://github.com/TauCetiStation/TauCetiClassic/commit/fd5cfd76acdf5bda9e46413c11006a6e825d51a9 | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/basic.rsi. Split effect states for EnvironmentThemes. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Made by murouxlul(705433554602950793) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Glass/centcomm.rsi. Historical effect states. | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/_Goobstation/Structures/Doors/Airlocks/Glass/janitor.rsi. Historical effect states. | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/centcomm.rsi. Historical effect states. | Resprited by PuroSlavKing (Github) | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/_Goobstation/Structures/Doors/Airlocks/Standard/janitor.rsi. Historical effect states. | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Glass/syndicate.rsi. Historical effect states. | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/syndicate.rsi. Historical effect states. | Moving light and wire modules translated with their intact leaf; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "bolted_unlit"
+    },
+    {
+      "name": "closed_unlit"
+    },
+    {
+      "name": "open_unlit"
+    },
+    {
+      "name": "closing_unlit",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "deny_unlit",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "opening_unlit",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_closing",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_opening",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "panel_open"
+    },
+    {
+      "name": "sparks",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "emergency_unlit",
+      "delays": [
+        [
+          1.2,
+          1.2
+        ]
+      ]
+    },
+    {
+      "name": "panel_door_closed"
+    }
+  ]
+}

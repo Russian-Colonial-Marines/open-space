@@ -5,9 +5,12 @@ using Content.Arcane.Server.ReadyManifest;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
+using Content.Server.Preferences.Managers;
 using Content.Server.Station.Systems;
+using Content.Shared.Antag.Components;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
+using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.Trauma.Common.CCVar;
 using Content.Trauma.Server.Station;
@@ -19,6 +22,9 @@ namespace Content.IntegrationTests.Tests._Arcane;
 
 public sealed class RoundstartJobsRegressionTest : GameTest
 {
+    private static readonly EntProtoId DelayedRule = "Zombie";
+    private const string InfectedRole = "InitialInfected";
+
     public override PoolSettings PoolSettings => new() { Connected = true, DummyTicker = false, Dirty = true };
 
     [TestPrototypes]
@@ -100,6 +106,54 @@ public sealed class RoundstartJobsRegressionTest : GameTest
             {
                 probe.OnSelecting = null;
             }
+        });
+    }
+
+    [Test]
+    public async Task DelayedAntagReplacesLostJobReservation()
+    {
+        var ticker = SEntMan.System<ServerGameTicker>();
+        await Server.WaitPost(() =>
+        {
+            var cfg = Server.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(CCVars.GameLobbyEnabled, true);
+            cfg.SetCVar(CCVars.GameMap, "RoundstartSlotReductionTest");
+            ticker.RestartRound();
+            ticker.PauseStart();
+            ticker.SetGamePreset("sandbox");
+        });
+
+        var unavailable = (await Server.AddDummySessions(1)).Single();
+        await Pair.RunTicksSync(5);
+
+        EntityUid rule = default;
+        await Server.WaitAssertion(() =>
+        {
+            var prefs = Server.ResolveDependency<IServerPreferencesManager>();
+            var human = HumanoidCharacterProfile.DefaultWithSpecies();
+            prefs.SetProfile(unavailable.UserId, 0, human.WithAntagPreference(InfectedRole, true)
+                .WithJobPriorities([]).WithPreferenceUnavailable(PreferenceUnavailableMode.StayInLobby)).Wait();
+            prefs.SetProfile(ServerSession!.UserId, 0, human.WithAntagPreference(InfectedRole, false)
+                .WithJobPriority("Passenger", JobPriority.High)).Wait();
+
+            rule = ticker.AddGameRule(DelayedRule)!.Value.Owner;
+            ticker.ToggleReadyAll(true);
+            ticker.StartRound(force: true);
+
+            var selection = SComp<AntagSelectionComponent>(rule);
+            Assert.That(selection.PreSelectedSessions[InfectedRole], Is.Empty,
+                "The only roundstart volunteer must actually lose their reservation for lack of a job.");
+            Assert.That(unavailable.AttachedEntity, Is.Null);
+            Assert.That(ServerSession!.AttachedEntity, Is.Not.Null);
+        });
+
+        await Pair.SetAntagPreference(InfectedRole, true);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(ticker.StartGameRule(rule), Is.True);
+            Assert.That(SComp<AntagSelectionComponent>(rule).PreSelectedSessions[InfectedRole],
+                Is.EquivalentTo(new[] { ServerSession }));
+            Assert.That(SComp<AntagSelectionComponent>(rule).AssignedMinds[InfectedRole], Has.Count.EqualTo(1));
         });
     }
 

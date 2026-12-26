@@ -19,6 +19,7 @@ using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Ghost.Components;
+using Content.Shared.TTS;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -61,11 +62,18 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeLocalEvent<TTSComponent, HumanoidProfileAppliedEvent>(OnProfileApplied);
         SubscribeLocalEvent<TTSComponent, HumanoidProfileCaptureEvent>(OnProfileCaptured);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+        _roles.PlayerRolesUpdated += OnPlayerRolesUpdated;
 
         SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
 
         SubscribeLocalEvent<TTSVoiceChangeOpenMenuEvent>(OnVoiceChangeMenu);
         SubscribeNetworkEvent<TTSVoiceChangeSelectedMessage>(OnVoiceChangeSelected);
+    }
+
+    public override void Shutdown()
+    {
+        _roles.PlayerRolesUpdated -= OnPlayerRolesUpdated;
+        base.Shutdown();
     }
 
     private void OnEntitySpoke(EntityUid uid, TTSComponent component, EntitySpokeEvent args)
@@ -93,16 +101,17 @@ public sealed partial class TTSSystem : EntitySystem
         if (!_isEnabled || args.Message.Length > MaxMessageChars || !args.Language.SpeechOverride.RequireSpeech)
             return;
 
-        if (!_prototypeManager.TryIndex(component.VoicePrototype, out var protoVoice))
+        var source = GetSpeechSource(uid);
+        if (GetSpeechVoice(source, component) is not { } protoVoice)
             return;
 
         if (args.IsWhisper)
         {
-            HandleWhisper(uid, args.Message, args.Language, protoVoice.Speaker, effect);
+            HandleWhisper(uid, source, args.Message, args.Language, protoVoice, effect);
             return;
         }
 
-        HandleSay(uid, args.Message, args.Language, protoVoice.Speaker, effect);
+        HandleSay(uid, source, args.Message, args.Language, protoVoice, effect);
     }
 
     /// <summary>
@@ -110,16 +119,16 @@ public sealed partial class TTSSystem : EntitySystem
     /// </summary>
     public void PlayRadio(EntityUid receiver, EntityUid source, string message, LanguagePrototype language, int frequency)
     {
+        source = GetSpeechSource(source);
         if (receiver == source
             || !TryComp<TTSComponent>(source, out var tts)
-            || tts.VoicePrototype is not { } voiceId
-            || !_prototypeManager.TryIndex(voiceId, out var voice)
+            || GetSpeechVoice(source, tts) is null
             || !_language.CanUnderstand(receiver, language.ID))
         {
             return;
         }
 
-        var ev = new TTSRadioPlayEvent(message, language, voice.Speaker, frequency);
+        var ev = new TTSRadioPlayEvent(message, language, source, frequency);
         RaiseLocalEvent(receiver, ref ev);
     }
 
@@ -134,7 +143,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (!_isEnabled || args.Message.Length > MaxMessageChars)
             return;
 
-        HandleReceiveRadio(Filter.SinglePlayer(comp.PlayerSession), args.Message, args.Voice, TTSEffects.RadioHeadset, args.Language, args.Frequency);
+        HandleReceiveRadio(args.Source, Filter.SinglePlayer(comp.PlayerSession), args.Message, TTSEffects.RadioHeadset, args.Language, args.Frequency);
     }
 
     private void OnProfileApplied(Entity<TTSComponent> ent, ref HumanoidProfileAppliedEvent args)
@@ -165,29 +174,24 @@ public sealed partial class TTSSystem : EntitySystem
 
     private void OnTTSAnnouncePlayEvent(ref TTSAnnouncePlayEvent args)
     {
-        if (!_isEnabled)
+        if (!_isEnabled || args.Sender is not { } sender)
             return;
 
-        string? voice = null;
-        if (TryComp<TTSComponent>(args.Sender, out var ttsComponent)
-            && ttsComponent.VoicePrototype is { } voiceId
-            && _prototypeManager.TryIndex(voiceId, out var voicePrototype))
-        {
-            voice = voicePrototype.Speaker;
-        }
-
-        if (voice != null)
-        {
-            var receivers = args.Receievers;
-            var message = args.Message;
-            Robust.Shared.Timing.Timer.Spawn(TimeSpan.FromSeconds(2), () => HandleReceiveRadio(receivers, message, voice, TTSEffects.Announce));
-        }
+        var source = GetSpeechSource(sender);
+        var receivers = args.Receievers;
+        var message = args.Message;
+        Robust.Shared.Timing.Timer.Spawn(TimeSpan.FromSeconds(2), () => HandleReceiveRadio(source, receivers, message, TTSEffects.Announce));
     }
 
-    private async void HandleReceiveRadio(Filter filter, string message, string speaker, string effect, LanguagePrototype? language = null, int? frequency = null)
+    private async void HandleReceiveRadio(EntityUid source, Filter filter, string message, string effect, LanguagePrototype? language = null, int? frequency = null)
     {
-        var soundData = await GenerateTTS(message, speaker, effect);
-        if (soundData is null)
+        if (!_isEnabled || TerminatingOrDeleted(source) ||
+            !TryComp<TTSComponent>(source, out var component) ||
+            GetSpeechVoice(source, component) is not { } voice)
+            return;
+
+        var soundData = await GenerateTTS(message, voice.Speaker, effect);
+        if (soundData is null || !CanPlayVoice(source, voice))
             return;
 
         foreach (var recipient in filter.Recipients)
@@ -203,10 +207,10 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
-    private async void HandleSay(EntityUid uid, string message, LanguagePrototype language, string speaker, string? effect)
+    private async void HandleSay(EntityUid uid, EntityUid source, string message, LanguagePrototype language, TTSVoicePrototype voice, string? effect)
     {
-        var normal = await GenerateTTS(message, speaker, effect);
-        if (normal is null || TerminatingOrDeleted(uid))
+        var normal = await GenerateTTS(message, voice.Speaker, effect);
+        if (normal is null || TerminatingOrDeleted(uid) || !CanPlayVoice(source, voice))
             return;
 
         var nilter = Filter.Empty();
@@ -226,10 +230,10 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseNetworkEvent(new PlayTTSEvent(normal, GetNetEntity(uid)), nilter);
     }
 
-    private async void HandleWhisper(EntityUid uid, string message, LanguagePrototype language, string speaker, string? effect = null)
+    private async void HandleWhisper(EntityUid uid, EntityUid source, string message, LanguagePrototype language, TTSVoicePrototype voice, string? effect = null)
     {
-        var normal = await GenerateTTS(message, speaker, effect);
-        if (normal is null || TerminatingOrDeleted(uid))
+        var normal = await GenerateTTS(message, voice.Speaker, effect);
+        if (normal is null || TerminatingOrDeleted(uid) || !CanPlayVoice(source, voice))
             return;
 
         var xformQuery = GetEntityQuery<TransformComponent>();

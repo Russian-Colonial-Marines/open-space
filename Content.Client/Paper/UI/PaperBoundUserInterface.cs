@@ -23,6 +23,7 @@ public class PaperBoundUserInterface : BoundUserInterface // Arcane-Edit: Owner-
 
         _window = CreatePaperWindow(); // Arcane-Edit
         _window.OnSaved += InputOnTextEntered;
+        SendMessage(new PaperEditModeQueryMessage()); // Arcane: Ask again after this BUI starts receiving messages.
 
         if (EntMan.TryGetComponent<PaperComponent>(Owner, out var paper))
         {
@@ -45,9 +46,10 @@ public class PaperBoundUserInterface : BoundUserInterface // Arcane-Edit: Owner-
     private void InputOnTextEntered(string text)
     {
         // Arcane-Edit-Start
-        _saveId = Guid.NewGuid();
-        SendPredictedMessage(new PaperInputTextMessage(text, _saveId));
-        // Retain the draft; a reply from an earlier save/window cannot acknowledge it.
+        // Retry the same in-flight operation; newer local edits stay in the window until its reply.
+        if (_saveId == Guid.Empty)
+            _saveId = Guid.NewGuid();
+        SendMessage(new PaperInputTextMessage(text, _saveId, _window!.DraftRevision));
         // Arcane-Edit-End
     }
 
@@ -55,8 +57,15 @@ public class PaperBoundUserInterface : BoundUserInterface // Arcane-Edit: Owner-
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
-        if (message is PaperSaveResultMessage result && result.SaveId == _saveId)
-            _window?.ApplySaveResult(result.Accepted);
+        if (message is PaperEditModeMessage mode)
+        {
+            _window?.SetEditing(mode.Editing);
+        }
+        else if (message is PaperSaveResultMessage result && _saveId != Guid.Empty && result.SaveId == _saveId)
+        {
+            _saveId = Guid.Empty;
+            _window?.ApplySaveResult(result.Accepted, result.Revision, result.Conflict);
+        }
     }
     // Arcane-End
 }

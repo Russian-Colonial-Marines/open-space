@@ -23,3 +23,6 @@ custom-ghost-sponsor-fox-name = Fox
 custom-ghost-sponsor-fox-desc = A spectral fox.
 custom-ghost-sponsor-bat-name = Bat
 custom-ghost-sponsor-bat-desc = A spectral bat.
+custom-ghost-fail-sponsor-tier = Requires a Tier {$tier} subscription.
+custom-ghost-sponsor-mouse-name = Mouse
+custom-ghost-sponsor-mouse-desc = A spectral mouse.

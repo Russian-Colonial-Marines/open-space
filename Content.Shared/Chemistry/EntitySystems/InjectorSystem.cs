@@ -500,6 +500,19 @@ public sealed partial class InjectorSystem : EntitySystem
         }
         // </Trauma>
 
+        // Arcane-Start: Opt-in containers must not spend a dose when refilling is redirected
+        if (asRefill
+            && selfEv.TargetGettingInjected != target
+            && TryComp<RefillableSolutionComponent>(target, out var refillable)
+            && refillable.RejectRedirectedInjectorRefill)
+        {
+            var message = Loc.GetString("injector-component-cannot-transfer-message",
+                ("target", Identity.Entity(target, EntityManager)));
+            _popup.PopupEntity(message, injector.Owner, user);
+            return true;
+        }
+        // Arcane-End
+
         target = selfEv.TargetGettingInjected;
 
         var ev = new TargetBeforeInjectEvent(user, injector, target);

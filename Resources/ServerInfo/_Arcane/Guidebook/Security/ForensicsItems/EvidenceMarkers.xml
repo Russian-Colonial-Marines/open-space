@@ -1,0 +1,17 @@
+<Document>
+# Numbered evidence markers
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="BoxEvidenceMarkers" Caption=""/>
+</Box>
+
+## How it works
+The box is in the detective’s briefcase. Take out a marker and put it next to the evidence before moving it. Include the number in your photo and write down what it refers to. A marker does not scan or secure the item.
+
+## Example
+Place marker 2 next to the crowbar. Note: “2, crowbar to the right of the cargo airlock.”
+
+## Related equipment
+[textlink="Detective’s briefcase" link="ArcaneForensicsBriefcase"]; [textlink="Evidence bag" link="ArcaneForensicsEvidenceBag"]; [textlink="Evidence board" link="ArcaneDetectiveBoardGuide"].
+</Document>

@@ -1,0 +1,22 @@
+scene-photo-view = Посмотреть фотографию
+scene-photo-title = Фотография
+scene-photo-paper-no-image = На этой фотокарточке нет изображения.
+scene-photo-credit = Подлинность изображения не подтверждена.
+scene-photo-paper-fallback = Кадр не сохранён. Бумажный отпечаток остался без изображения.
+scene-photo-log-view = Посмотреть фотографию
+scene-photo-log-title = Журнал администратора: фотография
+scene-photo-log-missing = Фотография недоступна. Если журнал ещё загружается, попробуйте снова.
+scene-photo-log-timeout = Не удалось загрузить фотографию вовремя.
+scene-photo-log-retry = Повторить
+
+scene-photo-stamp = Печать: { $stamp }
+scene-photo-inscription = Название: { $caption }
+scene-photo-caption-title = Подписать фотографию
+scene-photo-caption-hint = Впишите название. После подтверждения его нельзя изменить, а на фотографию нельзя поставить печать.
+scene-photo-caption-placeholder = Название фотографии
+scene-photo-caption-confirm = Подписать
+scene-photo-caption-cancel = Отмена
+scene-photo-caption-invalid = Введите название в одну строку, от 1 до { $max } символов.
+scene-photo-caption-written = Вы подписали фотографию.
+scene-photo-inscription-locked = На этой фотографии уже есть подпись или печать.
+scene-photo-stamped = Вы поставили печать на фотографию.

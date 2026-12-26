@@ -13,8 +13,11 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing; // Arcane
 using static Robust.Shared.Maths.Color;
+// Arcane-Start
+using Content.Client.Viewport;
+using Robust.Shared.Timing;
+// Arcane-End
 
 namespace Content.Client.Overlays;
 
@@ -60,6 +63,8 @@ public sealed class EntityHealthBarOverlay : Overlay
         _progressColor = _entManager.System<ProgressColorSystem>();
         _damageable = _entManager.System<DamageableSystem>();
     }
+
+    protected override bool BeforeDraw(in OverlayDrawArgs args) => !SceneScreenshotPass.SuppressHud(args.Viewport); // Arcane
 
     protected override void Draw(in OverlayDrawArgs args)
     {

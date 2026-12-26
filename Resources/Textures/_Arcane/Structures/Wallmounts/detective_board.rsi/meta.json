@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Noticeboard state by /tg/station contributors from https://github.com/tgstation/tgstation/blob/448170497431ba96e219b0cb2daef4d81cc6a809/icons/obj/structures/wallmounts.dmi.",
+  "size": { "x": 32, "y": 32 },
+  "states": [{ "name": "noticeboard" }]
+}

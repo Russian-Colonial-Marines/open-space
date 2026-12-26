@@ -19,6 +19,7 @@
       AstroNavCartridge: radarntos
       NanoChatCartridge: request
       PdaMessengerCartridge: request # Arcane
+      NanoGalleryCartridge: camera
       ArcaneRingsCartridge: request
   # Arcane-End
   - type: Appearance
@@ -129,6 +130,7 @@
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
         - id: NanoChatCartridge # Trauma
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
   - type: ActivatableUI
     key: enum.PdaUiKey.Key
@@ -204,6 +206,7 @@
         - id: NewsReaderCartridge
         - id: WantedListCartridge
         - id: NanoChatCartridge # Trauma
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity
@@ -221,6 +224,7 @@
         - id: NewsReaderCartridge
         - id: MedTekCartridge
         - id: NanoChatCartridge # Trauma
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity
@@ -558,6 +562,7 @@
         - id: NewsReaderCartridge
         - id: AstroNavCartridge
         - id: NanoChatCartridge
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity
@@ -606,6 +611,7 @@
         - id: NewsReaderCartridge
         - id: AstroNavCartridge
         - id: NanoChatCartridge # Trauma
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity
@@ -960,6 +966,7 @@
         - id: WantedListCartridge
         - id: LogProbeCartridge
         - id: NanoChatCartridge # Trauma
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity
@@ -1445,6 +1452,7 @@
         - id: WantedListCartridge
         - id: LogProbeCartridge
         - id: NanoChatCartridge
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity
@@ -1477,6 +1485,7 @@
         - id: WantedListCartridge
         - id: MedTekCartridge
         - id: NanoChatCartridge
+        - id: NanoGalleryCartridge # Arcane
         - id: ArcaneRingsCartridge # Arcane
 
 - type: entity

@@ -3,6 +3,9 @@
   id: MobSkeletonBartender
   name: skeleton bartender
   components:
+  - type: Icon
+    sprite: Mobs/Species/Skeleton/parts.rsi
+    state: full
   - type: Loadout
     prototypes: [ VisitorBartender ]
   - type: RandomHumanoidAppearance
@@ -15,6 +18,9 @@
   id: MobSkeletonPirateBitrun
   name: skeleton pirate
   components:
+  - type: Icon
+    sprite: Mobs/Species/Skeleton/parts.rsi
+    state: full
   - type: Loadout
     prototypes: [ PirateCaptainLaserCarbineGear ]
   - type: RandomHumanoidAppearance

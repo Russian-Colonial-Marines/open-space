@@ -134,6 +134,14 @@ public sealed partial class AirlockComponent : Component
     [DataField]
     public string OpenPanelSpriteState = "panel_open";
 
+    // Arcane-Start
+    /// <summary>
+    /// Optional exposed wire panel state while closed. Null uses <see cref="OpenPanelSpriteState"/>.
+    /// </summary>
+    [DataField]
+    public string? ClosedPanelSpriteState;
+    // Arcane-End
+
     /// <summary>
     /// The sprite state used to animate the airlock frame when the airlock closes.
     /// </summary>

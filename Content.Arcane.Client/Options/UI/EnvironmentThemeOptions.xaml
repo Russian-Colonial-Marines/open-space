@@ -1,0 +1,11 @@
+<options:EnvironmentThemeOptions xmlns="https://spacestation14.io"
+                                 xmlns:options="clr-namespace:Content.Arcane.Client.Options.UI"
+                                 xmlns:ui="clr-namespace:Content.Client.Options.UI;assembly=Content.Client"
+                                 Orientation="Vertical">
+    <ui:OptionDropDown Name="EnvironmentThemeDropDown"
+                       Title="{Loc 'ui-options-environment-theme'}"
+                       ToolTip="{Loc 'ui-options-environment-theme-server-policy'}"/>
+    <RichTextLabel Name="EnvironmentThemePolicyNote" Margin="0 0 0 5"/>
+    <ui:OptionDropDown Name="AirlockThemeDropDown" Visible="False"
+                       Title="{Loc 'ui-options-airlock-theme'}"/>
+</options:EnvironmentThemeOptions>

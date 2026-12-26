@@ -109,10 +109,10 @@ public sealed partial class ClosePollCommand : LocalizedEntityCommands
     {
         if (args.Length == 1)
         {
-#pragma warning disable RA0004
-            var polls = Task.Run(_pollManager.GetActivePolls).Result;
-#pragma warning restore RA0004
-            var options = polls.Select(p => new CompletionOption(p.PollId.ToString(), p.Title));
+            // Arcane-Edit-Start: use cached snapshot instead of blocking main thread on DB
+            var polls = _pollManager.GetCachedPollCompletions();
+            var options = polls.Select(p => new CompletionOption(p.Id.ToString(), p.Title));
+            // Arcane-Edit-End
             return CompletionResult.FromHintOptions(options, "Active poll ID");
         }
 
@@ -131,6 +131,13 @@ public sealed partial class ListPollsCommand : LocalizedEntityCommands
 
     public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
+        // Arcane-Start: cooldown and exception guard for unprivileged DB command
+        if (shell.Player is { } player && !_pollManager.TryConsumeReadCooldown(player.UserId))
+            return;
+
+        try
+        {
+        // Arcane-End
         var polls = await _pollManager.GetActivePolls();
 
         if (polls.Count == 0)
@@ -149,6 +156,13 @@ public sealed partial class ListPollsCommand : LocalizedEntityCommands
             shell.WriteLine($"  Multiple Choice: {poll.AllowMultipleChoices}");
             shell.WriteLine("");
         }
+        // Arcane-Start
+        }
+        catch (Exception ex)
+        {
+            Logger.GetSawmill("polls").Error($"Error executing listpolls: {ex}");
+        }
+        // Arcane-End
     }
 }
 
@@ -175,6 +189,13 @@ public sealed partial class PollInfoCommand : LocalizedEntityCommands
             return;
         }
 
+        // Arcane-Start: cooldown and exception guard for unprivileged DB command
+        if (shell.Player is { } player && !_pollManager.TryConsumeReadCooldown(player.UserId))
+            return;
+
+        try
+        {
+        // Arcane-End
         var poll = await _pollManager.GetPoll(pollId);
 
         if (poll == null)
@@ -200,16 +221,23 @@ public sealed partial class PollInfoCommand : LocalizedEntityCommands
         }
 
         shell.WriteLine($"\nTotal Votes: {totalVotes}");
+        // Arcane-Start
+        }
+        catch (Exception ex)
+        {
+            Logger.GetSawmill("polls").Error($"Error executing pollinfo: {ex}");
+        }
+        // Arcane-End
     }
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         if (args.Length == 1)
         {
-#pragma warning disable RA0004
-            var polls = Task.Run(_pollManager.GetActivePolls).Result;
-#pragma warning restore RA0004
-            var options = polls.Select(p => new CompletionOption(p.PollId.ToString(), p.Title));
+            // Arcane-Edit-Start: Use cached snapshot instead of blocking main thread on DB
+            var polls = _pollManager.GetCachedPollCompletions(activeOnly: false);
+            var options = polls.Select(p => new CompletionOption(p.Id.ToString(), p.Title));
+            // Arcane-Edit-End
             return CompletionResult.FromHintOptions(options, "Poll ID");
         }
 

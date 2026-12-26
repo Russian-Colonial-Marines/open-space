@@ -129,7 +129,7 @@ public sealed partial class GhostRoleSystem
         else if (category == GhostRoleMenuCategory.Other && role.JobProto != null)
             category = GhostRoleMenuCategory.Station;
 
-        return (category, icon);
+        return (category, role.MenuIconPrototype ?? icon);
     }
 
     internal enum MenuAction : byte

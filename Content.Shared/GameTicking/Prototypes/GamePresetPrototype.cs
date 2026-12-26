@@ -24,6 +24,14 @@ public sealed partial class GamePresetPrototype : IPrototype
     [DataField]
     public bool ShowInVote;
 
+    // Arcane-Start
+    /// <summary>
+    /// The preset that supplies the rules and map pool while this preset is shown to players.
+    /// </summary>
+    [DataField]
+    public ProtoId<GamePresetPrototype>? SecretTarget;
+    // Arcane-End
+
     [DataField]
     public int? MinPlayers;
 

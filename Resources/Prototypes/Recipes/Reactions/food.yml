@@ -128,14 +128,22 @@
   quantized: true
   conserveEnergy: false
   reactants:
+    # Arcane-Edit-Start
     Flour:
-      amount: 40
-    Butter:
-      amount: 10
-    Water:
+      amount: 15
+    # Butter:
+    #   amount: 10
+    # Water:
+    #   amount: 5
+    # Sugar:
+    #   amount: 5
+    # Arcane-Edit-End
+    # Arcane-Start
+    Egg:
+      amount: 12
+    TableSalt:
       amount: 5
-    Sugar:
-      amount: 5
+    # Arcane-End
   effects:
     - !type:SpawnEntity
       entity: FoodDoughPie

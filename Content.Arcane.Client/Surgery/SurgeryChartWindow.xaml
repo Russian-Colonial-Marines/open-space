@@ -10,28 +10,37 @@
             <BoxContainer Orientation="Vertical" Margin="5 0" SeparationOverride="4">
                 <surgery:SurgeryChartDoll Name="Doll" Access="Public" HorizontalAlignment="Center" />
                 <BoxContainer Name="OtherParts" Orientation="Vertical" SeparationOverride="2" />
-                <controls:Separator Thickness="2" ColorOverride="#96A7AF" />
-                <Label Name="PartName" StyleClasses="LabelKeyText" FontColorOverride="#9ADFED" ClipText="True" />
-                <GridContainer Name="PartInfo" Columns="2" HSeparationOverride="10" VSeparationOverride="4" Visible="False">
-                    <Label Name="IntegrityLabel" Text="{Loc 'arcane-surgery-chart-integrity-label'}" StyleClasses="font-large" />
-                    <Label Name="PartSeverity" StyleClasses="font-large" />
-                    <Label Name="BleedingLabel" Text="{Loc 'arcane-surgery-chart-bleeding-label'}" StyleClasses="font-large" />
-                    <Label Name="PartBleeding" StyleClasses="font-large" />
-                </GridContainer>
-                <BoxContainer Name="PartStatesView" Orientation="Vertical" Margin="0 6 0 0" SeparationOverride="3" Visible="False">
-                    <controls:Separator Thickness="2" ColorOverride="#96A7AF" />
-                    <Label Name="PartStatesLabel" Text="{Loc 'arcane-surgery-chart-part-states'}" FontColorOverride="#DCE5E9" StyleClasses="font-large" />
-                    <BoxContainer Name="PartStates" Orientation="Vertical" SeparationOverride="2" />
-                </BoxContainer>
+                <PanelContainer Name="PartStatusCard" Margin="0 2 0 0">
+                    <BoxContainer Orientation="Vertical" Margin="10 8" SeparationOverride="5">
+                        <Label Name="PartName" StyleClasses="LabelKeyText" FontColorOverride="#9ADFED" ClipText="True" />
+                        <BoxContainer Name="PartInfo" Orientation="Vertical" SeparationOverride="4" Visible="False">
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                <Label Name="IntegrityLabel" Text="{Loc 'arcane-surgery-chart-integrity-label'}" StyleClasses="LabelSubText" FontColorOverride="#96A7AF" VerticalAlignment="Center" />
+                                <Label Name="PartSeverity" HorizontalExpand="True" ClipText="False" VerticalAlignment="Center" />
+                            </BoxContainer>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                <Label Name="BleedingLabel" Text="{Loc 'arcane-surgery-chart-bleeding-label'}" StyleClasses="LabelSubText" FontColorOverride="#96A7AF" VerticalAlignment="Center" />
+                                <Label Name="PartBleeding" HorizontalExpand="True" ClipText="False" VerticalAlignment="Center" />
+                            </BoxContainer>
+                        </BoxContainer>
+                        <BoxContainer Name="PartStatesView" Orientation="Vertical" Margin="0 4 0 0" SeparationOverride="3" Visible="False">
+                            <controls:Separator Thickness="1" ColorOverride="#40535D" />
+                            <Label Name="PartStatesLabel" Text="{Loc 'arcane-surgery-chart-part-states'}" FontColorOverride="#DCE5E9" StyleClasses="LabelSubText" Margin="0 2 0 0" />
+                            <BoxContainer Name="PartStates" Orientation="Vertical" SeparationOverride="2" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </PanelContainer>
             </BoxContainer>
         </ScrollContainer>
-        <controls:Separator Orientation="Vertical" Thickness="2" ColorOverride="#3D4059" VerticalExpand="True" />
+        <controls:Separator Orientation="Vertical" Thickness="2" ColorOverride="#40535D" VerticalExpand="True" />
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="12 8" SeparationOverride="4">
             <Label Name="ToolsHint" Text="{Loc 'arcane-surgery-chart-tools-hint'}" StyleClasses="LabelSubText" FontColorOverride="#96A7AF" ClipText="True" Margin="0 0 0 4" />
             <Label Name="Warning" Access="Public" StyleClasses="status-bad" Visible="False" />
             <RichTextLabel Name="NoTreatableWounds" StyleClasses="LabelSubText" HorizontalExpand="True" Visible="False" />
             <Label Name="Empty" StyleClasses="LabelWeak" VerticalExpand="True" VerticalAlignment="Center"
                    HorizontalAlignment="Center" />
+            <BoxContainer Name="CurrentOperations" Orientation="Vertical" SeparationOverride="2" Visible="False" />
+            <BoxContainer Name="ClosingOperations" Orientation="Vertical" SeparationOverride="2" Visible="False" />
             <ScrollContainer Name="OperationsView" HScrollEnabled="False" VerticalExpand="True" Visible="False">
                 <BoxContainer Name="Operations" Access="Public" Orientation="Vertical" SeparationOverride="2" Visible="False" />
             </ScrollContainer>

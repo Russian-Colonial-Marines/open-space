@@ -151,6 +151,26 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
         return true;
     }
 
+    // Arcane-Start
+    private bool CanTransferFromAbsorbent(EntityUid absorber, Solution solution, EntityUid target, EntityUid user)
+    {
+        var attempt = new SolutionTransferAttemptEvent(absorber, target) { SourceSolution = solution };
+        RaiseLocalEvent(absorber, ref attempt);
+        if (attempt.CancelReason is { } sourceReason)
+        {
+            _popups.PopupEntity(sourceReason, absorber, user);
+            return false;
+        }
+
+        RaiseLocalEvent(target, ref attempt);
+        if (attempt.CancelReason is not { } targetReason)
+            return true;
+
+        _popups.PopupEntity(targetReason, target, user);
+        return false;
+    }
+    // Arcane-End
+
     /// <summary>
     ///     Logic for an transferring solution from absorber to an empty refillable.
     /// </summary>
@@ -178,6 +198,11 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
             return false;
         }
 
+        // Arcane-Start
+        if (!CanTransferFromAbsorbent(absorbEnt.Owner, absorbentSolution, target, user))
+            return false;
+        // Arcane-End
+
         // Prioritize transferring non-evaporatives if absorbent has any
         var contaminants = SolutionContainer.SplitSolutionWithout(absorbentSoln,
             transferAmount,
@@ -200,11 +225,19 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
         EntityUid user,
         EntityUid target)
     {
-        var contaminantsFromAbsorbent = SolutionContainer.SplitSolutionWithout(absorbentSoln,
-            absorbEnt.Comp.PickupAmount,
-            Puddle.GetAbsorbentReagents(absorbentSoln.Comp.Solution));
-
+        // Arcane-Edit-Start: gate only the write into the refillable, not the independent water pickup
         var absorbentSolution = absorbentSoln.Comp.Solution;
+        var absorbentReagents = Puddle.GetAbsorbentReagents(absorbentSolution);
+        var hasContaminants = absorbentSolution.Volume > absorbentSolution.GetTotalPrototypeQuantity(absorbentReagents);
+        var inboundBlocked = hasContaminants
+            && !CanTransferFromAbsorbent(absorbEnt.Owner, absorbentSolution, target, user);
+        if (inboundBlocked && absorbentSolution.AvailableVolume <= 0)
+            return false;
+
+        var contaminantsFromAbsorbent = hasContaminants && !inboundBlocked
+            ? SolutionContainer.SplitSolutionWithout(absorbentSoln, absorbEnt.Comp.PickupAmount, absorbentReagents)
+            : new Solution();
+        // Arcane-Edit-End
         if (contaminantsFromAbsorbent.Volume == FixedPoint2.Zero
             && absorbentSolution.AvailableVolume == FixedPoint2.Zero)
         {
@@ -224,6 +257,11 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
             refillableSolution.SplitSolutionWithOnly(waterPulled,
                 Puddle.GetAbsorbentReagents(refillableSoln.Comp.Solution));
         SolutionContainer.UpdateChemicals(refillableSoln);
+
+        // Arcane-Start
+        if (inboundBlocked && waterFromRefillable.Volume == FixedPoint2.Zero)
+            return false;
+        // Arcane-End
 
         if (waterFromRefillable.Volume == FixedPoint2.Zero && contaminantsFromAbsorbent.Volume == FixedPoint2.Zero)
         {

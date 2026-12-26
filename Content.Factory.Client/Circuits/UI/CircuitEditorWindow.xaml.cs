@@ -96,14 +96,14 @@ public sealed partial class CircuitEditorWindow : FancyWindow
         ExportButton.Disabled = isEmpty;
 
         GatesContainer.RemoveAllChildren();
-        if (_data is { } data)
+        if (_data is { Gates: { } gates } data)
         {
             if (_timing.IsFirstTimePredicted) // don't spam update it when adding gates
-                GateCountLabel.Text = $"{data.Gates.Count} gates total";
-            for (var i = 0; i < data.Gates.Count; i++)
+                GateCountLabel.Text = $"{gates.Count} gates total";
+            for (var i = 0; i < gates.Count; i++)
             {
                 var index = i; // dogshit language :)
-                var gate = data.Gates[i];
+                var gate = gates[i];
                 var control = new CircuitGateControl(_cache, gate, i);
                 control.OnDrag += () =>
                 {

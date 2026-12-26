@@ -1465,6 +1465,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("hair_gradient_data");
 
+                    b.Property<string>("WingGradientData")
+                        .HasColumnType("text")
+                        .HasColumnName("wing_gradient_data");
+
                     b.Property<bool>("HairGradientEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("hair_gradient_enabled");

@@ -1,0 +1,17 @@
+<Document>
+# Hand labeler
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="HandLabeler" Caption=""/>
+</Box>
+
+## How it works
+The labeler is in the detective’s briefcase. Set the text in its window and use the labeler on the item. An empty label lets you remove a previous sticker. This is not the bag’s paper label, which is attached through the bag’s own menu.
+
+## Example
+Label your working briefcase “Case 12 kit”, but record the evidence location and time on a separate paper tag.
+
+## Related equipment
+[textlink="Detective’s briefcase" link="ArcaneForensicsBriefcase"]; [textlink="Evidence bag" link="ArcaneForensicsEvidenceBag"]; [textlink="Case paper" link="ArcaneForensicsOfficePaper"].
+</Document>

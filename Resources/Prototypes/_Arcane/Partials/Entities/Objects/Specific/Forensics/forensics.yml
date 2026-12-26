@@ -1,0 +1,10 @@
+- type: entity
+  id: ForensicPad
+  description: Takes a fingerprint reference from a person. Keep the used pad in hand to compare it with a laboratory result.
+  components:
+  - type: ForensicPad
+    controlFingerprintOnly: true
+  - type: GuideHelp
+    guides:
+    - !Remove Forensics
+    - ArcaneForensicControlGuide

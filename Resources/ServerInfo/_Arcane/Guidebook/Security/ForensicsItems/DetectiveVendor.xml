@@ -1,0 +1,17 @@
+<Document>
+# Detective vending machine
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="VendingMachineDetDrobe" Caption=""/>
+</Box>
+
+## How it works
+Check the detective’s vending machine when you need extra blank paper or case folders. Take spare collectors from the locker or print them after research. The vending machine is not a scanner or a laboratory.
+
+## Example
+Take a spare folder for the next case and blank sheets for notes.
+
+## Related equipment
+[textlink="Case paper" link="ArcaneForensicsOfficePaper"]; [textlink="Case folder" link="ArcaneForensicsCaseFolder"]; [textlink="Detective supplies and printing" link="ArcaneForensicsForensicSupplies"].
+</Document>

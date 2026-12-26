@@ -244,6 +244,11 @@ public sealed partial class SleepingSystem : EntitySystem
     /// </summary>
     private void OnInteractHand(Entity<SleepingComponent> ent, ref InteractHandEvent args)
     {
+        // Arcane-Start
+        if (args.SuppressWake)
+            return;
+        // Arcane-End
+
         args.Handled = true;
 
         TryWakeWithCooldown((ent, ent.Comp), args.User);

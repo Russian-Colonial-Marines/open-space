@@ -1,0 +1,17 @@
+<Document>
+# Cassette
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="CassetteTape" Caption=""/>
+</Box>
+
+## How it works
+Insert the cassette in a recorder or receiver and start recording. Pause before ejecting. A board displays the transcript; to play back, insert the tape in a compatible device and rewind.
+
+## Example
+Label a tape with its interview time and attach it to the case.
+
+## Related equipment
+[textlink="Tape recorder" link="ArcaneForensicsTapeRecorder"]; [textlink="Detective receiver" link="ArcaneForensicsListeningReceiver"]; [textlink="Case folder" link="ArcaneForensicsCaseFolder"].
+</Document>

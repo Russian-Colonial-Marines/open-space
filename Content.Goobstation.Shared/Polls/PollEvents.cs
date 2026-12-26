@@ -16,7 +16,10 @@ public sealed class MsgActivePollsResponse : NetMessage
     public override MsgGroups MsgGroup => MsgGroups.Command;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
     public List<PollData> Polls { get; set; } = new();
-    public List<int> SeenPollIds { get; set; } = new(); // Arcane
+    // Arcane-Start
+    public List<int> SeenPollIds { get; set; } = new();
+    public List<PollVoteData> PlayerVotes { get; set; } = new();
+    // Arcane-End
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
@@ -29,6 +32,18 @@ public sealed class MsgActivePollsResponse : NetMessage
         SeenPollIds = new List<int>(seenCount);
         for (var i = 0; i < seenCount; i++)
             SeenPollIds.Add(buffer.ReadVariableInt32());
+
+        var voteCount = buffer.ReadVariableInt32();
+        PlayerVotes = new List<PollVoteData>(voteCount);
+        for (var i = 0; i < voteCount; i++)
+        {
+            PlayerVotes.Add(new PollVoteData
+            {
+                PollId = buffer.ReadVariableInt32(),
+                OptionId = buffer.ReadVariableInt32(),
+                VotedAt = DateTime.FromBinary(buffer.ReadInt64())
+            });
+        }
         // Arcane-End
     }
 
@@ -41,6 +56,14 @@ public sealed class MsgActivePollsResponse : NetMessage
         buffer.WriteVariableInt32(SeenPollIds.Count);
         foreach (var id in SeenPollIds)
             buffer.WriteVariableInt32(id);
+
+        buffer.WriteVariableInt32(PlayerVotes.Count);
+        foreach (var vote in PlayerVotes)
+        {
+            buffer.WriteVariableInt32(vote.PollId);
+            buffer.WriteVariableInt32(vote.OptionId);
+            buffer.Write(vote.VotedAt.ToBinary());
+        }
         // Arcane-End
     }
 
@@ -222,12 +245,15 @@ public sealed class MsgPollVoteResponse : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered; // Open-Space
+    public int PollId { get; set; } // Arcane
     public bool Success { get; set; }
     public string? ErrorMessage { get; set; }
     public PollData? UpdatedPoll { get; set; }
+    public List<PollVoteData>? PlayerVotes { get; set; } // Arcane
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
+        PollId = buffer.ReadVariableInt32(); // Arcane
         Success = buffer.ReadBoolean();
 
         var hasError = buffer.ReadBoolean();
@@ -241,10 +267,30 @@ public sealed class MsgPollVoteResponse : NetMessage
 
         if (hasPoll)
             UpdatedPoll = MsgActivePollsResponse.ReadPollData(buffer);
+
+        // Arcane-Start
+        var hasVotes = buffer.ReadBoolean();
+        buffer.ReadPadBits();
+        if (hasVotes)
+        {
+            var voteCount = buffer.ReadVariableInt32();
+            PlayerVotes = new List<PollVoteData>(voteCount);
+            for (var i = 0; i < voteCount; i++)
+            {
+                PlayerVotes.Add(new PollVoteData
+                {
+                    PollId = buffer.ReadVariableInt32(),
+                    OptionId = buffer.ReadVariableInt32(),
+                    VotedAt = DateTime.FromBinary(buffer.ReadInt64())
+                });
+            }
+        }
+        // Arcane-End
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
+        buffer.WriteVariableInt32(PollId); // Arcane
         buffer.Write(Success);
         buffer.Write(ErrorMessage != null);
         buffer.WritePadBits();
@@ -257,6 +303,21 @@ public sealed class MsgPollVoteResponse : NetMessage
 
         if (UpdatedPoll != null)
             MsgActivePollsResponse.WritePollData(buffer, UpdatedPoll);
+
+        // Arcane-Start
+        buffer.Write(PlayerVotes != null);
+        buffer.WritePadBits();
+        if (PlayerVotes != null)
+        {
+            buffer.WriteVariableInt32(PlayerVotes.Count);
+            foreach (var vote in PlayerVotes)
+            {
+                buffer.WriteVariableInt32(vote.PollId);
+                buffer.WriteVariableInt32(vote.OptionId);
+                buffer.Write(vote.VotedAt.ToBinary());
+            }
+        }
+        // Arcane-End
     }
 }
 

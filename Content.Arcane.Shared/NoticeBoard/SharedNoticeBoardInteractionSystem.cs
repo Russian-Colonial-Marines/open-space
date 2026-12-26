@@ -18,7 +18,6 @@ public sealed partial class SharedNoticeBoardInteractionSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<PaperComponent, BoundUiRangeTargetEvent>(OnPaperUiRangeTarget);
         SubscribeLocalEvent<PaperComponent, PaperMutationAttemptEvent>(OnPaperMutationAttempt);
         SubscribeLocalEvent<PaperComponent, SignAttemptEvent>(OnPaperSignAttempt);
     }
@@ -49,7 +48,7 @@ public sealed partial class SharedNoticeBoardInteractionSystem : EntitySystem
             args.Cancelled = true;
     }
 
-    private void OnPaperUiRangeTarget(Entity<PaperComponent> paper, ref BoundUiRangeTargetEvent args)
+    internal void SetPaperUiRangeTarget(Entity<PaperComponent> paper, ref BoundUiRangeTargetEvent args)
     {
         if (args.RangeTarget != null || args.UiKey is not PaperUiKey.Key ||
             !_storage.TryGetContainingStorage(paper, out var storage) ||

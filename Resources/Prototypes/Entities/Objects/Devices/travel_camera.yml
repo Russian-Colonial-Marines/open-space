@@ -11,7 +11,7 @@
       - !type:NestedSelector
         tableId: TravelCameraPhotographs
   - type: Sprite
-    sprite: Objects/Devices/travel_camera.rsi
+    sprite: _Arcane/Objects/Devices/travel_camera.rsi # Arcane-Edit: Objects/Devices/travel_camera.rsi > _Arcane/Objects/Devices/travel_camera.rsi
     state: icon
   - type: Flash
     flashOnRangedInteract: true
@@ -26,6 +26,12 @@
   - type: AutoRecharge
     rechargeDuration: 60
   - type: UseDelay
+    delay: 6 # Arcane
+  # Arcane-Start
+  - type: GuideHelp
+    guides:
+    - ArcaneScenePhotography
+  # Arcane-End
   - type: StaticPrice
     price: 100
   - type: Clothing
@@ -42,6 +48,12 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/photograph.rsi
+  # Arcane-Start
+  - type: Photograph
+  - type: ScenePhotoInscription
+  - type: Edible
+    useInHand: false
+  # Arcane-End
 
 - type: entity
   parent: BasePhotograph

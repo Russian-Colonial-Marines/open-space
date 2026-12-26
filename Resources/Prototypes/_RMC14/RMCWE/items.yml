@@ -1,0 +1,388 @@
+- type: entity
+  parent: ClothingHeadset
+  id: RMCHeadsetLiaison
+  name: corporate liaison headset
+  description: A Weston-Yamada corporate liaison radio headset.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/headsets.rsi
+    state: we_ya_headset
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/headsets.rsi
+
+- type: entity
+  parent: [IDCardStandard, BaseChameleon]
+  id: CMIDCardLiaison
+  name: corporate holo-badge
+  description: A We-Ya liaison ID card with full access and a changeable job title and icon.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/CMIDs/silver_id.rsi
+    layers:
+    - state: corporate_liaison
+  - type: Clothing
+    sprite: _RMC14/Objects/CMIDs/silver_id.rsi
+    slots: [idcard]
+  - type: Item
+    size: Small
+    heldPrefix: default
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CargoIconGroup
+    - EngineeringIconGroup
+    - MedicalIconGroup
+    - ScienceIconGroup
+    - ServiceIconGroup
+    - TheatreIconGroup
+    - CivilianIconGroup
+    - SiliconIconGroup
+    - CentCommIconGroup
+    - AntagonistIconGroup
+    - MiscIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+  - type: IdCard
+    jobTitle: job-title-rmc-we-ya-corporate-liaison
+  - type: Access
+    groups:
+    - AllAccess
+
+- type: entity
+  parent: [IDCardStandard, BaseChameleon]
+  id: RMCIDCardPMC
+  name: PMC holo-badge
+  description: A We-Ya PMC ID card with full access and a changeable job title and icon.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/CMIDs/silver_id.rsi
+    layers:
+    - state: pmc
+  - type: Clothing
+    sprite: _RMC14/Objects/CMIDs/silver_id.rsi
+    slots: [idcard]
+  - type: Item
+    size: Small
+    heldPrefix: default
+  - type: AgentIDCard
+    iconGroups:
+    - CommandIconGroup
+    - SecurityIconGroup
+    - CargoIconGroup
+    - EngineeringIconGroup
+    - MedicalIconGroup
+    - ScienceIconGroup
+    - ServiceIconGroup
+    - TheatreIconGroup
+    - CivilianIconGroup
+    - SiliconIconGroup
+    - CentCommIconGroup
+    - AntagonistIconGroup
+    - MiscIconGroup
+    - BlankIconGroup
+  - type: ActivatableUI
+    key: enum.AgentIDCardUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.AgentIDCardUiKey.Key:
+        type: AgentIDCardBoundUserInterface
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+  - type: IdCard
+    jobTitle: job-title-rmc-we-ya-pmc
+  - type: Access
+    groups:
+    - AllAccess
+
+- type: entity
+  parent: BoxFolderClipboardEmpty
+  id: RMCWeYaClipboard
+  name: Weston-Yamada clipboard
+  description: A branded clipboard for keeping corporate forms in order.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/weya_clipboard.rsi
+    layers:
+    - state: clipboard
+    - state: clipboard_paper
+      map: ["clipboard_paper"]
+      visible: false
+    - state: clipboard_pen
+      map: ["clipboard_pen"]
+      visible: false
+    - state: clipboard_over
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: ClothingBackpackSatchel
+  id: CMSatchelLiaisonSecure
+  name: secure corporate liaison satchel
+  description: A secure Weston-Yamada corporate satchel.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/Civilians/secure_command.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/Civilians/secure_command.rsi
+
+- type: entity
+  parent: BaseWeaponPistol
+  id: RMCWeaponPistolHandcannonCustom
+  name: custom Peregrine Handcannon
+  description: A custom blacksteel Peregrine Handcannon with an ivory grip and gold studs.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Pistols/handcannon_custom.rsi
+
+- type: entity
+  parent: BaseWeaponPistol
+  id: RMCWeaponPistolM77
+  name: M77 combat pistol
+  description: Weston-Yamada/UNMC M77 combat pistol with 9mm armor-shredding rounds.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Pistols/m77.rsi
+
+- type: entity
+  parent: BriefcaseBase
+  id: RMCPortableVendorCorporate
+  name: Weston-Yamada automated storage briefcase
+  description: A suitcase-sized automated storage and retrieval system with a Weston-Yamada logo.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/Briefcases/secure.rsi
+    state: secure
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: WeaponRifleLecter
+  id: RMCWeaponRifleM54C2
+  name: Ве-Я M54C2 винтовка
+  description: A We-Ya PMC M54C2 assault rifle.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/m54c2.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/m54c2.rsi
+
+- type: entity
+  parent: WeaponRifleLecter
+  id: RMCWeaponRifleSSG45
+  name: Ве-Я SSG45 винтовка
+  description: A We-Ya PMC SSG45 service rifle.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/ssg45/ssg45_inhands.rsi
+    layers:
+    - state: base
+      sprite: _RMC14/Objects/Weapons/Guns/Rifles/ssg45/ssg45_icon.rsi
+    - state: bolt-open
+      sprite: _RMC14/Objects/Weapons/Guns/Rifles/ssg45/ssg45_icon.rsi
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      sprite: _RMC14/Objects/Weapons/Guns/Rifles/ssg45/ssg45_icon.rsi
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/ssg45/ssg45_inhands.rsi
+
+  - type: MagazineVisuals
+    steps: 3
+
+- type: entity
+  parent: ClothingBackpackSatchel
+  id: RMCSatchelPMC
+  name: PMC satchel
+  description: A Weston-Yamada PMC satchel.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/PMC/standard.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/PMC/standard.rsi
+    slots: [back]
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    grid:
+    - 0,0,8,4
+    maxItemSize: Ginormous
+
+- type: entity
+  parent: ClothingBackpackSatchelMedical
+  id: RMCSatchelPMCMedic
+  name: PMC medic satchel
+  description: A Weston-Yamada PMC medical satchel.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/PMC/medic.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/PMC/medic.rsi
+    slots: [back]
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    grid:
+    - 0,0,8,4
+    maxItemSize: Ginormous
+
+- type: entity
+  parent: WeaponLightMachineGunL6
+  id: RMCSmartGunPMC
+  name: Ве-Я ML79A смартган
+  description: A We-Ya PMC smartgun with magazine and bolt state changes.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _Stories/Objects/Weapons/Guns/SmartGuns/m56b.rsi
+    layers:
+    - state: base
+      sprite: _Stories/Objects/Weapons/Guns/SmartGuns/m56b.rsi
+    - state: bolt-open
+      sprite: _Stories/Objects/Weapons/Guns/SmartGuns/m56b.rsi
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      sprite: _Stories/Objects/Weapons/Guns/SmartGuns/m56b.rsi
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    sprite: _Stories/Objects/Weapons/Guns/SmartGuns/m56b.rsi
+    slots: [suitStorage, back]
+  - type: Gun
+    minAngle: 0
+    maxAngle: 0
+    angleIncrease: 0
+    angleDecay: 100
+    cameraRecoilScalar: 0
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: RMCBeltSmartGunOperatorPistolPMCFilled
+  name: Ве-Я пояс смартганнера ЧВК
+  description: A We-Ya PMC smartgunner belt for a smartgun and pistol.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Belt/smart_gun_operator_pistol_wy.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Belt/smart_gun_operator_pistol_wy.rsi
+    slots: [belt]
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: RMCPouchDrumPMCFill
+  name: Ве-Я барабанный подсумок смартгана
+  description: A We-Ya PMC pouch for smartgun drum magazines.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Pouches/wy_sgdrums_ammo.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Pouches/wy_sgdrums_ammo.rsi
+    slots: [POCKET]
+  - type: Storage
+    grid:
+    - 0,0,3,1
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: RMCM77BeltPMCFilled
+  name: PMC M77 pistol belt
+  description: A We-Ya PMC belt with a holster for an M77 pistol.
+  suffix: Filled
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Belt/holster_pistol_weya.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Belt/holster_pistol_weya.rsi
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: RMCWeaponPistolM77
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: RMCBeltPMC
+  name: M305 PMC ammo load rig
+  description: The standard load-bearing belt of Weston-Yamada PMCs.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Belt/pmc.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Belt/pmc.rsi
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: RMCPouchMagazineLargePMC
+  name: Ве-Я большой подсумок для магазинов
+  description: A large We-Ya PMC pouch for magazines.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Pouches/large_ammo_mag_pmc.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Pouches/large_ammo_mag_pmc.rsi
+    slots: [POCKET]
+  - type: Storage
+    grid:
+    - 0,0,3,1
+
+- type: entity
+  parent: ClothingBeltStorageBase
+  id: RMCPouchFirstAidPMCFill
+  name: Ве-Я заполненный подсумок первой помощи
+  description: A We-Ya PMC pouch with basic first-aid supplies.
+  suffix: Ве-Я
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Pouches/wy_firstaid.rsi
+    state: icon
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Pouches/wy_firstaid.rsi
+    slots: [POCKET]
+  - type: Storage
+    grid:
+    - 0,0,3,1
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: Brutepack
+        - id: Ointment
+        - id: Gauze
+
+- type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: RMCBeltMedicBagPMCFilled
+  name: PMC medical belt
+  description: A We-Ya PMC medical belt stocked with a combat medical kit.
+  suffix: Filled
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Belt/medicbag_pmc.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Belt/medicbag_pmc.rsi
+  - type: Storage
+    grid:
+    - 0,0,7,3
+    maxItemSize: Ginormous
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: MedkitCombatFilled
+
+

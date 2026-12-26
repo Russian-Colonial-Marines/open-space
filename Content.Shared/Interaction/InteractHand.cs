@@ -18,6 +18,8 @@ public sealed class InteractHandEvent : HandledEntityEventArgs
     /// </summary>
     public EntityUid Target { get; }
 
+    public bool SuppressWake { get; set; } // Arcane
+
     public InteractHandEvent(EntityUid user, EntityUid target)
     {
         User = user;

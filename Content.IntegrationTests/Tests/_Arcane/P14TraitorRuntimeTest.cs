@@ -3,6 +3,7 @@ using Content.Arcane.Shared.Bitrunning.Components;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared.Buckle;
 using Content.Server.Ghost;
+using Content.Server.Objectives;
 using Content.Server.Objectives.Systems;
 using Content.Shared.Codewords;
 using Content.Shared.Emag.Systems;
@@ -74,6 +75,43 @@ public sealed class P14TraitorRuntimeTest : InteractionTest
             Assert.That(offlineTarget.Comp.OwnedEntity, Is.EqualTo(visitingGhost));
             Assert.That(SEntMan.GetComponent<GhostComponent>(visitingGhost!.Value).CanReturnToBody, Is.False);
             Assert.That(offlineObjective.HasDied, Is.True);
+        });
+    }
+
+    [Test]
+    public async Task ProtectObjectiveRequiresAnotherMindsKillTarget()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var minds = SEntMan.System<SharedMindSystem>();
+            var targetObjectives = SEntMan.System<TargetObjectiveSystem>();
+            var objectives = SEntMan.System<ObjectivesSystem>();
+            var protector = minds.CreateMind(null, "Protector");
+            var rival = minds.CreateMind(null, "Rival");
+            var target = minds.CreateMind(null, "Protected target");
+            var body = SEntMan.SpawnAttachedTo("MobHuman", Center);
+            minds.TransferTo(target, body);
+
+            var protection = SEntMan.SpawnAttachedTo("RandomTraitorTargetAliveObjective", Center);
+            var assignment = new ObjectiveAssignedEvent(protector.Owner, protector.Comp);
+            SEntMan.EventBus.RaiseLocalEvent(protection, ref assignment);
+            Assert.That(assignment.Cancelled, Is.True);
+            SEntMan.DeleteEntity(protection);
+
+            var rivalObjective = SEntMan.SpawnAttachedTo("PermaKillRandomPersonObjective", Center);
+            targetObjectives.SetTarget(rivalObjective, target.Owner);
+            minds.AddObjective(rival.Owner, rival.Comp, rivalObjective);
+
+            protection = SEntMan.SpawnAttachedTo("RandomTraitorTargetAliveObjective", Center);
+            assignment = new ObjectiveAssignedEvent(protector.Owner, protector.Comp);
+            SEntMan.EventBus.RaiseLocalEvent(protection, ref assignment);
+            Assert.That(assignment.Cancelled, Is.False);
+            Assert.That(targetObjectives.GetTarget(protection, out var selected), Is.True);
+            Assert.That(selected, Is.EqualTo(target.Owner));
+            Assert.That(objectives.GetProgress(protection, protector), Is.EqualTo(1f));
+
+            SEntMan.System<MobStateSystem>().ChangeMobState(body, MobState.Dead);
+            Assert.That(objectives.GetProgress(protection, protector), Is.EqualTo(0f));
         });
     }
 

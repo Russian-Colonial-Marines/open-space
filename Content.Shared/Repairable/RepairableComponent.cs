@@ -67,4 +67,12 @@ public sealed partial class RepairableComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool AllowSelfRepair = true;
+
+    // Arcane-Start
+    /// <summary>
+    /// Total bleeding one repair pass can stop across all limbs of a body.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float BleedStopAmount = 100f;
+    // Arcane-End
 }

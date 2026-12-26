@@ -1,0 +1,27 @@
+- type: technology
+  id: ArcanePitbikeEngineering
+  name: research-technology-pitbike-name
+  description: research-technology-pitbike-desc
+  icon:
+    sprite: _Arcane/Objects/Vehicles/pitbike.rsi
+    state: vehicle
+  discipline: Engineering
+  tier: 2
+  technologyPrerequisites:
+  - Parts
+  pointCosts:
+  - type: General
+    amount: 7500
+  recipeUnlocks:
+  - ArcanePitbikeKey
+  - ArcanePitbikeFrame
+  - ArcanePitbikeFork
+  - ArcanePitbikeFrontWheel
+  - ArcanePitbikeRearWheel
+  - ArcanePitbikeEngine
+  - ArcanePitbikeBar
+  - ArcanePitbikeBody
+  - ArcanePitbikeGuards
+  - ArcanePitbikeSeat
+  - ArcanePitbikeTrim
+  position: 14,4

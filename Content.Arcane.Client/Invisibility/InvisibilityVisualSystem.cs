@@ -1,3 +1,4 @@
+using Content.Arcane.Client.Flight;
 using Content.Arcane.Client.Humanoid;
 using Content.Shared.Body;
 using Content.Arcane.Shared.Invisibility;
@@ -22,7 +23,7 @@ public sealed partial class InvisibilityVisualSystem : EntitySystem
     private static readonly HumanoidVisualLayers[] HumanoidLayers = Enum.GetValues<HumanoidVisualLayers>();
 
     [Dependency] private BodySystem _body = default!;
-    [Dependency] private HairGradientSystem _hairGradient = default!;
+    [Dependency] private MarkingGradientSystem _gradients = default!;
     [Dependency] private MarkingManager _marking = default!;
     [Dependency] private IPrototypeManager _protoMan = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -75,22 +76,28 @@ public sealed partial class InvisibilityVisualSystem : EntitySystem
             return;
 
         var shader = GetShader(uid, arcane.ShaderVisibility);
-        foreach (var index in BodyLayers((uid, sprite)))
+        foreach (var (index, markingId) in BodyLayers((uid, sprite)))
+        {
+            // Invisibility samples RGB directly, so it needs the original greyscale feathers.
+            var layer = sprite.LayerData[index];
+            if (markingId != null && layer.ShaderPrototype?.Id == MiliraWingAnimationSystem.TipShader.Id)
+                _gradients.SuspendWingGradient((uid, sprite), index, markingId);
             sprite.LayerSetShader(index, shader);
+        }
     }
 
     /// <summary>
     /// Body part layers (keyed by <see cref="HumanoidVisualLayers"/>) and the marking layers of the body's organs;
     /// clothing and held items keep their own look.
     /// </summary>
-    private IEnumerable<int> BodyLayers(Entity<SpriteComponent> ent)
+    private IEnumerable<(int Index, string? MarkingId)> BodyLayers(Entity<SpriteComponent> ent)
     {
         foreach (var layer in HumanoidLayers)
         {
             if (layer == HumanoidVisualLayers.Handcuffs)
                 continue;
             if (_sprite.LayerMapTryGet(ent.AsNullable(), layer, out var index, false))
-                yield return index;
+                yield return (index, null);
         }
 
         foreach (var organ in _body.GetOrgans(ent.Owner))
@@ -105,9 +112,12 @@ public sealed partial class InvisibilityVisualSystem : EntitySystem
 
                 foreach (var spec in proto.Sprites)
                 {
-                    if (spec is SpriteSpecifier.Rsi rsi
-                        && _sprite.LayerMapTryGet(ent.AsNullable(), $"{proto.ID}-{rsi.RsiState}", out var index, false))
-                        yield return index;
+                    if (spec is not SpriteSpecifier.Rsi rsi)
+                        continue;
+
+                    var key = $"{proto.ID}-{rsi.RsiState}";
+                    if (_sprite.LayerMapTryGet(ent.AsNullable(), key, out var index, false))
+                        yield return (index, key);
                 }
             }
         }
@@ -122,7 +132,7 @@ public sealed partial class InvisibilityVisualSystem : EntitySystem
 
         // Layers that carry their own shader, such as the hair gradient, get it back.
         if (!TerminatingOrDeleted(uid))
-            _hairGradient.Reapply(uid);
+            _gradients.Reapply(uid);
 
         _shaders.Remove(uid);
         cached.Dispose();

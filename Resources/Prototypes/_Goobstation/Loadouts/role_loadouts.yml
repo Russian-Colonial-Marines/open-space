@@ -85,6 +85,10 @@
   - BrigmedicEnvirosuit
   - BrigmedicEnvirogloves
   - ExclusiveItems
+  # Arcane-Start
+  - MedicalGloves
+  - SecurityMelee
+  # Arcane-End
 
 - type: roleLoadout
   id: JobRadioHost
@@ -182,3 +186,4 @@
   - VirologyEnvirosuit
   - VirologyEnvirogloves
   - ExclusiveItems
+  - MedicalGloves # Arcane

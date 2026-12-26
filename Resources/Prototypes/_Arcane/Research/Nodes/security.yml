@@ -76,6 +76,13 @@
   - ClothingBackpackElectropack
   - ClothingAggressionInhibitor
   - ForensicPad
+  - ArcaneAdvancedForensicScanner
+  - ArcaneFingerprintLift
+  - ArcaneFiberCollector
+  - ArcaneBloodSwab
+  - ArcaneDetectiveBug
+  - TapeRecorder
+  - ArcaneDetectiveReceiver
   - TargetClown
   - TargetHuman
   - TargetSyndicate
@@ -201,6 +208,7 @@
   - MagazinePistolIncendiary
   - MagazinePistolSubMachineGunIncendiary
   - SpeedLoaderMagnumIncendiary
+  - SpeedLoaderMagnumTrac
   - MagazineShotgunIncendiary
   - MagazineBoxPistolIncendiary
   - MagazineBoxMagnumIncendiary

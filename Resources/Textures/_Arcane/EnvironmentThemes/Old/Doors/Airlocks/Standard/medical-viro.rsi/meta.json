@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from TauCetiClassic at commit https://github.com/TauCetiStation/TauCetiClassic/commit/fd5cfd76acdf5bda9e46413c11006a6e825d51a9 | Ported from ArcaneSS14/arcane@fccc709a1ee4, Resources/Textures/Structures/Doors/Airlocks/Standard/virology.rsi. Split body states for EnvironmentThemes. | Intermediate pixel-motion animation frames derived from the credited original artwork. | Moving leaf details translated intact from closed-pose artwork; millisecond-rounded animation delays.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "assembly"
+    },
+    {
+      "name": "closed"
+    },
+    {
+      "name": "closing",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "open"
+    },
+    {
+      "name": "opening",
+      "delays": [
+        [
+          0.05,
+          0.05,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.033,
+          0.034,
+          0.033,
+          0.05,
+          0.05,
+          0.1
+        ]
+      ]
+    }
+  ]
+}

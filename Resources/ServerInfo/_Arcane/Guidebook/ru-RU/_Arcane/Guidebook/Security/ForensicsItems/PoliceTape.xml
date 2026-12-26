@@ -1,0 +1,17 @@
+<Document>
+# Полицейская лента
+[textlink="Назад в раздел «Криминалистика»" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcanePoliceTapeRoll" Caption=""/>
+</Box>
+
+## Как работает
+Возьмите рулон из чемоданчика детектива и примените его к закрытому шлюзу. Лента блокирует штатное открытие, но её можно сорвать через контекстное меню. При срыве возвращается один отрезок, оттиск не сохраняется.
+
+## Пример
+Закройте шлюз к месту происшествия и наклейте ленту. Осмотрите шлюз перед повторным входом.
+
+## Что используется вместе
+[textlink="Отрезок полицейской ленты" link="ArcaneForensicsPoliceTapeStrip"]; [textlink="Печать детектива" link="ArcaneForensicsDetectiveStamp"]; [textlink="Голопроектор СБ" link="ArcaneForensicsSecurityHoloprojector"].
+</Document>

@@ -1,0 +1,17 @@
+- type: entity
+  id: MimeAssassinMidround
+  components:
+  - type: StationEvent
+    weight: 1.2
+
+- type: entity
+  id: SingulothKnightsMidround
+  components:
+  - type: StationEvent
+    weight: 1
+
+- type: entity
+  id: TunnelClownMidround
+  components:
+  - type: StationEvent
+    weight: 1.5

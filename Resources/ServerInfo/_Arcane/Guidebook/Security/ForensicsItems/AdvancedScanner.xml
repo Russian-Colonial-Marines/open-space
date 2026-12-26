@@ -1,0 +1,17 @@
+<Document>
+# Advanced forensic scanner
+[textlink="Back to Forensics" link="Forensics"]
+
+<Box>
+  <GuideEntityEmbed Entity="ArcaneAdvancedForensicScanner" Caption=""/>
+</Box>
+
+## How it works
+Research Security Equipment and print it at the security techfab. Use on an object or bag for a survey, or on an already collected sample outside any bag for a full result. Select a result in history to print or compare it.
+
+## Example
+Survey a sealed bag; for a full result, open it, collect the trace, and use the scanner on the collector itself.
+
+## Related equipment
+[textlink="Forensic field scanner" link="ArcaneForensicsFieldScanner"]; [textlink="Forensic microscope" link="ArcaneForensicsMicroscope"]; [textlink="Fingerprint reference pad" link="ArcaneForensicControlGuide"]; [textlink="Forensic analysis report" link="ArcaneForensicsForensicReport"].
+</Document>

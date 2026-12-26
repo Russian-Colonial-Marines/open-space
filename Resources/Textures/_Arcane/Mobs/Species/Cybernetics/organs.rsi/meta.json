@@ -7,8 +7,57 @@
         "y": 32
     },
     "states": [
-        { "name": "implant_mask" },
-        { "name": "brain_implant_antidrop" },
-        { "name": "brain_implant_rebooter" }
+        {
+            "name": "implant_mask"
+        },
+        {
+            "name": "brain_implant_antidrop"
+        },
+        {
+            "name": "brain_implant_rebooter"
+        },
+        {
+            "name": "reviver_implant",
+            "delays": [
+                [
+                    0.1,
+                    0.1
+                ]
+            ]
+        },
+        {
+            "name": "liver-c-u2"
+        },
+        {
+            "name": "stomach-c"
+        },
+        {
+            "name": "stomach-c-u"
+        },
+        {
+            "name": "stomach-c-u2"
+        },
+        {
+            "name": "heart-c-u2-on",
+            "delays": [
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1
+                ]
+            ]
+        },
+        {
+            "name": "eyes_cyber_glow"
+        },
+        {
+            "name": "herculean_implant"
+        },
+        {
+            "name": "thrusters_implant"
+        }
     ]
 }
