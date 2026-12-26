@@ -1,0 +1,12 @@
+- files:
+  - "handheld-shell.png"
+  - "handheld-shell-security.png"
+  - "key-green.png"
+  - "key-gray.png"
+  - "key-gold.png"
+  - "key-security.png"
+  - "handheld-shell-emagged.png"
+  - "handheld-shell-security-emagged.png"
+  license: "CC-BY-SA-3.0"
+  copyright: "Open-Space contributors; radio shell design derived from the palette and design of Objects/Devices/communication.rsi/walkietalkie.png and Objects/Devices/securityhandy.rsi/walkietalkie.png, originally from CEV-Eris and modified by Swept."
+  source: "https://github.com/discordia-space/CEV-Eris/commit/efce5b6c3be75458ce238dcc01510e8f8a653ca6"

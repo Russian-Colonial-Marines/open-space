@@ -1,0 +1,24 @@
+os-handheld-radio-title = Handheld radio
+os-handheld-radio-power = Power
+os-handheld-radio-on = ON
+os-handheld-radio-off = OFF
+os-handheld-radio-current = Current frequency
+os-handheld-radio-new-frequency = New frequency
+os-handheld-radio-apply = Apply
+os-handheld-radio-occupied = Occupied frequencies
+os-handheld-radio-empty = No occupied frequencies.
+os-handheld-radio-offline = Radio is off.
+os-handheld-radio-reserved = Reserved
+os-handheld-radio-current-marker = Tuned
+os-handheld-radio-range = Range: { $min }–{ $max }
+os-handheld-radio-invalid = Enter a whole number from { $min } to { $max }.
+os-handheld-radio-denied = Could not tune to that frequency.
+os-handheld-radio-row = { $frequency } ({ $count })
+os-handheld-radio-pick-tooltip = Select this frequency, then press Apply to tune in.
+os-handheld-radio-title-security = Security radio
+os-handheld-radio-emagged = Emagged: frequency restrictions removed.
+
+os-handheld-radio-loading = Connecting...
+os-handheld-radio-no-response = No response. Reopen the radio.
+os-handheld-radio-power-denied = Could not change radio power.
+os-handheld-radio-emagged-indicator = HACKED

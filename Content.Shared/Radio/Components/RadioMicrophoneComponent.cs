@@ -47,4 +47,10 @@ public sealed partial class RadioMicrophoneComponent : Component
     /// </summary>
     [DataField]
     public bool UnobstructedRequired;
+
+    // Open-Space-Start
+    /// <summary>Hide the base carrier if a tuner's private UI reports the effective frequency instead.</summary>
+    [DataField]
+    public bool ShowFrequencyOnExamine = true;
+    // Open-Space-End
 }

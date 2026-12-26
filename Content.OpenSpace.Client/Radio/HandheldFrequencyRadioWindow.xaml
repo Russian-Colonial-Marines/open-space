@@ -1,0 +1,27 @@
+<radio:HandheldFrequencyRadioWindow xmlns="https://spacestation14.io"
+                                     xmlns:radio="clr-namespace:Content.OpenSpace.Client.Radio"
+                                     MinSize="240 486" MaxSize="240 486" SetSize="240 486"
+                                     Resizable="False" MouseFilter="Stop">
+    <LayoutContainer Name="BodyLayout" InheritChildMeasure="False" SetSize="240 486" MouseFilter="Ignore">
+        <TextureRect Name="DeviceShell" TexturePath="/Textures/_OpenSpace/Interface/Radio/handheld-shell.png"
+                     Stretch="Scale" MouseFilter="Ignore"/>
+        <Label Name="TitleLabel" ClipText="True" MouseFilter="Ignore"/>
+        <Button Name="CloseButton" Text="×"/>
+        <Label Name="CurrentLabel" ClipText="True"/>
+        <Label Name="EmagIndicator" ClipText="True" Align="Right" VAlign="Center" Visible="False" MouseFilter="Stop"/>
+        <Label Name="CurrentFrequency" ClipText="True" Align="Left" VAlign="Center"/>
+        <Button Name="PowerButton" Disabled="True"/>
+        <Label Name="InputLabel" ClipText="True"/>
+        <LineEdit Name="FrequencyInput" Editable="False"/>
+        <Button Name="ApplyButton" Disabled="True"/>
+        <Label Name="OccupiedLabel" ClipText="True"/>
+        <RichTextLabel Name="EmptyMessage" MaxWidth="176" VerticalAlignment="Top"/>
+        <ScrollContainer Name="FrequencyScroll" HScrollEnabled="False" Visible="False">
+            <BoxContainer Name="FrequencyList" Orientation="Vertical" HorizontalExpand="True"
+                          VerticalAlignment="Top" SeparationOverride="0"/>
+        </ScrollContainer>
+        <PanelContainer Name="FeedbackPanel" Visible="False">
+            <RichTextLabel Name="Feedback" Margin="5 3" MaxWidth="186" Visible="False"/>
+        </PanelContainer>
+    </LayoutContainer>
+</radio:HandheldFrequencyRadioWindow>

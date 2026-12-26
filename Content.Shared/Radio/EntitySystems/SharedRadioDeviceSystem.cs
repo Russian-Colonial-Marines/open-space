@@ -26,7 +26,7 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
 
     // Used to prevent a shitter from using a bunch of radios to spam chat.
-    private readonly HashSet<(string, EntityUid, RadioChannelPrototype)> _recentlySent = [];
+    private readonly HashSet<(string, EntityUid, RadioChannelPrototype, int?)> _recentlySent = []; // Open-Space-Edit: carrier > carrier and optional subfrequency
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -214,7 +214,7 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnExamine(Entity<RadioMicrophoneComponent> ent, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange)
+        if (!args.IsInDetailsRange || !ent.Comp.ShowFrequencyOnExamine) // Open-Space-Edit: static carrier > only when it represents the actual frequency
             return;
 
         var proto = ProtoMan.Index(ent.Comp.BroadcastChannel);
@@ -234,8 +234,15 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
         if (HasComp<RadioSpeakerComponent>(args.Source))
             return; // no feedback loops please.
 
-        var channel = ProtoMan.Index(ent.Comp.BroadcastChannel);
-        if (_recentlySent.Add((args.Message, args.Source, channel)))
+        // Open-Space-Edit-Start
+        var route = new RadioMicrophoneRouteEvent(ent.Comp.BroadcastChannel);
+        RaiseLocalEvent(ent.Owner, ref route);
+        if (route.Cancelled)
+            return;
+
+        var channel = ProtoMan.Index(route.Carrier);
+        if (_recentlySent.Add((args.Message, args.Source, channel, route.Subfrequency)))
+        // Open-Space-Edit-End
             _radio.SendRadioMessage(args.Source, args.Message, channel, ent.Owner,
                 language: ProtoMan.Index(args.Language));
     }

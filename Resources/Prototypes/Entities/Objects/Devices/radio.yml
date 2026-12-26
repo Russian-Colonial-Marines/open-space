@@ -13,9 +13,14 @@
   - type: TelecomExempt
   - type: RadioMicrophone
     broadcastChannel: Handheld
+    # Open-Space-Start
+    toggleOnInteract: false
+    showFrequencyOnExamine: false
+    # Open-Space-End
   - type: RadioSpeaker
     channels:
     - Handheld
+    toggleOnInteract: false # Open-Space
   - type: Speech
     speechVerb: Robotic
   - type: Sprite
@@ -30,6 +35,16 @@
   - type: Tag
     tags:
     - Radio
+  # Open-Space-Start
+  - type: ActivatableUI
+    key: enum.HandheldRadioUiKey.Key
+    blockSpectators: true
+  - type: UserInterface
+    interfaces:
+      enum.HandheldRadioUiKey.Key:
+        type: HandheldFrequencyRadioBoundUserInterface
+  - type: HandheldRadioTuning
+  # Open-Space-End
 
 - type: entity
   name: security radio
@@ -48,3 +63,7 @@
   - type: Item
     sprite: Objects/Devices/securityhandy.rsi
     heldPrefix: walkietalkie
+  # Open-Space-Start
+  - type: HandheldRadioTuning
+    profile: Security
+  # Open-Space-End
