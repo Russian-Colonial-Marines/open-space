@@ -1,6 +1,8 @@
 #nullable enable
 using System.Linq;
 using System.Net;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Content.Goobstation.Client.Polls.UI;
 using Content.Goobstation.Shared.Polls;
 using Content.Client.Administration.Managers;
@@ -14,9 +16,11 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Database;
 using Content.Server.GameTicking;
+using Content.Server.Polls;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
+using Moq;
 using Robust.Server.Console;
 using Robust.Client.Console;
 using Robust.Client.UserInterface;
@@ -24,14 +28,18 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
+using Robust.Shared.Player;
 using Robust.UnitTesting;
 using ClientPollManager = Content.Goobstation.Client.Polls.PollManager;
+using ServerPollManager = Content.Goobstation.Server.Polls.PollManager;
 using Editor = Content.OpenSpace.Server.Polls.PollEditorSystem;
 
 namespace Content.IntegrationTests.Tests._OpenSpace;
 
 public sealed class PollEditorTest : InteractionTest
 {
+    private static readonly Regex PreviewDeadlinePattern = new(@"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC", RegexOptions.CultureInvariant);
+
     // Tests write persistent polls and change the session's admin status.
     public override PoolSettings PoolSettings => new()
     {
@@ -129,10 +137,26 @@ public sealed class PollEditorTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var editor = SEntMan.System<Editor>();
-            Assert.That(editor.Acknowledge(session, token), Is.True);
+            var other = new Mock<ICommonSession>();
+            other.SetupGet(candidate => candidate.UserId).Returns(new NetUserId(Guid.NewGuid()));
+            Assert.That(editor.Acknowledge(other.Object, token), Is.False, "Another account cannot consume this receipt.");
+
+            admins.DeAdmin(session);
+            Assert.That(editor.TryOpen(session), Is.Null);
+            Assert.That(editor.Acknowledge(session, Guid.NewGuid()), Is.False);
+            Assert.That(editor.Acknowledge(session, token), Is.True,
+                "A matching completed receipt can be acknowledged by its owner after permission revocation.");
             Assert.That(editor.Acknowledge(session, token), Is.False);
+            Assert.That(editor.TryOpen(session), Is.Null, "Acknowledging does not grant create permission.");
+            submit = Submit(req);
+        });
+        Assert.That((await submit).ErrorKey, Is.EqualTo("os-poll-editor-error-permission"));
+        await Server.WaitAssertion(() =>
+        {
+            admins.ReAdmin(session);
+            var editor = SEntMan.System<Editor>();
             var fresh = editor.TryOpen(session);
-            Assert.That(fresh, Is.Not.Null);
+            Assert.That(fresh, Is.Not.Null, "The first open after regrant must issue a new ticket, not replay the receipt.");
             Assert.That(fresh, Is.Not.EqualTo(token));
             submit = Submit(req);
         });
@@ -345,7 +369,67 @@ public sealed class PollEditorTest : InteractionTest
             Assert.That(RowButton(0, remove).Disabled, Is.True);
         });
 
-        await ClickLaidOut(window.FindControl<Button>("ShowPreview"));
+        // Observe the actual deadline shown to the player. Relative dates are rounded
+        // to UTC minutes, so bound each preview with the UTC time immediately before
+        // and after the action instead of sleeping until the minute changes.
+        DateTime PreviewDeadline()
+        {
+            var message = window.FindControl<RichTextLabel>("PreviewText").GetMessage();
+            Assert.That(message, Is.Not.Null);
+            var match = PreviewDeadlinePattern.Match(message!);
+            Assert.That(match.Success, Is.True, "Preview must display the explicit UTC deadline.");
+            return DateTime.ParseExact(match.Value, "yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+        }
+
+        static DateTime ExpectedDeadline(DateTime now, int days)
+        {
+            var end = now.AddDays(days);
+            return new DateTime(end.Year, end.Month, end.Day, end.Hour, end.Minute, 0, DateTimeKind.Utc);
+        }
+
+        async Task<DateTime> PreviewDays(int days)
+        {
+            var before = DateTime.UtcNow;
+            await ClickLaidOut(window.FindControl<Button>("ShowPreview"));
+            var after = DateTime.UtcNow;
+            var preview = DateTime.MinValue;
+            await Client.WaitAssertion(() =>
+            {
+                preview = PreviewDeadline();
+                Assert.That(preview, Is.InRange(ExpectedDeadline(before, days), ExpectedDeadline(after, days)));
+            });
+            return preview;
+        }
+
+        await Client.WaitAssertion(() =>
+        {
+            window.FindControl<OptionButton>("ExpiryMode").SelectId(1); // Days.
+            window.FindControl<LineEdit>("ExpiryInput").SetText("7", true);
+        });
+        var firstPreview = await PreviewDays(7);
+        await ClickLaidOut(window.FindControl<Button>("BackToForm"));
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(window.FindControl<PanelContainer>("FormPanel").Visible, Is.True);
+            Assert.That(window.FindControl<PanelContainer>("PreviewPanel").Visible, Is.False);
+        });
+        var reopenedPreview = await PreviewDays(7);
+        Assert.That(reopenedPreview, Is.GreaterThanOrEqualTo(firstPreview));
+
+        await ClickLaidOut(window.FindControl<Button>("BackToForm"));
+        // Do not invoke the text-changed event for this programmatic edit: Changed()
+        // independently clears the snapshot and would mask a regression in BackToForm.
+        // The only evidence is the observable new preview and eventual sent deadline.
+        await Client.WaitAssertion(() =>
+        {
+            var input = window.FindControl<LineEdit>("ExpiryInput");
+            input.SetText("8", invokeEvent: false);
+            Assert.That(input.Text, Is.EqualTo("8"));
+        });
+        var expectedExpiry = await PreviewDays(8);
+        Assert.That(expectedExpiry, Is.GreaterThan(reopenedPreview));
+
         await Client.WaitAssertion(() =>
         {
             Assert.That(window.FindControl<PanelContainer>("PreviewPanel").Visible, Is.True);
@@ -382,6 +466,8 @@ public sealed class PollEditorTest : InteractionTest
         await SetPollPermissions(AdminFlags.Admin | AdminFlags.GlobalPoll);
         await Client.WaitAssertion(() => Assert.That(window.FindControl<Button>("CreatePoll").Disabled, Is.False));
 
+        PollEditorCreateEvent? submitted = null;
+        await Client.WaitPost(() => window.CreateRequested += request => submitted = request);
         await ClickLaidOut(window.FindControl<Button>("CreatePoll"));
         for (var i = 0; i < 100 && window.IsOpen; i++)
             await Pair.ReallyBeIdle(2);
@@ -390,6 +476,9 @@ public sealed class PollEditorTest : InteractionTest
         Assert.That(poll.Options.OrderBy(o => o.DisplayOrder).Select(o => o.OptionText), Is.EqualTo(new[] { "C", "B" }));
         Assert.That(poll.Description, Is.EqualTo("First line\nSecond line"));
         Assert.That(poll.AllowMultipleChoices, Is.False);
+        Assert.That(submitted, Is.Not.Null);
+        Assert.That(submitted!.EndsAtUtc, Is.EqualTo(expectedExpiry));
+        Assert.That(poll.EndTime, Is.EqualTo(expectedExpiry), "Create directly from preview must preserve the frozen expiry.");
 
         // A successful client acknowledges its receipt before the next editor is opened.
         await Open();

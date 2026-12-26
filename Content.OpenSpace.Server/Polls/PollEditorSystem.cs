@@ -92,8 +92,8 @@ public sealed partial class PollEditorSystem : EntitySystem
 
     public bool Acknowledge(ICommonSession sender, Guid requestId)
     {
-        return _groups.CanCommand(sender, "createpoll") &&
-            _accepted.TryGetValue(sender.UserId, out var receipt) &&
+        // A completed receipt belongs to its submitter even if publication permission was revoked.
+        return _accepted.TryGetValue(sender.UserId, out var receipt) &&
             receipt.Draft.RequestId == requestId && receipt.Result.IsCompleted &&
             _accepted.Remove(sender.UserId);
     }

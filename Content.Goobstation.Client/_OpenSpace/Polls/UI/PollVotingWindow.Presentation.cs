@@ -33,9 +33,36 @@ public sealed partial class PollVotingWindow
         Title = Loc.GetString("poll-voting-window-title");
         PollHeader.Text = Loc.GetString("os-community-poll-list");
         RefreshButton.Text = Loc.GetString("poll-voting-window-refresh");
-        StatusLabel.SetMessage(Loc.GetString(_statusKey, _statusArgs));
         foreach (var card in PollsList.Children.OfType<PollControl>())
             card.TranslateCard();
+        if (!RefreshVisibleSummary())
+            StatusLabel.SetMessage(Loc.GetString(_statusKey, _statusArgs));
+    }
+
+    private bool RefreshVisibleSummary()
+    {
+        // Refresh the counts from the live cards, while preserving loading and error messages.
+        if (_statusKey != "os-community-poll-counts")
+            return false;
+
+        SetSummary();
+        return true;
+    }
+
+    private void SetSummary()
+    {
+        var now = DateTime.UtcNow;
+        var activeCount = 0;
+        var closedCount = 0;
+        foreach (var card in PollsList.Children.OfType<PollControl>())
+        {
+            if (card.IsClosedAt(now))
+                closedCount++;
+            else
+                activeCount++;
+        }
+
+        SetStatus("os-community-poll-counts", ("active", activeCount), ("closed", closedCount));
     }
 
     private void SetStatus(string key, params (string, object)[] args)
@@ -48,6 +75,22 @@ public sealed partial class PollVotingWindow
 
 public sealed partial class PollControl
 {
+    internal bool IsClosedAt(DateTime now) => !_poll.Active || _poll.EndTime <= now;
+
+    private bool CanSubmitVote()
+    {
+        if (_isVoting)
+            return false;
+        if (!IsClosedAt(DateTime.UtcNow))
+            return true;
+
+        // The deadline may have passed since this card was drawn. Do not send a vote
+        // from the stale control; refresh the card immediately and ask for authoritative details.
+        TranslateCard();
+        _pollManager.RequestPollDetails(PollId);
+        return false;
+    }
+
     internal void TranslateCard()
     {
         RemoveAllChildren();
@@ -78,7 +121,7 @@ public sealed partial class PollControl
         title.SetMessage(message);
         line.AddChild(title);
 
-        var closed = !_poll.Active || _poll.EndTime < DateTime.UtcNow;
+        var closed = IsClosedAt(DateTime.UtcNow);
         var status = Loc.GetString(closed ? "os-community-poll-closed" : "os-community-poll-active");
         var badge = new BoxContainer
         {

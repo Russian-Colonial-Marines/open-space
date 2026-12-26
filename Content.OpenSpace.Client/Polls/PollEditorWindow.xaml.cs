@@ -30,7 +30,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
     private float _elapsed;
     private bool _updating;
     private string? _statusKey;
-    // Keep a relative deadline fixed between preview and submission, until the draft changes.
+    // Keep a relative deadline fixed while previewing or submitting the draft.
     private Draft? _snapshot;
 
     public event Action<PollEditorCreateEvent>? CreateRequested;
@@ -157,7 +157,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
 
     private void ConfirmFailure()
     {
-        if (!_requiresAcknowledgement || !_canCreate)
+        if (!_requiresAcknowledgement)
             return;
 
         var token = _token;
@@ -466,7 +466,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
                     ExpiryMode.SelectedId != Never || MultipleChoice.Pressed ||
                     _inputs.Count != PollEditorValidation.MinOptions || _inputs.Any(i => i.Text.Length > 0);
         AcknowledgeFailure.Visible = _requiresAcknowledgement;
-        AcknowledgeFailure.Disabled = !_canCreate;
+        AcknowledgeFailure.Disabled = !_requiresAcknowledgement;
         ResetForm.Visible = !_uncertain;
         ResetForm.Disabled = !dirty || _pending || _uncertain || PreviewPanel.Visible;
         ShowPreview.Visible = !PreviewPanel.Visible;
@@ -479,6 +479,7 @@ public sealed partial class PollEditorWindow : DefaultWindow
 
     private void ShowForm()
     {
+        _snapshot = null;
         FormPanel.Visible = true;
         PreviewPanel.Visible = false;
         RefreshActions();

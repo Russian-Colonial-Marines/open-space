@@ -59,17 +59,12 @@ public sealed partial class PollVotingWindow : FancyWindow
             return;
         }
 
+        // Open-Space-Edit-Start: count the actual cards after building the list; use one expiry boundary to sort.
         var now = DateTime.UtcNow;
-        var activeCount = polls.Count(p => p.Active && (!p.EndTime.HasValue || p.EndTime.Value >= now));
-        var closedCount = polls.Count - activeCount;
-
-        SetStatus("os-community-poll-counts", ("active", activeCount), ("closed", closedCount)); // Open-Space-Edit: localized counts for both poll states
-
         var sortedPolls = polls.OrderBy(p =>
         {
-            var now = DateTime.UtcNow;
-
-            if (!p.Active || p.EndTime < now)
+            if (!p.Active || p.EndTime <= now)
+            // Open-Space-Edit-End
                 return 3;
 
             if (!p.EndTime.HasValue)
@@ -89,6 +84,7 @@ public sealed partial class PollVotingWindow : FancyWindow
                 _pollManager.NotifyPollDisplayed(poll.PollId);
             // Arcane-End
         }
+        SetSummary(); // Open-Space
     }
 
     private void HandlePollUpdated(PollData poll)
@@ -100,6 +96,7 @@ public sealed partial class PollVotingWindow : FancyWindow
                 var votes = _pollManager.GetPlayerVotes(poll.PollId);
                 pollControl.UpdateWithNewData(poll, votes);
                 pollControl.EnableVoting();
+                RefreshVisibleSummary(); // Open-Space
                 break;
             }
         }
@@ -112,6 +109,7 @@ public sealed partial class PollVotingWindow : FancyWindow
             if (child is PollControl pollControl && pollControl.PollId == pollId)
             {
                 pollControl.MarkClosed();
+                RefreshVisibleSummary(); // Open-Space
                 break;
             }
         }
@@ -153,6 +151,7 @@ public sealed partial class PollVotingWindow : FancyWindow
             {
                 pollControl.UpdateWithNewData(poll, votes);
                 pollControl.EnableVoting();
+                RefreshVisibleSummary(); // Open-Space
                 break;
             }
         }
@@ -227,7 +226,7 @@ public sealed partial class PollControl : BoxContainer // Open-Space-Edit: parti
         // Open-Space-Edit-End
 
         var now = DateTime.UtcNow;
-        var isClosed = !_poll.Active || _poll.EndTime < now;
+        var isClosed = IsClosedAt(now); // Open-Space-Edit: share the expiry boundary with the status badge.
 
         if (!isClosed)
         {
@@ -247,7 +246,7 @@ public sealed partial class PollControl : BoxContainer // Open-Space-Edit: parti
                 var optionId = option.OptionId;
                 checkbox.OnToggled += args =>
                 {
-                    if (_isVoting)
+                    if (!CanSubmitVote()) // Open-Space-Edit: revalidate the deadline when clipped or stale controls are clicked.
                         return;
 
                     _isVoting = true;
@@ -295,7 +294,7 @@ public sealed partial class PollControl : BoxContainer // Open-Space-Edit: parti
                 var optionId = option.OptionId;
                 button.OnPressed += _ =>
                 {
-                    if (_isVoting)
+                    if (!CanSubmitVote()) // Open-Space-Edit: revalidate the deadline when clipped or stale controls are clicked.
                         return;
 
                     var alreadyVoted = _playerVotes.Any(v => v.OptionId == optionId);

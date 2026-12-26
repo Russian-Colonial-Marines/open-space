@@ -15,7 +15,7 @@ public sealed partial class PollManager : IPostInjectInit
     [Dependency] private IPlayerManager _playerManager = null!;
     [Dependency] private INetManager _net = null!;
 
-    private readonly Dictionary<int, Poll> _cachedPolls = [];
+    private readonly HashSet<int> _closedPolls = []; // Open-Space-Edit: Dictionary<int, Poll> _cachedPolls > HashSet<int> _closedPolls
     private readonly object _cacheLock = new();
     public event Action<INetChannel, IReadOnlyList<PollData>>? PollsSent; // Arcane
 
@@ -69,7 +69,7 @@ public sealed partial class PollManager : IPostInjectInit
         onCommitted?.Invoke(pollId); // Open-Space
 
         lock (_cacheLock)
-            _cachedPolls[pollId] = poll;
+            poll.Active &= !_closedPolls.Contains(pollId); // Open-Space-Edit: _cachedPolls[pollId] = poll > poll.Active &= !_closedPolls.Contains(pollId)
 
         var pollData = await ConvertToPollData(poll);
 
@@ -96,6 +96,14 @@ public sealed partial class PollManager : IPostInjectInit
             if (data != null)
                 pollData.Add(data);
         }
+
+        // Open-Space-Start
+        lock (_cacheLock)
+        {
+            foreach (var data in pollData)
+                ApplyKnownClosure(data);
+        }
+        // Open-Space-End
 
         return pollData;
     }
@@ -149,16 +157,18 @@ public sealed partial class PollManager : IPostInjectInit
 
     public async Task ClosePoll(int pollId)
     {
-        await _db.UpdatePollStatusAsync(pollId, false);
+        // Open-Space-Edit-Start
+        if (!await _db.UpdatePollStatusAsync(pollId, false))
+            return;
 
         lock (_cacheLock)
         {
-            if (_cachedPolls.TryGetValue(pollId, out var poll))
-                poll.Active = false;
+            _closedPolls.Add(pollId);
+            // The closure and publication are ordered under the same lock only after DB commit.
+            var closeMsg = new MsgPollClosed { PollId = pollId };
+            _net.ServerSendToAll(closeMsg);
         }
-
-        var closeMsg = new MsgPollClosed { PollId = pollId };
-        _net.ServerSendToAll(closeMsg);
+        // Open-Space-Edit-End
     }
 
     private async Task<PollData?> ConvertToPollData(Poll poll, int? seenCount = null) // Arcane-Edit
@@ -172,7 +182,7 @@ public sealed partial class PollManager : IPostInjectInit
             creatorName = creatorRecord?.LastSeenUserName;
         }
 
-        return new PollData
+        var data = new PollData // Open-Space-Edit: return new PollData > var data = new PollData
         {
             PollId = poll.Id,
             Title = poll.Title,
@@ -191,12 +201,34 @@ public sealed partial class PollManager : IPostInjectInit
                 VoteCount = results.TryGetValue(o.Id, out var count) ? count : 0
             })]
         };
+
+        // Open-Space-Start
+        lock (_cacheLock)
+            ApplyKnownClosure(data);
+        return data;
+        // Open-Space-End
     }
+
+    // Open-Space-Start
+    // Caller holds _cacheLock. Every outbound card rechecks this immediately before sending,
+    // because previous async read-back (including seen-count queries) can predate a committed close.
+    private void ApplyKnownClosure(PollData? poll)
+    {
+        if (poll != null && (_closedPolls.Contains(poll.PollId) || poll.EndTime <= DateTime.UtcNow))
+            poll.Active = false;
+    }
+    // Open-Space-End
 
     private void BroadcastPollUpdate(PollData poll)
     {
-        var updateMsg = new MsgPollUpdated { Poll = poll };
-        _net.ServerSendToAll(updateMsg);
+        // Open-Space-Edit-Start
+        lock (_cacheLock)
+        {
+            ApplyKnownClosure(poll);
+            var updateMsg = new MsgPollUpdated { Poll = poll };
+            _net.ServerSendToAll(updateMsg);
+        }
+        // Open-Space-Edit-End
     }
 
     private async void OnRequestActivePolls(MsgRequestActivePolls msg)
@@ -206,27 +238,48 @@ public sealed partial class PollManager : IPostInjectInit
         var seen = _playerManager.TryGetSessionByChannel(msg.MsgChannel, out var session)
             ? await _db.GetSeenPollIdsAsync(session.UserId) : new HashSet<int>();
         // Arcane-End
-        var response = new MsgActivePollsResponse { Polls = polls, SeenPollIds = seen.ToList() }; // Arcane-Edit: Polls only > Polls + SeenPollIds
-        PollsSent?.Invoke(msg.MsgChannel, polls); // Arcane
-        _net.ServerSendMessage(response, msg.MsgChannel);
+        // Open-Space-Edit-Start
+        lock (_cacheLock)
+        {
+            foreach (var poll in polls)
+                ApplyKnownClosure(poll);
+            var response = new MsgActivePollsResponse { Polls = polls, SeenPollIds = seen.ToList() }; // Arcane-Edit: Polls only > Polls + SeenPollIds
+            PollsSent?.Invoke(msg.MsgChannel, polls); // Arcane
+            _net.ServerSendMessage(response, msg.MsgChannel);
+        }
+        // Open-Space-Edit-End
     }
 
     private async void OnRequestPollDetails(MsgRequestPollDetails msg)
     {
-        var poll = await GetPoll(msg.PollId);
-        var playerVotes = new List<PollVoteData>();
-
-        if (_playerManager.TryGetSessionByChannel(msg.MsgChannel, out var session) && session.UserId != default)
-            playerVotes = await GetPlayerVotes(msg.PollId, session.UserId);
-
-        var response = new MsgPollDetailsResponse
-        {
-            Poll = poll,
-            PlayerVotes = playerVotes
-        };
-
-        _net.ServerSendMessage(response, msg.MsgChannel);
+        // Open-Space-Edit-Start
+        var userId = _playerManager.TryGetSessionByChannel(msg.MsgChannel, out var session) && session.UserId != default
+            ? session.UserId
+            : (NetUserId?)null;
+        await SendPollDetails(msg.PollId, userId, msg.MsgChannel);
+        // Open-Space-Edit-End
     }
+
+    // Open-Space-Start
+    private async Task SendPollDetails(int pollId, NetUserId? userId, INetChannel channel)
+    {
+        if (!channel.IsConnected)
+            return;
+
+        var poll = await GetPoll(pollId);
+        var votes = poll != null && userId is { } id
+            ? await GetPlayerVotes(pollId, id)
+            : new List<PollVoteData>();
+
+        var response = new MsgPollDetailsResponse { Poll = poll, PlayerVotes = votes };
+        lock (_cacheLock)
+        {
+            ApplyKnownClosure(poll);
+            if (channel.IsConnected)
+                _net.ServerSendMessage(response, channel);
+        }
+    }
+    // Open-Space-End
 
     private async void OnCastVote(MsgCastPollVote msg)
     {
@@ -241,6 +294,10 @@ public sealed partial class PollManager : IPostInjectInit
 
         if (success && updatedPoll != null)
             BroadcastPollUpdate(updatedPoll);
+        // Open-Space-Start
+        else if (!success)
+            await SendPollDetails(msg.PollId, session.UserId, msg.MsgChannel);
+        // Open-Space-End
     }
 
     private async void OnRemoveVote(MsgRemovePollVote msg)
@@ -258,6 +315,10 @@ public sealed partial class PollManager : IPostInjectInit
 
         if (success && updatedPoll != null)
             BroadcastPollUpdate(updatedPoll);
+        // Open-Space-Start
+        else if (!success)
+            await SendPollDetails(msg.PollId, session.UserId, msg.MsgChannel);
+        // Open-Space-End
     }
 
     private void SendVoteResponse(bool success, string? error, PollData? poll, INetChannel channel)
@@ -269,7 +330,13 @@ public sealed partial class PollManager : IPostInjectInit
             UpdatedPoll = poll
         };
 
-        _net.ServerSendMessage(response, channel);
+        // Open-Space-Edit-Start
+        lock (_cacheLock)
+        {
+            ApplyKnownClosure(poll);
+            _net.ServerSendMessage(response, channel);
+        }
+        // Open-Space-Edit-End
     }
 
     void IPostInjectInit.PostInject()
