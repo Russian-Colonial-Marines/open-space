@@ -10,8 +10,10 @@
   sexes:
   - Male
   - Female
-  legacySexFallbacks:
-    Futanari: Female
+# Open-Space-Edit-Start: Removed unsupported legacy sex mapping
+#   legacySexFallbacks:
+#     Futanari: Female
+# Open-Space-Edit-End
   naming: FirstLast
   maleFirstNames: NamesMiliraFirstMale
   femaleFirstNames: NamesMiliraFirstFemale

@@ -57,6 +57,34 @@ jobs:
           cat "$report"
           exit "$status"
         fi
+        # The schema's license enum can be reordered or contain duplicate choices after engine updates.
+        # Compare its allowed set, but keep the resource, rejected value and every diagnostic strict.
+        normalized_known="$RUNNER_TEMP/rsi-known-errors-normalized.txt"
+        python3 - "$report" "$normalized_known" <<'PY'
+        import ast
+        import sys
+        from pathlib import Path
+
+        def normalize(line):
+            prefix, separator, values = line.rpartition(" is not one of ")
+            if not separator or ": meta.json: [$.license] " not in prefix:
+                return line
+            try:
+                choices = ast.literal_eval(values)
+            except (SyntaxError, ValueError):
+                return line
+            if not isinstance(choices, list) or not all(isinstance(value, str) for value in choices):
+                return line
+            return prefix + separator + repr(sorted(set(choices)))
+
+        report = Path(sys.argv[1])
+        known = Path(".github/rsi-known-errors.txt")
+        normalized_known = Path(sys.argv[2])
+        for source, target in ((report, report), (known, normalized_known)):
+            lines = source.read_text(encoding="utf-8").splitlines()
+            target.write_text("".join(normalize(line) + "\n" for line in lines), encoding="utf-8")
+        PY
         LC_ALL=C sort -o "$report" "$report"
-        diff -u .github/rsi-known-errors.txt "$report"
+        LC_ALL=C sort -o "$normalized_known" "$normalized_known"
+        diff -u "$normalized_known" "$report"
         # Open-Space-Edit-End
