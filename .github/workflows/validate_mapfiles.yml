@@ -25,7 +25,7 @@ jobs:
       with:
         map: |
           {
-            "QuietToolbox": "RobustToolbox"
+            "Space-Toolbox": "RobustToolbox"
           }
     # Open-Space-Edit-Start
     - name: Validate map files

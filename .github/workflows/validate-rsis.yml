@@ -40,7 +40,7 @@ jobs:
       with:
         map: |
           {
-            "QuietToolbox": "RobustToolbox"
+            "Space-Toolbox": "RobustToolbox"
           }
     - name: Install Python dependencies
       if: steps.filter.outputs.rsi == 'true'
