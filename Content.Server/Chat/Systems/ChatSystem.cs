@@ -167,7 +167,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool checkRadioPrefix = true,
         bool ignoreActionBlocker = false,
         Color? colorOverride = null, // Goobstation
-        LanguagePrototype? languageOverride = null // Einstein Engines - Language
+        LanguagePrototype? languageOverride = null, // Einstein Engines - Language // Open-Space-Edit: null > null,
+        bool suppressReplay = false // Open-Space
         )
     {
         if (HasComp<GhostComponent>(source))
@@ -234,7 +235,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         // Was there an emote in the message? If so, send it.
         if (player != null && emoteStr != message && emoteStr != null)
         {
-            SendEntityEmote(source, emoteStr, range, nameOverride, language, ignoreActionBlocker); // Einstein Engines - Language
+            SendEntityEmote(source, emoteStr, range, nameOverride, language, ignoreActionBlocker, suppressReplay: suppressReplay); // Einstein Engines - Language // Open-Space-Edit: ignoreActionBlocker > ignoreActionBlocker, suppressReplay: suppressReplay
         }
 
         // This can happen if the entire string is sanitized out.
@@ -257,7 +258,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             if (TryProcessRadioMessage(source, message, out var modMessage, out var channel) && TryUseRadio(source, modMessage, ref message, ref desiredType)) // Arcane-Edit: TryProcessRadioMessage > TryProcessRadioMessage && TryUseRadio
             {
-                SendEntityWhisper(source, modMessage, range, channel, nameOverride, language, hideLog, ignoreActionBlocker, colorOverride); // Goob edit & Einstein Engines - Language
+                SendEntityWhisper(source, modMessage, range, channel, nameOverride, language, hideLog, ignoreActionBlocker, colorOverride, suppressReplay); // Goob edit & Einstein Engines - Language // Open-Space-Edit: colorOverride > colorOverride, suppressReplay
                 return;
             }
         }
@@ -283,13 +284,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         switch (desiredType)
         {
             case InGameICChatType.Speak:
-                SendEntitySpeak(source, message, range, nameOverride, language, hideLog, ignoreActionBlocker, colorOverride); // Goob edit & Einstein Engines - Language
+                SendEntitySpeak(source, message, range, nameOverride, language, hideLog, ignoreActionBlocker, colorOverride, suppressReplay); // Goob edit & Einstein Engines - Language // Open-Space-Edit: colorOverride > colorOverride, suppressReplay
                 break;
             case InGameICChatType.Whisper:
-                SendEntityWhisper(source, message, range, null, nameOverride, language, hideLog, ignoreActionBlocker, colorOverride); // Goob edit & Einstein Engines - Language
+                SendEntityWhisper(source, message, range, null, nameOverride, language, hideLog, ignoreActionBlocker, colorOverride, suppressReplay); // Goob edit & Einstein Engines - Language // Open-Space-Edit: colorOverride > colorOverride, suppressReplay
                 break;
             case InGameICChatType.Emote:
-                SendEntityEmote(source, message, range, nameOverride, language, hideLog: hideLog, ignoreActionBlocker: ignoreActionBlocker); // Einstein Engines - Language
+                SendEntityEmote(source, message, range, nameOverride, language, hideLog: hideLog, ignoreActionBlocker: ignoreActionBlocker, suppressReplay: suppressReplay); // Einstein Engines - Language // Open-Space-Edit: ignoreActionBlocker: ignoreActionBlocker > ignoreActionBlocker: ignoreActionBlocker, suppressReplay: suppressReplay
                 break;
         }
     }

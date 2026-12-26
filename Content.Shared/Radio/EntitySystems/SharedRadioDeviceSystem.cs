@@ -279,7 +279,8 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
             languageOverride: args.Language,
             // </Trauma>
             nameOverride: name,
-            checkRadioPrefix: false);
+            checkRadioPrefix: false, // Open-Space-Edit: false); > false,
+            suppressReplay: args.SuppressReplay); // Open-Space
     }
 
     [SubscribeLocalEvent]
