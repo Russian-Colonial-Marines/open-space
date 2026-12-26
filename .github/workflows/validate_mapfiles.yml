@@ -23,10 +23,7 @@ jobs:
       id: engine # Open-Space
       uses: Trauma-Station/submodule-dependency@v0.2.2
       with:
-        map: |
-          {
-            "Space-Toolbox": "RobustToolbox"
-          }
+        map: '{"Space-Toolbox": "RobustToolbox"}' # Open-Space-Edit: QuietToolbox > Space-Toolbox
     # Open-Space-Edit-Start
     - name: Validate map files
       uses: PaulRitter/yaml-schema-validator@v1

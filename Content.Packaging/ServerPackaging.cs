@@ -124,7 +124,7 @@ public static class ServerPackaging
 
     private static async Task PublishClientServer(string runtime, string targetOs, string configuration)
     {
-        await ProcessHelpers.RunCheck(new ProcessStartInfo
+        await ProcessHelpers.RunCheck(new ProcessStartInfo // Open-Space-Edit: ServerEnginePatch.Publish > ProcessHelpers.RunCheck
         {
             FileName = "dotnet",
             ArgumentList =

@@ -31,10 +31,7 @@ jobs:
       name: Pull engine updates
       uses: Trauma-Station/submodule-dependency@v0.2.2
       with:
-        map: |
-          {
-            "Space-Toolbox": "RobustToolbox"
-          }
+        map: '{"Space-Toolbox": "RobustToolbox"}' # Open-Space-Edit: QuietToolbox > Space-Toolbox
 
     - &submodule_update
       name: Update Engine Submodules
