@@ -141,6 +141,7 @@
     - id: ClothingEyesHudCommand
     - id: PlushieLizardJobHeadofpersonnel
       prob: 0.02
+    - id: CardPdaPainter # Open-Space
 
 - type: entity
   id: LockerHeadOfPersonnelFilled
