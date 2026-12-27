@@ -1,0 +1,40 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+                      xmlns:images="clr-namespace:Content.OpenSpace.Client.ImageVisuals.UI"
+                      Resizable="True" MinSize="360 260">
+    <BoxContainer Orientation="Vertical" Margin="6 3 6 6" SeparationOverride="5">
+        <PanelContainer StyleClasses="BackgroundDark ArcaneDetailPreview" VerticalExpand="True">
+            <images:ImageVisualsCanvas Name="ImageCanvas" RectClipContent="True" MouseFilter="Stop" Visible="False"/>
+            <Label Name="Loading" StyleClasses="LabelKeyText" Align="Center" VerticalAlignment="Center"/>
+            <ScrollContainer Name="Failure" HScrollEnabled="False" Visible="False" Margin="12">
+                <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center"
+                              MaxWidth="420" SeparationOverride="5">
+                    <Label Name="FailureTitle" StyleClasses="LabelHeading" Align="Center"/>
+                    <RichTextLabel Name="FailureDetail"/>
+                </BoxContainer>
+            </ScrollContainer>
+        </PanelContainer>
+        <PanelContainer StyleClasses="PanelDark ArcaneDetailSurface">
+            <BoxContainer Name="Footer" Margin="7 5" SeparationOverride="10">
+                <BoxContainer Name="Toolbar" Visible="False" VerticalAlignment="Center" Align="Center" SeparationOverride="8">
+                    <BoxContainer SeparationOverride="0">
+                        <Button Name="Fit" StyleClasses="OpenRight" MinWidth="72" ToggleMode="True"/>
+                        <Button Name="Original" StyleClasses="OpenLeft" MinWidth="66" ToggleMode="True"/>
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="0">
+                        <Button Name="ZoomOut" MinWidth="36" StyleClasses="OpenRight"/>
+                        <PanelContainer StyleClasses="BackgroundDark ArcaneDetailContent" MinWidth="76">
+                            <Label Name="Percentage" StyleClasses="LabelKeyText" Align="Center" VerticalAlignment="Center"
+                                   MouseFilter="Pass"/>
+                        </PanelContainer>
+                        <Button Name="ZoomIn" MinWidth="36" StyleClasses="OpenLeft"/>
+                    </BoxContainer>
+                </BoxContainer>
+                <ScrollContainer HScrollEnabled="False" ReturnMeasure="True" HorizontalExpand="True" MaxHeight="76"
+                                 VerticalAlignment="Center">
+                    <RichTextLabel Name="Caption"/>
+                </ScrollContainer>
+            </BoxContainer>
+        </PanelContainer>
+    </BoxContainer>
+</controls:FancyWindow>
