@@ -1,0 +1,30 @@
+- type: entity
+  parent: BaseItem
+  id: OpenSpaceImageVisualsChart
+  name: orbital chart
+  description: A reference chart of the local planetary system. Activate it to inspect the orbits.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    state: paper
+  - type: ImageVisuals
+    imagePath: /Textures/_OpenSpace/ImageVisuals/orbits.webp
+    initialSize: 600, 800
+    description: os-image-visuals-chart-caption
+  - type: ActivatableUI
+    key: enum.ImageVisualsUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ImageVisualsUiKey.Key:
+        type: ImageVisualsBoundUserInterface
+
+- type: entity
+  parent: OpenSpaceImageVisualsChart
+  id: OpenSpaceImageVisualsRoute
+  name: shuttle route map
+  description: A schematic of the orbital shuttle network.
+  components:
+  - type: ImageVisuals
+    imagePath: /Textures/_OpenSpace/ImageVisuals/shuttles.webp
+    initialSize: 850, 540
+    description: os-image-visuals-route-caption
